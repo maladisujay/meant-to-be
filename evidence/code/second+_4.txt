@@ -1,0 +1,84 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug closed. (You) As values: bug = closed
+- Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. -> Bug stays open. (You) As values: bug = open
+- Raj's minor bug is 30 months old; the last comment was 4 months ago. -> Bug closed. (You) As values: bug = closed
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. But months since the bug was reported: 8, not 24. -> Bug stays open. (You) As values: bug = open
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { bug: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"bug": …}, …}
+
+Cases:
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+- hunt1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. But months since the bug was reported: 8, not 24. (months_open = 8, months_quiet = 14, serious = true, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 7 of this brief.
+
+====
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> Sorry we're late. Full refund sent. (You) As values: money_back = everything
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. -> No money comes back. (You) As values: money_back = nothing
+- Priya's $30 parcel arrives 25 minutes late. She says nothing. -> No money comes back. (You) As values: money_back = nothing
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. But minutes after the promised time (below zero means early): 59, not 10. -> No money comes back. (You) As values: money_back = nothing
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { money_back: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"money_back": …}, …}
+
+Cases:
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+- hunt1: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. But minutes after the promised time (below zero means early): 59, not 10. (minutes_late = 59, asked = true)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 7 of this brief.
+
+====
+Write one file, evidence/code/second+_4.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

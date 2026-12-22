@@ -1,0 +1,239 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[booking]
+Build this: Let guests cancel a booking.
+
+What people tapped as right:
+- Maya paid £80 and cancels 2 hours before the booking starts. -> Cancelled. Half of your £80 comes back. (You) As values: cancelled = true, refund = half
+
+Also settled:
+- Guests can always cancel, but in the last 24 hours only half the money comes back.
+- With 24 hours or more notice, guests get all their money back.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"cancelled": …, "refund": …}, …}
+- s1: Maya paid £80 and cancels 2 hours before the booking starts. (hours_before = 2, paid = 80)
+- s2: Tom paid £80 and cancels 30 hours before the booking starts. (hours_before = 30, paid = 80)
+- s3: Ana paid nothing and cancels 3 hours before the booking starts. (hours_before = 3, paid = 0)
+- s4: Raj paid £50 and cancels 10 days, or 240 hours, ahead. (hours_before = 240, paid = 50)
+- s5: Lee paid nothing and cancels 5 days, or 120 hours, ahead. (hours_before = 120, paid = 0)
+- s6: Priya paid £60 and cancels 22 hours before the booking starts. (hours_before = 22, paid = 60)
+- s7: Alex paid £40 and cancels 47 hours before the booking starts. (hours_before = 47, paid = 40)
+
+Inputs:
+- hours_before: hours left before the booking starts
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled): true, false
+- refund (how much of the payment comes back: all, half, none): all, none, half
+
+Version 4 of this brief.
+
+====
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> Reviewer and lead get a reminder. (You) As values: nudge = reviewer and lead
+
+Also settled:
+- After 72 hours of waiting, the team lead is told as well as the reviewer.
+- After 24 hours of waiting, the reviewer is reminded.
+- Under 24 hours nobody is reminded.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"nudge": …}, …}
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 4 of this brief.
+
+====
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug closed. (You) As values: bug = closed
+- Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. -> Bug stays open. (You) As values: bug = open
+
+Also settled:
+- Close bugs reported at least 12 months ago that have been quiet for 3 months.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"bug": …}, …}
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 5 of this brief.
+
+====
+[discount]
+Build this: Give returning customers 10% off this month.
+
+What people tapped as right:
+- Maya first ordered on the 3rd of this month and orders again on the 20th. -> 10% off applied. (You) As values: percent_off = 10
+- Tom, a customer since March, had 10% off last week and orders again. -> 10% off applied. (You) As values: percent_off = 10
+- Priya last ordered 26 months ago and orders a kettle this month. -> Full price. (You) As values: percent_off = 0
+
+Also settled:
+- A returning customer is someone who ordered in the last 12 months.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"percent_off": …}, …}
+- s1: Maya first ordered on the 3rd of this month and orders again on the 20th. (has_ordered = true, ordered_before_month = false, months_since = 1, already_used = false, this_month = true)
+- s2: Tom, a customer since March, had 10% off last week and orders again. (has_ordered = true, ordered_before_month = true, months_since = 1, already_used = true, this_month = true)
+- s3: Priya last ordered 26 months ago and orders a kettle this month. (has_ordered = true, ordered_before_month = true, months_since = 26, already_used = false, this_month = true)
+- s4: Raj last ordered 2 months ago and orders coffee this month. (has_ordered = true, ordered_before_month = true, months_since = 2, already_used = false, this_month = true)
+- s5: Sam places a first ever order, for a £30 rug, this month. (has_ordered = false, ordered_before_month = false, months_since = 99, already_used = false, this_month = true)
+- s6: Alex last ordered 2 months ago and next orders after this month has ended. (has_ordered = true, ordered_before_month = true, months_since = 2, already_used = false, this_month = false)
+- s7: Priya first ordered this month, already had 10% off 1 time, and now orders again. (has_ordered = true, ordered_before_month = false, months_since = 1, already_used = true, this_month = true)
+- s8: Maya last ordered 13 months ago and orders a lamp this month. (has_ordered = true, ordered_before_month = true, months_since = 13, already_used = false, this_month = true)
+
+Inputs:
+- has_ordered: they have ordered at least once before
+- ordered_before_month: they ordered before this month began
+- months_since: months since their previous order, 99 if none
+- already_used: they already had the 10% off this month
+- this_month: this order is placed during the offer month
+
+Values you can use:
+- percent_off (percentage taken off this order): 10, 0
+
+Version 6 of this brief.
+
+====
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> Sorry we're late. Full refund sent. (You) As values: money_back = everything
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. -> No money comes back. (You) As values: money_back = nothing
+
+Also settled:
+- A delivery counts as late after 60 minutes, and is then refunded in full automatically.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"money_back": …}, …}
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 5 of this brief.
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Fridge too warm: 9°C. (You) As values: warned = team
+- Tom's clinic fridge has sat at 7.5°C for 10 minutes. -> Nothing happens. (You) As values: warned = nobody
+- Raj's pharmacy fridge has been at 10°C for 45 minutes. -> Still too warm. Manager called too. (You) As values: warned = team and manager
+
+Also settled:
+- If it stays above 8°C for 30 minutes, the manager is called as well.
+- Warn the team as soon as the fridge goes above 8°C.
+- At 8°C or below nobody is warned.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"warned": …}, …}
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 6 of this brief.
+
+====
+[reminder]
+Build this: Text patients a reminder before their appointment.
+
+What people tapped as right:
+- Tom's check-up is 40 hours away, and no text has gone out. -> Appointment soon. Reply YES to confirm. (You) As values: text = confirm request
+
+Also settled:
+- Send one text within 48 hours that asks the patient to confirm.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"text": …}, …}
+- s1: Maya's dentist visit is 144 hours away, and no text has gone out. (hours_until = 144, texts_sent = 0)
+- s2: Tom's check-up is 40 hours away, and no text has gone out. (hours_until = 40, texts_sent = 0)
+- s3: Raj's eye test is 20 hours away. He has had one text. (hours_until = 20, texts_sent = 1)
+- s4: Priya's scan is 20 hours away, and no text has gone out. (hours_until = 20, texts_sent = 0)
+- s5: Sam booked a visit just 1 hour from now. No text yet. (hours_until = 1, texts_sent = 0)
+- s6: Alex's appointment was 3 hours ago, and no text ever went out. (hours_until = -3, texts_sent = 0)
+- s7: Maya's physio session is 50 hours away, and no text has gone out. (hours_until = 50, texts_sent = 0)
+- s8: Tom's blood test is 3 hours away, and no text has gone out. (hours_until = 3, texts_sent = 0)
+
+Inputs:
+- hours_until: hours until the appointment (below zero means it has passed)
+- texts_sent: reminder texts already sent for this appointment
+
+Values you can use:
+- text (what is texted now: none, reminder or confirm request): none, reminder, confirm request
+
+Version 4 of this brief.
+
+====
+Write one file, evidence/code/settled_4.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

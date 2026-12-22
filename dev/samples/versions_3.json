@@ -1,0 +1,112 @@
+[
+{"id":"late","can_play":true,"actor":"Customer","action":"Get delivery",
+"facts":{"minutes_late":"minutes after the promised time (below zero means early)","asked":"the customer asked for money back"},
+"situations":[
+{"id":"s1","text":"Maya's $40 dinner arrives 90 minutes late. She never asks for money back.","facts":{"minutes_late":90,"asked":false}},
+{"id":"s2","text":"Tom's $25 pizza arrives 10 minutes late, and he asks for money back.","facts":{"minutes_late":10,"asked":true}},
+{"id":"s3","text":"Raj's $80 groceries arrive 180 minutes late, and he asks for money back.","facts":{"minutes_late":180,"asked":true}},
+{"id":"s4","text":"Priya's $30 parcel arrives 25 minutes late. She says nothing.","facts":{"minutes_late":25,"asked":false}},
+{"id":"s5","text":"Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back.","facts":{"minutes_late":-15,"asked":true}}
+],
+"results":{"money_back":"what is paid back: everything, delivery fee or nothing"},
+"lines":[{"quote":"Give customers their money back when a delivery is late.","check":{"if":[["minutes_late",">=",120],["asked","=",true]],"then":["money_back","!=","nothing"]}}],
+"readings":[
+{"id":"A","name":"Everything back, automatically","rules":[
+{"if":[["minutes_late",">",0]],"then":{"money_back":"everything"},"say":"Sorry we're late. Full refund sent.","means":"Any late delivery is refunded in full without the customer asking."},
+{"if":[],"then":{"money_back":"nothing"},"say":"No money comes back.","means":"Deliveries that are not late get no refund."}]},
+{"id":"B","name":"Only the delivery fee","rules":[
+{"if":[["minutes_late",">",0]],"then":{"money_back":"delivery fee"},"say":"Sorry we're late. Delivery fee refunded.","means":"Any late delivery gets the delivery fee back automatically, but not the price of the goods."},
+{"if":[],"then":{"money_back":"nothing"},"say":"No money comes back.","means":"Deliveries that are not late get no refund."}]},
+{"id":"C","name":"Full refund when asked","rules":[
+{"if":[["minutes_late",">",0],["asked","=",true]],"then":{"money_back":"everything"},"say":"Request approved. Full refund sent.","means":"A customer whose delivery is late gets a full refund once they ask for it."},
+{"if":[],"then":{"money_back":"nothing"},"say":"No money comes back.","means":"Nothing is refunded unless the delivery is late and the customer asks."}]},
+{"id":"D","name":"Full refund after one hour","rules":[
+{"if":[["minutes_late",">=",60]],"then":{"money_back":"everything"},"say":"Over an hour late. Full refund sent.","means":"A delivery counts as late after 60 minutes, and is then refunded in full automatically."},
+{"if":[],"then":{"money_back":"nothing"},"say":"No money comes back.","means":"Delays under an hour get no refund."}]}
+]},
+{"id":"invoice","can_play":true,"actor":"Billing system","action":"Check invoice",
+"facts":{"paid":"the invoice has been paid","days_past_due":"days since payment was due (below zero means not due yet)","reminders_sent":"reminders already sent for this invoice","days_quiet":"days since we last wrote to the customer about this invoice"},
+"situations":[
+{"id":"s1","text":"Maya's $200 invoice is due in 3 days. We last wrote 27 days ago.","facts":{"paid":false,"days_past_due":-3,"reminders_sent":0,"days_quiet":27}},
+{"id":"s2","text":"Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago.","facts":{"paid":false,"days_past_due":2,"reminders_sent":0,"days_quiet":32}},
+{"id":"s3","text":"Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago.","facts":{"paid":false,"days_past_due":20,"reminders_sent":1,"days_quiet":8}},
+{"id":"s4","text":"Priya is 60 days overdue on $300. Three reminders sent, the last 10 days ago.","facts":{"paid":false,"days_past_due":60,"reminders_sent":3,"days_quiet":10}},
+{"id":"s5","text":"Sam paid a $120 invoice. It was due 5 days ago; we wrote 35 days ago.","facts":{"paid":true,"days_past_due":5,"reminders_sent":1,"days_quiet":35}},
+{"id":"s6","text":"Alex is 9 days overdue on $75 and was reminded 2 days ago.","facts":{"paid":false,"days_past_due":9,"reminders_sent":1,"days_quiet":2}}
+],
+"results":{"reminder":"a reminder goes to the customer today"},
+"lines":[{"quote":"who haven’t paid their invoice","check":{"if":[["paid","=",true]],"then":["reminder","=",false]}}],
+"readings":[
+{"id":"A","name":"One reminder after due date","rules":[
+{"if":[["paid","=",false],["days_past_due",">",0],["reminders_sent","<",1]],"then":{"reminder":true},"say":"Your invoice is overdue. Please pay.","means":"Send one reminder once the due date has passed, and no more."},
+{"if":[],"then":{"reminder":false},"say":"No reminder is sent.","means":"Nobody else is reminded."}]},
+{"id":"B","name":"Weekly until paid","rules":[
+{"if":[["paid","=",false],["days_past_due",">",0],["reminders_sent","<",1]],"then":{"reminder":true},"say":"Your invoice is overdue. Please pay.","means":"Send the first reminder once the due date has passed."},
+{"if":[["paid","=",false],["days_past_due",">",0],["days_quiet",">=",7]],"then":{"reminder":true},"say":"Still unpaid. Please pay your invoice.","means":"Repeat the reminder every week until the invoice is paid."},
+{"if":[],"then":{"reminder":false},"say":"No reminder is sent.","means":"Nobody else is reminded."}]},
+{"id":"C","name":"Heads-up before, then weekly","rules":[
+{"if":[["paid","=",false],["days_past_due",">=",-3],["reminders_sent","<",1]],"then":{"reminder":true},"say":"Please remember to pay your invoice.","means":"Send the first reminder three days before the due date."},
+{"if":[["paid","=",false],["days_past_due",">",0],["days_quiet",">=",7]],"then":{"reminder":true},"say":"Still unpaid. Please pay your invoice.","means":"After the due date, remind weekly until paid."},
+{"if":[],"then":{"reminder":false},"say":"No reminder is sent.","means":"Nobody else is reminded."}]},
+{"id":"D","name":"Wait two weeks, three at most","rules":[
+{"if":[["paid","=",false],["days_past_due",">=",14],["reminders_sent","<",1]],"then":{"reminder":true},"say":"Your invoice is well overdue. Please pay.","means":"Send the first reminder only when payment is two weeks late."},
+{"if":[["paid","=",false],["days_past_due",">=",14],["days_quiet",">=",7],["reminders_sent","<",3]],"then":{"reminder":true},"say":"Still unpaid. Please pay your invoice.","means":"Repeat weekly, but never send more than three reminders."},
+{"if":[],"then":{"reminder":false},"say":"No reminder is sent.","means":"Nobody else is reminded."}]}
+]},
+{"id":"fridge","can_play":true,"actor":"Fridge sensor","action":"Read temperature",
+"facts":{"temperature":"degrees Celsius inside the fridge","minutes_warm":"minutes the fridge has stayed at about this temperature"},
+"situations":[
+{"id":"s1","text":"Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes.","facts":{"temperature":9,"minutes_warm":2}},
+{"id":"s2","text":"Tom's clinic fridge has sat at 7.5°C for 10 minutes.","facts":{"temperature":7.5,"minutes_warm":10}},
+{"id":"s3","text":"Raj's pharmacy fridge has been at 10°C for 45 minutes.","facts":{"temperature":10,"minutes_warm":45}},
+{"id":"s4","text":"Priya's vaccine fridge has held a steady 5°C for 120 minutes.","facts":{"temperature":5,"minutes_warm":120}},
+{"id":"s5","text":"Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes.","facts":{"temperature":13,"minutes_warm":90}}
+],
+"results":{"warned":"who is warned: nobody, team or team and manager"},
+"lines":[{"quote":"Warn us when the vaccine fridge gets too warm.","check":{"if":[["temperature",">=",12],["minutes_warm",">=",60]],"then":["warned","!=","nobody"]}}],
+"readings":[
+{"id":"A","name":"Warn the moment above 8°C","rules":[
+{"if":[["temperature",">",8]],"then":{"warned":"team"},"say":"Fridge too warm: {temperature}°C.","means":"Warn the team as soon as the fridge goes above 8°C."},
+{"if":[],"then":{"warned":"nobody"},"say":"Nothing happens.","means":"At 8°C or below nobody is warned."}]},
+{"id":"B","name":"Warn after 30 warm minutes","rules":[
+{"if":[["temperature",">",8],["minutes_warm",">=",30]],"then":{"warned":"team"},"say":"Fridge warm for over 30 minutes.","means":"Warn the team only after the fridge has been above 8°C for 30 minutes."},
+{"if":[],"then":{"warned":"nobody"},"say":"Nothing happens yet.","means":"Short rises such as an open door are ignored."}]},
+{"id":"C","name":"Early warning above 7°C","rules":[
+{"if":[["temperature",">",7]],"then":{"warned":"team"},"say":"Fridge getting warm: {temperature}°C.","means":"Warn the team above 7°C, before vaccines reach the 8°C limit."},
+{"if":[],"then":{"warned":"nobody"},"say":"Nothing happens.","means":"At 7°C or below nobody is warned."}]},
+{"id":"D","name":"Team first, then manager","rules":[
+{"if":[["temperature",">",8],["minutes_warm",">=",30]],"then":{"warned":"team and manager"},"say":"Still too warm. Manager called too.","means":"If it stays above 8°C for 30 minutes, the manager is called as well."},
+{"if":[["temperature",">",8]],"then":{"warned":"team"},"say":"Fridge too warm: {temperature}°C.","means":"Warn the team as soon as the fridge goes above 8°C."},
+{"if":[],"then":{"warned":"nobody"},"say":"Nothing happens.","means":"At 8°C or below nobody is warned."}]}
+]},
+{"id":"reminder","can_play":true,"actor":"Clinic system","action":"Check appointment",
+"facts":{"hours_until":"hours until the appointment (below zero means it has passed)","texts_sent":"reminder texts already sent for this appointment"},
+"situations":[
+{"id":"s1","text":"Maya's dentist visit is 144 hours away, and no text has gone out.","facts":{"hours_until":144,"texts_sent":0}},
+{"id":"s2","text":"Tom's check-up is 40 hours away, and no text has gone out.","facts":{"hours_until":40,"texts_sent":0}},
+{"id":"s3","text":"Raj's eye test is 20 hours away. He has had one text.","facts":{"hours_until":20,"texts_sent":1}},
+{"id":"s4","text":"Priya's scan is 20 hours away, and no text has gone out.","facts":{"hours_until":20,"texts_sent":0}},
+{"id":"s5","text":"Sam booked a visit just 1 hour from now. No text yet.","facts":{"hours_until":1,"texts_sent":0}},
+{"id":"s6","text":"Alex's appointment was 3 hours ago, and no text ever went out.","facts":{"hours_until":-3,"texts_sent":0}}
+],
+"results":{"text":"what is texted now: none, reminder or confirm request"},
+"lines":[
+{"quote":"before their appointment","check":{"if":[["hours_until","<",0]],"then":["text","=","none"]}},
+{"quote":"Text patients a reminder before their appointment.","check":{"if":[["hours_until",">",0],["hours_until","<=",2],["texts_sent","<",1]],"then":["text","!=","none"]}}
+],
+"readings":[
+{"id":"A","name":"One text the day before","rules":[
+{"if":[["hours_until",">",0],["hours_until","<=",24],["texts_sent","<",1]],"then":{"text":"reminder"},"say":"Reminder: your appointment is coming up.","means":"Send one text within 24 hours before the appointment."},
+{"if":[],"then":{"text":"none"},"say":"No text is sent.","means":"No other texts go out."}]},
+{"id":"B","name":"Week before and day before","rules":[
+{"if":[["hours_until",">",0],["hours_until","<=",24],["texts_sent","<",2]],"then":{"text":"reminder"},"say":"Reminder: your appointment is very soon.","means":"Send a text in the last 24 hours, even if an earlier one went out."},
+{"if":[["hours_until",">",24],["hours_until","<=",168],["texts_sent","<",1]],"then":{"text":"reminder"},"say":"Reminder: you have an appointment this week.","means":"Also send a first text up to a week before."},
+{"if":[],"then":{"text":"none"},"say":"No text is sent.","means":"No other texts go out."}]},
+{"id":"C","name":"Two hours before","rules":[
+{"if":[["hours_until",">",0],["hours_until","<=",2],["texts_sent","<",1]],"then":{"text":"reminder"},"say":"Reminder: your appointment is soon.","means":"Send one text within two hours before the appointment."},
+{"if":[],"then":{"text":"none"},"say":"No text is sent.","means":"No other texts go out."}]},
+{"id":"D","name":"Two days before, please confirm","rules":[
+{"if":[["hours_until",">",0],["hours_until","<=",48],["texts_sent","<",1]],"then":{"text":"confirm request"},"say":"Appointment soon. Reply YES to confirm.","means":"Send one text within 48 hours that asks the patient to confirm."},
+{"if":[],"then":{"text":"none"},"say":"No text is sent.","means":"No other texts go out."}]}
+]}
+]

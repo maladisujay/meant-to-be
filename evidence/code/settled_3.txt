@@ -1,0 +1,202 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[booking]
+Build this: Let guests cancel a booking.
+
+What people tapped as right:
+- Maya paid £80 and cancels 2 hours before the booking starts. -> Cancelled. Your £80 is not refunded. (You) As values: cancelled = true, refund = none
+
+Also settled:
+- Guests can always cancel, but within 48 hours of the start they lose what they paid.
+- With 48 hours or more notice, guests get all their money back.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"cancelled": …, "refund": …}, …}
+- s1: Maya paid £80 and cancels 2 hours before the booking starts. (hours_before = 2, paid = 80)
+- s2: Tom paid £80 and cancels 30 hours before the booking starts. (hours_before = 30, paid = 80)
+- s3: Ana paid nothing and cancels 3 hours before the booking starts. (hours_before = 3, paid = 0)
+- s4: Raj paid £50 and cancels 10 days, or 240 hours, ahead. (hours_before = 240, paid = 50)
+- s5: Lee paid nothing and cancels 5 days, or 120 hours, ahead. (hours_before = 120, paid = 0)
+- s6: Priya paid £60 and cancels 22 hours before the booking starts. (hours_before = 22, paid = 60)
+- s7: Alex paid £40 and cancels 47 hours before the booking starts. (hours_before = 47, paid = 40)
+
+Inputs:
+- hours_before: hours left before the booking starts
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled): true, false
+- refund (how much of the payment comes back: all, half, none): all, none, half
+
+Version 4 of this brief.
+
+====
+[mentions]
+Build this: Extend 'Mentions' to work with groups as well
+
+What people tapped as right:
+- Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. -> Large group: confirm; no access, not told (You) As values: notified = false, gets_access = false, must_confirm = true, mention_allowed = true
+
+Also settled:
+- Mentioning more than 50 people asks the writer to confirm before notifying.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"notified": …, "gets_access": …, "must_confirm": …, "mention_allowed": …}, …}
+- s1: Tara mentions her 8-person team; teammate Sam is not allowed to view the page. (group_size = 8, can_view = false, writer_in_group = true)
+- s2: Hugo mentions the 400-person sales group he belongs to; Ann can view the page. (group_size = 400, can_view = true, writer_in_group = true)
+- s3: Mei, not in finance, mentions the 12-person finance group; Raj can view the page. (group_size = 12, can_view = true, writer_in_group = false)
+- s4: Leo mentions his 6-person design group; Kate can view the page. (group_size = 6, can_view = true, writer_in_group = true)
+- s5: Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. (group_size = 60, can_view = false, writer_in_group = false)
+- s6: Alex mentions the 51-person support group Alex belongs to; Maya can view the page. (group_size = 51, can_view = true, writer_in_group = true)
+
+Inputs:
+- group_size: number of people in the group
+- can_view: the group member in question may already view the page
+- writer_in_group: the writer belongs to the group
+
+Values you can use:
+- notified (the group member gets a notification): false, true
+- gets_access (the member is newly allowed to view the page): false, true
+- must_confirm (the writer is asked to confirm first): false, true
+- mention_allowed (the writer may mention this group): true, false
+
+Version 4 of this brief.
+
+====
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> No reminder yet. (You) As values: nudge = nobody
+
+Also settled:
+- Remind the reviewer only after 48 hours without any action from them.
+- Any action by the reviewer restarts the 48 hours.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"nudge": …}, …}
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 4 of this brief.
+
+====
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug stays open. (You) As values: bug = open
+
+Also settled:
+- Close other bugs after 12 quiet months.
+- Bugs quiet for under 12 months stay open.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"bug": …}, …}
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 4 of this brief.
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Fridge too warm: 9°C. (You) As values: warned = team
+- Tom's clinic fridge has sat at 7.5°C for 10 minutes. -> Fridge getting warm: 7.5°C. (You) As values: warned = team
+
+Also settled:
+- Warn the team above 7°C, before vaccines reach the 8°C limit.
+- At 7°C or below nobody is warned.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"warned": …}, …}
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 5 of this brief.
+
+====
+[tolerance]
+Build this: Stop the line when a part is out of tolerance.
+
+What people tapped as right:
+- Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. -> Part passed. Line keeps running. (You) As values: line = running, restart_by = none
+
+Also settled:
+- A part that measures within 0.5 mm on either try passes.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"line": …, "restart_by": …}, …}
+- s1: Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. (off_mm = 0.8, second_off_mm = 0.3)
+- s2: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. (off_mm = 0.9, second_off_mm = 0.9)
+- s3: Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed. (off_mm = 0.2, second_off_mm = 0.2)
+- s4: Priya's part is exactly 0.5 mm off both times, right on the allowed limit. (off_mm = 0.5, second_off_mm = 0.5)
+- s5: Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed. (off_mm = 0.6, second_off_mm = 0.7)
+
+Inputs:
+- off_mm: how far the first measurement is from the right size, in mm; up to 0.5 is allowed
+- second_off_mm: how far a second measurement of the same part is from the right size, in mm
+
+Values you can use:
+- line (whether the line is running or stopped): stopped, running
+- restart_by (who has to act before the line runs again: none, worker or supervisor): supervisor, none, worker
+
+Version 4 of this brief.
+
+====
+Write one file, evidence/code/settled_3.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

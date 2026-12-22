@@ -1,0 +1,182 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[classes]
+Build this: Please stop the class booking app letting people book two spin classes at the same time, it's driving us mad.
+
+What people tapped as right:
+- Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. -> Booked (You) As values: new_booking = true, old_booking = kept, holds_both = true
+- Ana is on the waitlist for 6:00 spin and books another 45-minute class at 6:00. -> Booked (You) As values: new_booking = true, old_booking = kept, holds_both = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { new_booking: …, old_booking: …, holds_both: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"new_booking": …, "old_booking": …, "holds_both": …}, …}
+
+Cases:
+- s1: Priya has a 6:00 spin class and tries to book another 45-minute spin class at 6:00. (minutes_overlap = 45, same_start = true, first_status = booked)
+- s2: Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. (minutes_overlap = 15, same_start = false, first_status = booked)
+- s3: Ana is on the waitlist for 6:00 spin and books another 45-minute class at 6:00. (minutes_overlap = 45, same_start = true, first_status = waitlist)
+- s4: Ben has spin from 6:00 to 6:45 and books the next one at 6:45. (minutes_overlap = 0, same_start = false, first_status = booked)
+- s5: Mia has no spin class today and books the 7:00 one. (minutes_overlap = 0, same_start = false, first_status = none)
+
+Inputs:
+- minutes_overlap: minutes the new class clashes with the spin class already held
+- same_start: both classes start at the same moment
+- first_status: the earlier spin class is booked, waitlist or none
+
+Values you can use:
+- new_booking (whether the new class is booked): false, true
+- old_booking (the earlier one is kept, cancelled or none): kept, none, cancelled
+- holds_both (member ends up with two booked places at clashing times): false, true
+
+Version 4 of this brief.
+
+====
+[mentions]
+Build this: Extend 'Mentions' to work with groups as well
+
+What people tapped as right:
+- Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. -> Member given access and notified (You) As values: notified = true, gets_access = true, must_confirm = false, mention_allowed = true
+- Hugo mentions the 400-person sales group he belongs to; Ann can view the page. -> Member notified (You) As values: notified = true, gets_access = false, must_confirm = false, mention_allowed = true
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { notified: …, gets_access: …, must_confirm: …, mention_allowed: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"notified": …, "gets_access": …, "must_confirm": …, "mention_allowed": …}, …}
+
+Cases:
+- s1: Tara mentions her 8-person team; teammate Sam is not allowed to view the page. (group_size = 8, can_view = false, writer_in_group = true)
+- s2: Hugo mentions the 400-person sales group he belongs to; Ann can view the page. (group_size = 400, can_view = true, writer_in_group = true)
+- s3: Mei, not in finance, mentions the 12-person finance group; Raj can view the page. (group_size = 12, can_view = true, writer_in_group = false)
+- s4: Leo mentions his 6-person design group; Kate can view the page. (group_size = 6, can_view = true, writer_in_group = true)
+- s5: Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. (group_size = 60, can_view = false, writer_in_group = false)
+- s6: Alex mentions the 51-person support group Alex belongs to; Maya can view the page. (group_size = 51, can_view = true, writer_in_group = true)
+
+Inputs:
+- group_size: number of people in the group
+- can_view: the group member in question may already view the page
+- writer_in_group: the writer belongs to the group
+
+Values you can use:
+- notified (the group member gets a notification): false, true
+- gets_access (the member is newly allowed to view the page): false, true
+- must_confirm (the writer is asked to confirm first): false, true
+- mention_allowed (the writer may mention this group): true, false
+
+Version 4 of this brief.
+
+====
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+- Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. -> No reminder yet. (You) As values: nudge = nobody
+- Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. But working hours since the review was asked for: 41, not 10. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { nudge: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"nudge": …}, …}
+
+Cases:
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+- hunt1: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. But working hours since the review was asked for: 41, not 10. (hours_waiting = 26, work_hours = 41, quiet_hours = 26, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 5 of this brief.
+
+====
+[expenses]
+Build this: Managers should approve expenses over £500.
+
+What people tapped as right:
+- Sam, a manager, claims a £450 flight and £350 hotel while their manager is away. -> Accepted. No approval needed. (You) As values: approver = none
+- Maya claims a £300 train fare and a £300 hotel together, £600 in all. -> Accepted. No approval needed. (You) As values: approver = none
+- Raj claims a £750 flight while his manager is away on holiday. -> Waiting for your manager to approve. (You) As values: approver = manager
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { approver: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"approver": …}, …}
+
+Cases:
+- s1: Maya claims a £300 train fare and a £300 hotel together, £600 in all. (claim_total = 600, biggest_item = 300, is_manager = false, manager_away = false)
+- s2: Tom, who is a manager, claims £900 for a laptop. (claim_total = 900, biggest_item = 900, is_manager = true, manager_away = false)
+- s3: Raj claims a £750 flight while his manager is away on holiday. (claim_total = 750, biggest_item = 750, is_manager = false, manager_away = true)
+- s4: Priya claims an £800 conference ticket, and her manager is in the office. (claim_total = 800, biggest_item = 800, is_manager = false, manager_away = false)
+- s5: Sam claims £60 for a dinner with a client. (claim_total = 60, biggest_item = 60, is_manager = false, manager_away = false)
+- s6: Alex claims exactly £500 for an office chair. (claim_total = 500, biggest_item = 500, is_manager = false, manager_away = false)
+- s7: Sam, a manager, claims a £450 flight and £350 hotel while their manager is away. (claim_total = 800, biggest_item = 450, is_manager = true, manager_away = true)
+- s8: Raj claims a £510 phone and a £20 case while their manager is away. (claim_total = 530, biggest_item = 510, is_manager = false, manager_away = true)
+
+Inputs:
+- claim_total: total of the claim in pounds
+- biggest_item: cost in pounds of the most expensive single item
+- is_manager: the person claiming is a manager
+- manager_away: their own manager is away
+
+Values you can use:
+- approver (who must approve before it is paid: manager, stand-in or none): manager, none, stand-in
+
+Version 5 of this brief.
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Nothing happens yet. (You) As values: warned = nobody
+- Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. -> Fridge warm for over 30 minutes. (You) As values: warned = team
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { warned: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"warned": …}, …}
+
+Cases:
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 4 of this brief.
+
+====
+Write one file, evidence/code/first+_2.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

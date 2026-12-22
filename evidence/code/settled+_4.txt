@@ -1,0 +1,49 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> Sorry we're late. Full refund sent. (You) As values: money_back = everything
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. -> No money comes back. (You) As values: money_back = nothing
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. But minutes after the promised time (below zero means early): 60, not 90. -> Over an hour late. Full refund sent. (You) As values: money_back = everything
+
+Also settled:
+- A delivery counts as late after 60 minutes, and is then refunded in full automatically.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { money_back: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"money_back": …}, …}
+
+Cases:
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+- hunt1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. But minutes after the promised time (below zero means early): 60, not 90. (minutes_late = 60, asked = false)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 6 of this brief.
+
+====
+Write one file, evidence/code/settled+_4.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

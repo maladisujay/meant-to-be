@@ -1,0 +1,30 @@
+{
+  "booking": [
+    {"text": "Priya paid £60 and cancels 22 hours before the booking starts.", "facts": {"hours_before": 22, "paid": 60}},
+    {"text": "Alex paid £40 and cancels 47 hours before the booking starts.", "facts": {"hours_before": 47, "paid": 40}}
+  ],
+  "mentions": [
+    {"text": "Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page.", "facts": {"group_size": 60, "can_view": false, "writer_in_group": false}},
+    {"text": "Alex mentions the 51-person support group Alex belongs to; Maya can view the page.", "facts": {"group_size": 51, "can_view": true, "writer_in_group": true}}
+  ],
+  "delivery": [
+    {"text": "Alex has £48 of paint, a £5 off code and a £10 gift card.", "facts": {"full_price": 48, "after_code": 43, "left_to_pay": 33}},
+    {"text": "Maya has £43 of toys, a £4 off code and a £6 gift card.", "facts": {"full_price": 43, "after_code": 39, "left_to_pay": 33}}
+  ],
+  "discount": [
+    {"text": "Priya first ordered this month, already had 10% off 1 time, and now orders again.", "facts": {"has_ordered": true, "ordered_before_month": false, "months_since": 1, "already_used": true, "this_month": true}},
+    {"text": "Maya last ordered 13 months ago and orders a lamp this month.", "facts": {"has_ordered": true, "ordered_before_month": true, "months_since": 13, "already_used": false, "this_month": true}}
+  ],
+  "expenses": [
+    {"text": "Sam, a manager, claims a £450 flight and £350 hotel while their manager is away.", "facts": {"claim_total": 800, "biggest_item": 450, "is_manager": true, "manager_away": true}},
+    {"text": "Raj claims a £510 phone and a £20 case while their manager is away.", "facts": {"claim_total": 530, "biggest_item": 510, "is_manager": false, "manager_away": true}}
+  ],
+  "invoice": [
+    {"text": "Maya is 10 days overdue on $150. One reminder went out 8 days ago.", "facts": {"paid": false, "days_past_due": 10, "reminders_sent": 1, "days_quiet": 8}},
+    {"text": "Sam's $60 invoice is due in 1 day. No reminder yet; billed 29 days ago.", "facts": {"paid": false, "days_past_due": -1, "reminders_sent": 0, "days_quiet": 29}}
+  ],
+  "reminder": [
+    {"text": "Maya's physio session is 50 hours away, and no text has gone out.", "facts": {"hours_until": 50, "texts_sent": 0}},
+    {"text": "Tom's blood test is 3 hours away, and no text has gone out.", "facts": {"hours_until": 3, "texts_sent": 0}}
+  ]
+}

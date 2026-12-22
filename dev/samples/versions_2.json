@@ -1,0 +1,116 @@
+[
+{"id":"delivery","can_play":true,"actor":"shopper","action":"View basket",
+"facts":{"full_price":"price of the items in pounds before anything is taken off","after_code":"price in pounds after any discount code","left_to_pay":"pounds left to pay for items after discount code and gift card"},
+"situations":[
+{"id":"s1","text":"Maya has £45 of books in the basket and enters a £10 off code.","facts":{"full_price":45,"after_code":35,"left_to_pay":35}},
+{"id":"s2","text":"Tom has £50 of shoes in the basket and uses a £20 gift card.","facts":{"full_price":50,"after_code":50,"left_to_pay":30}},
+{"id":"s3","text":"Raj has £60 of garden tools and enters a £5 off code.","facts":{"full_price":60,"after_code":55,"left_to_pay":55}},
+{"id":"s4","text":"Priya's basket holds a lamp costing exactly £40, with no code or gift card.","facts":{"full_price":40,"after_code":40,"left_to_pay":40}},
+{"id":"s5","text":"Sam has £25 of socks in the basket, with no code or gift card.","facts":{"full_price":25,"after_code":25,"left_to_pay":25}}
+],
+"results":{"delivery_fee":"pounds charged for delivery"},
+"lines":[
+{"quote":"Show “Free delivery” in the basket when the order is £40 or more.","check":{"if":[["left_to_pay",">=",40]],"then":["delivery_fee","=",0]}},
+{"quote":"Below £40, show “Delivery £4”.","check":{"if":[["full_price","<",40]],"then":["delivery_fee","=",4]}}
+],
+"readings":[
+{"id":"A","name":"Price before any money off","rules":[
+{"if":[["full_price",">=",40]],"then":{"delivery_fee":0},"say":"Free delivery","means":"The £40 is counted on item prices before codes or gift cards."},
+{"if":[],"then":{"delivery_fee":4},"say":"Delivery £4","means":"Items priced under £40 in total pay £4 delivery."}]},
+{"id":"B","name":"Price after discount code","rules":[
+{"if":[["after_code",">=",40]],"then":{"delivery_fee":0},"say":"Free delivery","means":"The £40 is counted after discount codes, but gift cards do not reduce it."},
+{"if":[],"then":{"delivery_fee":4},"say":"Delivery £4","means":"An order under £40 after discount codes pays £4 delivery."}]},
+{"id":"C","name":"Money still left to pay","rules":[
+{"if":[["left_to_pay",">=",40]],"then":{"delivery_fee":0},"say":"Free delivery","means":"The £40 is counted on what is left to pay after codes and gift cards."},
+{"if":[],"then":{"delivery_fee":4},"say":"Delivery £4","means":"If less than £40 is left to pay for items, delivery costs £4."}]}
+]},
+{"id":"discount","can_play":true,"actor":"customer","action":"Place order",
+"facts":{"has_ordered":"they have ordered at least once before","ordered_before_month":"they ordered before this month began","months_since":"months since their previous order, 99 if none","already_used":"they already had the 10% off this month","this_month":"this order is placed during the offer month"},
+"situations":[
+{"id":"s1","text":"Maya first ordered on the 3rd of this month and orders again on the 20th.","facts":{"has_ordered":true,"ordered_before_month":false,"months_since":1,"already_used":false,"this_month":true}},
+{"id":"s2","text":"Tom, a customer since March, had 10% off last week and orders again.","facts":{"has_ordered":true,"ordered_before_month":true,"months_since":1,"already_used":true,"this_month":true}},
+{"id":"s3","text":"Priya last ordered 26 months ago and orders a kettle this month.","facts":{"has_ordered":true,"ordered_before_month":true,"months_since":26,"already_used":false,"this_month":true}},
+{"id":"s4","text":"Raj last ordered 2 months ago and orders coffee this month.","facts":{"has_ordered":true,"ordered_before_month":true,"months_since":2,"already_used":false,"this_month":true}},
+{"id":"s5","text":"Sam places a first ever order, for a £30 rug, this month.","facts":{"has_ordered":false,"ordered_before_month":false,"months_since":99,"already_used":false,"this_month":true}},
+{"id":"s6","text":"Alex last ordered 2 months ago and next orders after this month has ended.","facts":{"has_ordered":true,"ordered_before_month":true,"months_since":2,"already_used":false,"this_month":false}}
+],
+"results":{"percent_off":"percentage taken off this order"},
+"lines":[
+{"quote":"returning customers","check":{"if":[["has_ordered","=",false]],"then":["percent_off","=",0]}},
+{"quote":"this month","check":{"if":[["this_month","=",false]],"then":["percent_off","=",0]}}
+],
+"readings":[
+{"id":"A","name":"Anyone who has ordered before","rules":[
+{"if":[["this_month","=",false]],"then":{"percent_off":0},"say":"Full price.","means":"The offer stops when this month ends."},
+{"if":[["has_ordered","=",true]],"then":{"percent_off":10},"say":"10% off applied.","means":"Anyone with an earlier order gets 10% off every order this month."},
+{"if":[],"then":{"percent_off":0},"say":"Full price.","means":"A first order is full price."}]},
+{"id":"B","name":"Only customers from before this month","rules":[
+{"if":[["this_month","=",false]],"then":{"percent_off":0},"say":"Full price.","means":"The offer stops when this month ends."},
+{"if":[["ordered_before_month","=",true]],"then":{"percent_off":10},"say":"10% off applied.","means":"Only people who ordered before this month began get 10% off."},
+{"if":[],"then":{"percent_off":0},"say":"Full price.","means":"People who first ordered this month pay full price."}]},
+{"id":"C","name":"One discounted order each","rules":[
+{"if":[["this_month","=",false]],"then":{"percent_off":0},"say":"Full price.","means":"The offer stops when this month ends."},
+{"if":[["already_used","=",true]],"then":{"percent_off":0},"say":"Full price. Discount already used.","means":"Each returning customer gets the 10% off only once."},
+{"if":[["has_ordered","=",true]],"then":{"percent_off":10},"say":"10% off applied.","means":"A returning customer gets 10% off one order this month."},
+{"if":[],"then":{"percent_off":0},"say":"Full price.","means":"A first order is full price."}]},
+{"id":"D","name":"Ordered within the last year","rules":[
+{"if":[["this_month","=",false]],"then":{"percent_off":0},"say":"Full price.","means":"The offer stops when this month ends."},
+{"if":[["has_ordered","=",true],["months_since","<=",12]],"then":{"percent_off":10},"say":"10% off applied.","means":"A returning customer is someone who ordered in the last 12 months."},
+{"if":[],"then":{"percent_off":0},"say":"Full price.","means":"New customers and those away over a year pay full price."}]}
+]},
+{"id":"expenses","can_play":true,"actor":"employee","action":"Submit claim",
+"facts":{"claim_total":"total of the claim in pounds","biggest_item":"cost in pounds of the most expensive single item","is_manager":"the person claiming is a manager","manager_away":"their own manager is away"},
+"situations":[
+{"id":"s1","text":"Maya claims a £300 train fare and a £300 hotel together, £600 in all.","facts":{"claim_total":600,"biggest_item":300,"is_manager":false,"manager_away":false}},
+{"id":"s2","text":"Tom, who is a manager, claims £900 for a laptop.","facts":{"claim_total":900,"biggest_item":900,"is_manager":true,"manager_away":false}},
+{"id":"s3","text":"Raj claims a £750 flight while his manager is away on holiday.","facts":{"claim_total":750,"biggest_item":750,"is_manager":false,"manager_away":true}},
+{"id":"s4","text":"Priya claims an £800 conference ticket, and her manager is in the office.","facts":{"claim_total":800,"biggest_item":800,"is_manager":false,"manager_away":false}},
+{"id":"s5","text":"Sam claims £60 for a dinner with a client.","facts":{"claim_total":60,"biggest_item":60,"is_manager":false,"manager_away":false}},
+{"id":"s6","text":"Alex claims exactly £500 for an office chair.","facts":{"claim_total":500,"biggest_item":500,"is_manager":false,"manager_away":false}}
+],
+"results":{"approver":"who must approve before it is paid: manager, stand-in or none"},
+"lines":[
+{"quote":"Managers should approve expenses over £500.","check":{"if":[["biggest_item",">",500],["is_manager","=",false],["manager_away","=",false]],"then":["approver","=","manager"]}}
+],
+"readings":[
+{"id":"A","name":"Claim total, wait for manager","rules":[
+{"if":[["claim_total",">",500]],"then":{"approver":"manager"},"say":"Waiting for your manager to approve.","means":"A claim totalling over £500 waits for the person's own manager, even if away or a manager themselves."},
+{"if":[],"then":{"approver":"none"},"say":"Accepted. No approval needed.","means":"Claims of £500 or less need no approval."}]},
+{"id":"B","name":"Only single items over £500","rules":[
+{"if":[["biggest_item",">",500]],"then":{"approver":"manager"},"say":"Waiting for your manager to approve.","means":"Approval is needed only when a single item costs over £500."},
+{"if":[],"then":{"approver":"none"},"say":"Accepted. No approval needed.","means":"Several smaller items need no approval, whatever they add up to."}]},
+{"id":"C","name":"Stand-in when manager is away","rules":[
+{"if":[["claim_total",">",500],["manager_away","=",true]],"then":{"approver":"stand-in"},"say":"Sent to another manager to approve.","means":"If the person's manager is away, another manager approves claims over £500."},
+{"if":[["claim_total",">",500]],"then":{"approver":"manager"},"say":"Waiting for your manager to approve.","means":"A claim totalling over £500 goes to the person's own manager."},
+{"if":[],"then":{"approver":"none"},"say":"Accepted. No approval needed.","means":"Claims of £500 or less need no approval."}]},
+{"id":"D","name":"Managers' own claims pass","rules":[
+{"if":[["claim_total",">",500],["is_manager","=",true]],"then":{"approver":"none"},"say":"Accepted. No approval needed.","means":"A manager's own claim counts as already approved."},
+{"if":[["claim_total",">",500]],"then":{"approver":"manager"},"say":"Waiting for your manager to approve.","means":"Other people's claims totalling over £500 need their manager's approval."},
+{"if":[],"then":{"approver":"none"},"say":"Accepted. No approval needed.","means":"Claims of £500 or less need no approval."}]}
+]},
+{"id":"holiday","can_play":true,"actor":"employee","action":"End the year",
+"facts":{"days_unused":"holiday days not used by the end of the year","asked":"they asked before year end to carry days over"},
+"situations":[
+{"id":"s1","text":"Maya ends the year with 12 unused days and never asked to keep them.","facts":{"days_unused":12,"asked":false}},
+{"id":"s2","text":"Tom has 4 unused days and asked in December to keep them.","facts":{"days_unused":4,"asked":true}},
+{"id":"s3","text":"Priya has 9 unused days and asked in November to keep them.","facts":{"days_unused":9,"asked":true}},
+{"id":"s4","text":"Raj has 3 unused days at year end and did not ask to keep them.","facts":{"days_unused":3,"asked":false}},
+{"id":"s5","text":"Sam has 20 unused days after a busy year and asked to keep them.","facts":{"days_unused":20,"asked":true}}
+],
+"results":{"carried":"unused holiday moved into the new year: all, 5 days or nothing","left_in_july":"carried holiday still usable in July if not yet taken"},
+"lines":[
+{"quote":"Let people carry over holiday they haven’t used.","check":{"if":[["asked","=",true],["days_unused","<=",5]],"then":["carried","=","all"]}}
+],
+"readings":[
+{"id":"A","name":"Everything carries, no end date","rules":[
+{"if":[],"then":{"carried":"all","left_in_july":"all"},"say":"All {days_unused} days moved to next year.","means":"All unused holiday carries over automatically and never expires."}]},
+{"id":"B","name":"At most 5 days","rules":[
+{"if":[["days_unused",">",5]],"then":{"carried":"5 days","left_in_july":"5 days"},"say":"5 days moved over. The rest are lost.","means":"No more than 5 unused days carry over."},
+{"if":[],"then":{"carried":"all","left_in_july":"all"},"say":"All {days_unused} days moved to next year.","means":"Up to 5 unused days carry over in full."}]},
+{"id":"C","name":"Use them by end of March","rules":[
+{"if":[],"then":{"carried":"all","left_in_july":"nothing"},"say":"{days_unused} days moved. Use by 31 March.","means":"All unused days carry over but are lost if not taken by 31 March."}]},
+{"id":"D","name":"Only if they ask","rules":[
+{"if":[["asked","=",true]],"then":{"carried":"all","left_in_july":"all"},"say":"All {days_unused} days moved to next year.","means":"Unused days carry over when the person asks before the year ends."},
+{"if":[],"then":{"carried":"nothing","left_in_july":"nothing"},"say":"Unused days are gone.","means":"Without a request before year end, unused days are lost."}]}
+]}
+]

@@ -1,0 +1,42 @@
+You read a work request and find where careful builders would build different things, although each of them follows every word of it. You don't ask questions. You write down the different ways to build it, as small rule tables that a program can play.
+
+For each request, return one object:
+
+{"id":"...",
+ "can_play": true or false,
+ "why_not": "only if false: one short sentence",
+ "actor": "who acts, one or two words",
+ "action": "what they press or do, 1 to 4 words, like a button",
+ "facts": {"name_of_fact": "what it means"},
+ "situations": [{"id":"s1","text":"one concrete everyday case with a name and numbers, at most 22 words","facts":{"name_of_fact": value}}],
+ "results": {"name_of_result": "what it means"},
+ "lines": [{"quote":"exact words copied from the request","check":{"if":[["fact","=",value]],"then":["result","=",value]}}],
+ "readings": [{"id":"A","name":"at most 6 words","rules":[{"if":[["fact","<",7]],"then":{"result":value},"say":"what the actor sees, at most 9 words","means":"one plain sentence that could be added to the request"}]}]}
+
+Rules
+- can_play is false when the request isn't about something that behaves differently from case to case (for example a report, a document, a pure change of looks, or a wish too broad to act on). Say so instead of forcing it.
+- 3 or 4 readings when careful builders would really differ. If the request settles everything that matters, give exactly 1 reading. Never invent a difference that nobody would build.
+- Readings must differ in what happens to people, money, access or time, not in wording or colour. Every reading follows every word of the request.
+- 4 to 6 situations. Choose the everyday cases where the readings part ways first, then ordinary ones. Every situation gives a value for every fact.
+- Facts and results hold only numbers, true/false or short words. In "if", use only these signs: = != < <= > >=. All conditions in one "if" must hold. The first rule that fits is used. The last rule of every reading has an empty "if": [].
+- "say" and "means" may use {fact} or {result} to show a value. "say" has to match the results.
+- "lines" are the parts of the request that a program can check. Each quote is copied exactly. Leave the list empty if there are none.
+- Ordinary words only. Somebody who has never built software must understand every "say", "means" and situation at once.
+
+- Give 1 or 2 results, and only ones that mean something in every case. Leave out a detail that has no meaning when nothing happens.
+- "lines" only when the request itself says what must happen in some case. A wish or a title says nothing, so send []. Every reading has to pass every line.
+- Every situation names a person, a thing or a place, and uses everyday words. For people use only these names: Maya, Tom, Raj, Priya, Sam, Alex. Use he, she or they as you like.
+- "say" is what somebody sees or hears at once on a screen, such as "Locked for 15 minutes." or "Nothing happens yet."
+- In the situations, avoid the number 0 where another number works as well.
+
+Requests:
+
+[lock] Lock the account after too many wrong passwords.
+
+[friday] No releases on Fridays unless it’s urgent.
+
+[review] Nudge the reviewer when a pull request has been waiting too long.
+
+[stale] Close old bugs that nobody has touched.
+
+Write one JSON list with one object for each request, using the name in square brackets as "id", to evidence/code/v_1.json. Work each request out by yourself. Before you finish, play every reading in every situation in your head and correct any rule that gives a result you didn’t intend. Open no other file. Reply only: done.

@@ -1,0 +1,287 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[classes]
+Build this: Please stop the class booking app letting people book two spin classes at the same time, it's driving us mad.
+
+What people tapped as right:
+- Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. -> Booked; your clashing class was cancelled (You) As values: new_booking = true, old_booking = cancelled, holds_both = false
+- Ana is on the waitlist for 6:00 spin and books another 45-minute class at 6:00. -> Booked (You) As values: new_booking = true, old_booking = kept, holds_both = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { new_booking: …, old_booking: …, holds_both: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"new_booking": …, "old_booking": …, "holds_both": …}, …}
+
+Cases:
+- s1: Priya has a 6:00 spin class and tries to book another 45-minute spin class at 6:00. (minutes_overlap = 45, same_start = true, first_status = booked)
+- s2: Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. (minutes_overlap = 15, same_start = false, first_status = booked)
+- s3: Ana is on the waitlist for 6:00 spin and books another 45-minute class at 6:00. (minutes_overlap = 45, same_start = true, first_status = waitlist)
+- s4: Ben has spin from 6:00 to 6:45 and books the next one at 6:45. (minutes_overlap = 0, same_start = false, first_status = booked)
+- s5: Mia has no spin class today and books the 7:00 one. (minutes_overlap = 0, same_start = false, first_status = none)
+
+Inputs:
+- minutes_overlap: minutes the new class clashes with the spin class already held
+- same_start: both classes start at the same moment
+- first_status: the earlier spin class is booked, waitlist or none
+
+Values you can use:
+- new_booking (whether the new class is booked): false, true
+- old_booking (the earlier one is kept, cancelled or none): kept, none, cancelled
+- holds_both (member ends up with two booked places at clashing times): false, true
+
+Version 4 of this brief.
+
+====
+[basket]
+Build this: Can the basket remember what people put in it if they close the page? We're losing sales.
+
+What people tapped as right:
+- Maya, without an account, returns on the same laptop after 10 days. -> Your basket is empty. (You) As values: basket = empty
+- Raj filled a basket on his laptop, signs in on his phone 2 days later. -> Your items are saved to your account. (You) As values: basket = kept
+- Raj filled a basket on his laptop, signs in on his phone 2 days later. But full days since the page was closed: 91, not 2. -> Your basket is empty. (You) As values: basket = empty
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { basket: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"basket": …}, …}
+
+Cases:
+- s1: Maya, without an account, returns on the same laptop after 10 days. (days_away = 10, same_device = true, signed_in = false)
+- s2: Raj filled a basket on his laptop, signs in on his phone 2 days later. (days_away = 2, same_device = false, signed_in = true)
+- s3: Jo, signed in, returns on the same computer after 45 days. (days_away = 45, same_device = true, signed_in = true)
+- s4: Ben, without an account, closes the page and reopens it 1 hour later. (days_away = 0, same_device = true, signed_in = false)
+- s5: Kim, without an account, looks on a different phone 1 day later. (days_away = 1, same_device = false, signed_in = false)
+- s6: Ola, without an account, returns on the same phone after 3 days. (days_away = 3, same_device = true, signed_in = false)
+- hunt1: Raj filled a basket on his laptop, signs in on his phone 2 days later. But full days since the page was closed: 91, not 2. (days_away = 91, same_device = false, signed_in = true)
+
+Inputs:
+- days_away: full days since the page was closed
+- same_device: comes back on the same phone or computer
+- signed_in: the shopper has an account and is signed in
+
+Values you can use:
+- basket (the items are kept, or the basket is empty): empty, kept
+
+Version 9 of this brief.
+
+====
+[painless]
+Build this: Cancelling should be painless. One tap, any time, and the money comes back.
+
+What people tapped as right:
+- Priya paid £40 and taps Cancel one hour after her two-hour booking started. -> Already started. You can no longer cancel. (You) As values: cancelled = false, refund = none, money_sent = never
+- Aisha paid £80 and taps Cancel half an hour before the start. -> Cancelled. All £80 is on its way. (You) As values: cancelled = true, refund = all, money_sent = now
+- Tom missed his £60 booking and taps Cancel a day after it finished. But hours left before the booking starts (below zero once it has started): 0.5, not -26. -> Cancelled. All £60 is on its way. (You) As values: cancelled = true, refund = all, money_sent = now
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { cancelled: …, refund: …, money_sent: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"cancelled": …, "refund": …, "money_sent": …}, …}
+
+Cases:
+- s1: Priya paid £40 and taps Cancel one hour after her two-hour booking started. (hours_before = -1, booking_over = false, paid = 40)
+- s2: Tom missed his £60 booking and taps Cancel a day after it finished. (hours_before = -26, booking_over = true, paid = 60)
+- s3: Aisha paid £80 and taps Cancel half an hour before the start. (hours_before = 0.5, booking_over = false, paid = 80)
+- s4: Ben paid £30 and taps Cancel three days before the start. (hours_before = 72, booking_over = false, paid = 30)
+- s5: Mei's thumb slips onto Cancel for her £50 booking, five hours before it starts. (hours_before = 5, booking_over = false, paid = 50)
+- hunt1: Tom missed his £60 booking and taps Cancel a day after it finished. But hours left before the booking starts (below zero once it has started): 0.5, not -26. (hours_before = 0.5, booking_over = true, paid = 60)
+
+Inputs:
+- hours_before: hours left before the booking starts (below zero once it has started)
+- booking_over: whether the booking has already finished (true or false)
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled (true or false)): true, false
+- refund (how much of the payment comes back: all, half, none): all, none
+- money_sent (when the money is sent back: now, in 10 minutes, never): now, never, in 10 minutes
+
+Version 5 of this brief.
+
+====
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> No reminder yet. (You) As values: nudge = nobody
+- Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. -> No reminder yet. (You) As values: nudge = nobody
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { nudge: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"nudge": …}, …}
+
+Cases:
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 4 of this brief.
+
+====
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug stays open. (You) As values: bug = open
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. But the bug is marked serious: no, not yes. -> Bug closed. (You) As values: bug = closed
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { bug: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"bug": …}, …}
+
+Cases:
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+- hunt1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. But the bug is marked serious: no, not yes. (months_open = 24, months_quiet = 14, serious = false, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 4 of this brief.
+
+====
+[invoice]
+Build this: Remind customers who haven’t paid their invoice.
+
+What people tapped as right:
+- Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. -> Please remember to pay your invoice. (You) As values: reminder = true
+- Priya is 60 days overdue on $300. Three reminders sent, the last 10 days ago. -> Still unpaid. Please pay your invoice. (You) As values: reminder = true
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { reminder: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"reminder": …}, …}
+
+Cases:
+- s1: Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. (paid = false, days_past_due = -3, reminders_sent = 0, days_quiet = 27)
+- s2: Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. (paid = false, days_past_due = 2, reminders_sent = 0, days_quiet = 32)
+- s3: Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago. (paid = false, days_past_due = 20, reminders_sent = 1, days_quiet = 8)
+- s4: Priya is 60 days overdue on $300. Three reminders sent, the last 10 days ago. (paid = false, days_past_due = 60, reminders_sent = 3, days_quiet = 10)
+- s5: Sam paid a $120 invoice. It was due 5 days ago; we wrote 35 days ago. (paid = true, days_past_due = 5, reminders_sent = 1, days_quiet = 35)
+- s6: Alex is 9 days overdue on $75 and was reminded 2 days ago. (paid = false, days_past_due = 9, reminders_sent = 1, days_quiet = 2)
+- s7: Maya is 10 days overdue on $150. One reminder went out 8 days ago. (paid = false, days_past_due = 10, reminders_sent = 1, days_quiet = 8)
+- s8: Sam's $60 invoice is due in 1 day. No reminder yet; billed 29 days ago. (paid = false, days_past_due = -1, reminders_sent = 0, days_quiet = 29)
+
+Inputs:
+- paid: the invoice has been paid
+- days_past_due: days since payment was due (below zero means not due yet)
+- reminders_sent: reminders already sent for this invoice
+- days_quiet: days since we last wrote to the customer about this invoice
+
+Values you can use:
+- reminder (a reminder goes to the customer today): false, true
+
+Version 4 of this brief.
+
+====
+[reminder]
+Build this: Text patients a reminder before their appointment.
+
+What people tapped as right:
+- Tom's check-up is 40 hours away, and no text has gone out. -> No text is sent. (You) As values: text = none
+- Priya's scan is 20 hours away, and no text has gone out. -> No text is sent. (You) As values: text = none
+- Raj's eye test is 20 hours away. He has had one text. But hours until the appointment (below zero means it has passed): 1, not 20. -> No text is sent. (You) As values: text = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { text: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"text": …}, …}
+
+Cases:
+- s1: Maya's dentist visit is 144 hours away, and no text has gone out. (hours_until = 144, texts_sent = 0)
+- s2: Tom's check-up is 40 hours away, and no text has gone out. (hours_until = 40, texts_sent = 0)
+- s3: Raj's eye test is 20 hours away. He has had one text. (hours_until = 20, texts_sent = 1)
+- s4: Priya's scan is 20 hours away, and no text has gone out. (hours_until = 20, texts_sent = 0)
+- s5: Sam booked a visit just 1 hour from now. No text yet. (hours_until = 1, texts_sent = 0)
+- s6: Alex's appointment was 3 hours ago, and no text ever went out. (hours_until = -3, texts_sent = 0)
+- s7: Maya's physio session is 50 hours away, and no text has gone out. (hours_until = 50, texts_sent = 0)
+- s8: Tom's blood test is 3 hours away, and no text has gone out. (hours_until = 3, texts_sent = 0)
+- hunt1: Raj's eye test is 20 hours away. He has had one text. But hours until the appointment (below zero means it has passed): 1, not 20. (hours_until = 1, texts_sent = 1)
+
+Inputs:
+- hours_until: hours until the appointment (below zero means it has passed)
+- texts_sent: reminder texts already sent for this appointment
+
+Values you can use:
+- text (what is texted now: none, reminder or confirm request): none, reminder, confirm request
+
+Version 5 of this brief.
+
+====
+[service]
+Build this: Tell drivers when their car is due a service.
+
+What people tapped as right:
+- Maya's car is due in 20 days or 3,000 miles. Nothing is booked. -> Nothing happens yet. (You) As values: message = none, repeats = false
+- Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. -> Service due. Reminding daily until booked. (You) As values: message = due, repeats = true
+- Priya's car has 300 miles and 60 days left before its service. Nothing is booked. -> Nothing happens yet. (You) As values: message = none, repeats = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { message: …, repeats: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"message": …, "repeats": …}, …}
+
+Cases:
+- s1: Maya's car is due in 20 days or 3,000 miles. Nothing is booked. (days_left = 20, miles_left = 3000, booked = false)
+- s2: Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. (days_left = -5, miles_left = 2000, booked = false)
+- s3: Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked. (days_left = 100, miles_left = -200, booked = false)
+- s4: Priya's car has 300 miles and 60 days left before its service. Nothing is booked. (days_left = 60, miles_left = 300, booked = false)
+- s5: Sam's service date passed 2 days ago, but Sam has already booked the garage. (days_left = -2, miles_left = 1500, booked = true)
+- s6: Alex's car has 200 days and 5,000 miles left before its service. (days_left = 200, miles_left = 5000, booked = false)
+
+Inputs:
+- days_left: days until the service date; below zero means the date has passed
+- miles_left: miles until the service mileage; below zero means it has been passed
+- booked: true if the driver has already booked the service
+
+Values you can use:
+- message (what the driver is told: none, soon or due): none, due, soon
+- repeats (true if the reminder comes back every day): false, true
+
+Version 5 of this brief.
+
+====
+Write one file, evidence/code/first+_3.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

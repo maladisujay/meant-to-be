@@ -1,0 +1,91 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+- Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. -> No reminder yet. (You) As values: nudge = nobody
+- Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+- Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. But working hours since the review was asked for: 41, not 10. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+
+The rule, confirmed by You. The first line that fits a case counts:
+- If weekend = false and work_hours >= 8: nudge = reviewer. Remind the reviewer after 8 working hours, and never on a weekend.
+- Otherwise: nudge = nobody. Weekends and waits under 8 working hours bring no reminder.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { nudge: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"nudge": …}, …}
+
+Cases:
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+- hunt1: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. But working hours since the review was asked for: 41, not 10. (hours_waiting = 26, work_hours = 41, quiet_hours = 26, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 8 of this brief.
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Nothing happens yet. (You) As values: warned = nobody
+- Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. -> Fridge warm for over 30 minutes. (You) As values: warned = team
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. But minutes the fridge has stayed at about this temperature: 30, not 2. -> Fridge warm for over 30 minutes. (You) As values: warned = team
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. But minutes the fridge has stayed at about this temperature: 120, not 2. -> Fridge warm for over 30 minutes. (You) As values: warned = team
+
+The rule, confirmed by You. The first line that fits a case counts:
+- If temperature > 8 and minutes_warm >= 30: warned = team. Warn the team only after the fridge has been above 8°C for 30 minutes.
+- Otherwise: warned = nobody. Short rises such as an open door are ignored.
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { warned: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"warned": …}, …}
+
+Cases:
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+- hunt1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. But minutes the fridge has stayed at about this temperature: 30, not 2. (temperature = 9, minutes_warm = 30)
+- hunt2: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. But minutes the fridge has stayed at about this temperature: 120, not 2. (temperature = 9, minutes_warm = 120)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 7 of this brief.
+
+====
+Write one file, evidence/code/rule_2.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

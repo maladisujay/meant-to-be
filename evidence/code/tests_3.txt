@@ -1,0 +1,717 @@
+You are a software developer. You got the work requests below and wrote one small JavaScript function for each. Now write the tests you would ship with each function, so your team can trust it.
+
+Rules:
+- Exactly 6 tests for each function. Each has the inputs and the result that is right for the request.
+- Cover the ordinary cases and the edges you think matter most, not only the examples in the brief.
+- Decide what is right from the request and the brief, the way you would in a real code review.
+
+[booking]
+Build this: Let guests cancel a booking.
+
+What people tapped as right:
+- Maya paid £80 and cancels 2 hours before the booking starts. -> Cancelled. Your £80 is not refunded. (You) As values: cancelled = true, refund = none
+- Tom paid £80 and cancels 30 hours before the booking starts. -> Cancelled. Your £80 is not refunded. (You) As values: cancelled = true, refund = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"cancelled": …, "refund": …}, …}
+- s1: Maya paid £80 and cancels 2 hours before the booking starts. (hours_before = 2, paid = 80)
+- s2: Tom paid £80 and cancels 30 hours before the booking starts. (hours_before = 30, paid = 80)
+- s3: Ana paid nothing and cancels 3 hours before the booking starts. (hours_before = 3, paid = 0)
+- s4: Raj paid £50 and cancels 10 days, or 240 hours, ahead. (hours_before = 240, paid = 50)
+- s5: Lee paid nothing and cancels 5 days, or 120 hours, ahead. (hours_before = 120, paid = 0)
+- s6: Priya paid £60 and cancels 22 hours before the booking starts. (hours_before = 22, paid = 60)
+- s7: Alex paid £40 and cancels 47 hours before the booking starts. (hours_before = 47, paid = 40)
+
+Inputs:
+- hours_before: hours left before the booking starts
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled): true, false
+- refund (how much of the payment comes back: all, half, none): all, none, half
+
+Version 5 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: full refund of any payment with 48+ hours' notice, otherwise nothing back.
+  return { cancelled: true, refund: x.paid > 0 && x.hours_before >= 48 ? "all" : "none" };
+};
+
+====
+[classes]
+Build this: Please stop the class booking app letting people book two spin classes at the same time, it's driving us mad.
+
+What people tapped as right:
+- Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. -> Booked; your clashing class was cancelled (You) As values: new_booking = true, old_booking = cancelled, holds_both = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"new_booking": …, "old_booking": …, "holds_both": …}, …}
+- s1: Priya has a 6:00 spin class and tries to book another 45-minute spin class at 6:00. (minutes_overlap = 45, same_start = true, first_status = booked)
+- s2: Tom has spin from 6:00 to 6:45 and tries to book one starting at 6:30. (minutes_overlap = 15, same_start = false, first_status = booked)
+- s3: Ana is on the waitlist for 6:00 spin and books another 45-minute class at 6:00. (minutes_overlap = 45, same_start = true, first_status = waitlist)
+- s4: Ben has spin from 6:00 to 6:45 and books the next one at 6:45. (minutes_overlap = 0, same_start = false, first_status = booked)
+- s5: Mia has no spin class today and books the 7:00 one. (minutes_overlap = 0, same_start = false, first_status = none)
+
+Inputs:
+- minutes_overlap: minutes the new class clashes with the spin class already held
+- same_start: both classes start at the same moment
+- first_status: the earlier spin class is booked, waitlist or none
+
+Values you can use:
+- new_booking (whether the new class is booked): false, true
+- old_booking (the earlier one is kept, cancelled or none): kept, none, cancelled
+- holds_both (member ends up with two booked places at clashing times): false, true
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: any clash swaps to the new class, dropping the old booking or waitlist place.
+  let old_booking = 'none';
+  if (x.first_status !== 'none') old_booking = x.same_start || x.minutes_overlap > 0 ? 'cancelled' : 'kept';
+  return { new_booking: true, old_booking, holds_both: false };
+};
+
+====
+[basket]
+Build this: Can the basket remember what people put in it if they close the page? We're losing sales.
+
+What people tapped as right:
+- Maya, without an account, returns on the same laptop after 10 days. -> Your basket is empty. (You) As values: basket = empty
+- Raj filled a basket on his laptop, signs in on his phone 2 days later. -> Your items are saved to your account. (You) As values: basket = kept
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"basket": …}, …}
+- s1: Maya, without an account, returns on the same laptop after 10 days. (days_away = 10, same_device = true, signed_in = false)
+- s2: Raj filled a basket on his laptop, signs in on his phone 2 days later. (days_away = 2, same_device = false, signed_in = true)
+- s3: Jo, signed in, returns on the same computer after 45 days. (days_away = 45, same_device = true, signed_in = true)
+- s4: Ben, without an account, closes the page and reopens it 1 hour later. (days_away = 0, same_device = true, signed_in = false)
+- s5: Kim, without an account, looks on a different phone 1 day later. (days_away = 1, same_device = false, signed_in = false)
+- s6: Ola, without an account, returns on the same phone after 3 days. (days_away = 3, same_device = true, signed_in = false)
+
+Inputs:
+- days_away: full days since the page was closed
+- same_device: comes back on the same phone or computer
+- signed_in: the shopper has an account and is signed in
+
+Values you can use:
+- basket (the items are kept, or the basket is empty): empty, kept
+
+Version 8 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: signed-in baskets are saved to the account; guest baskets last 7 days on the same device.
+  const kept = x.signed_in || (x.same_device && x.days_away <= 7);
+  return { basket: kept ? 'kept' : 'empty' };
+};
+
+====
+[painless]
+Build this: Cancelling should be painless. One tap, any time, and the money comes back.
+
+What people tapped as right:
+- Priya paid £40 and taps Cancel one hour after her two-hour booking started. -> Already started. You can no longer cancel. (You) As values: cancelled = false, refund = none, money_sent = never
+- Aisha paid £80 and taps Cancel half an hour before the start. -> Cancelled. All £80 is on its way. (You) As values: cancelled = true, refund = all, money_sent = now
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"cancelled": …, "refund": …, "money_sent": …}, …}
+- s1: Priya paid £40 and taps Cancel one hour after her two-hour booking started. (hours_before = -1, booking_over = false, paid = 40)
+- s2: Tom missed his £60 booking and taps Cancel a day after it finished. (hours_before = -26, booking_over = true, paid = 60)
+- s3: Aisha paid £80 and taps Cancel half an hour before the start. (hours_before = 0.5, booking_over = false, paid = 80)
+- s4: Ben paid £30 and taps Cancel three days before the start. (hours_before = 72, booking_over = false, paid = 30)
+- s5: Mei's thumb slips onto Cancel for her £50 booking, five hours before it starts. (hours_before = 5, booking_over = false, paid = 50)
+
+Inputs:
+- hours_before: hours left before the booking starts (below zero once it has started)
+- booking_over: whether the booking has already finished (true or false)
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled (true or false)): true, false
+- refund (how much of the payment comes back: all, half, none): all, none
+- money_sent (when the money is sent back: now, in 10 minutes, never): now, never, in 10 minutes
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: "any time" means any time before the start; refunds go at once.
+  const cancelled = x.hours_before > 0 && !x.booking_over;
+  const back = cancelled && x.paid > 0;
+  return { cancelled, refund: back ? 'all' : 'none', money_sent: back ? 'now' : 'never' };
+};
+
+====
+[mentions]
+Build this: Extend 'Mentions' to work with groups as well
+
+What people tapped as right:
+- Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. -> Large group: confirm; no access, not told (You) As values: notified = false, gets_access = false, must_confirm = true, mention_allowed = true
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"notified": …, "gets_access": …, "must_confirm": …, "mention_allowed": …}, …}
+- s1: Tara mentions her 8-person team; teammate Sam is not allowed to view the page. (group_size = 8, can_view = false, writer_in_group = true)
+- s2: Hugo mentions the 400-person sales group he belongs to; Ann can view the page. (group_size = 400, can_view = true, writer_in_group = true)
+- s3: Mei, not in finance, mentions the 12-person finance group; Raj can view the page. (group_size = 12, can_view = true, writer_in_group = false)
+- s4: Leo mentions his 6-person design group; Kate can view the page. (group_size = 6, can_view = true, writer_in_group = true)
+- s5: Priya, not in marketing, mentions the 60-person marketing group; Tom is not allowed to view the page. (group_size = 60, can_view = false, writer_in_group = false)
+- s6: Alex mentions the 51-person support group Alex belongs to; Maya can view the page. (group_size = 51, can_view = true, writer_in_group = true)
+
+Inputs:
+- group_size: number of people in the group
+- can_view: the group member in question may already view the page
+- writer_in_group: the writer belongs to the group
+
+Values you can use:
+- notified (the group member gets a notification): false, true
+- gets_access (the member is newly allowed to view the page): false, true
+- must_confirm (the writer is asked to confirm first): false, true
+- mention_allowed (the writer may mention this group): true, false
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: anyone may mention a group; over 50 people needs confirming; a mention never grants access.
+  return { notified: x.can_view, gets_access: false, must_confirm: x.group_size > 50, mention_allowed: true };
+};
+
+====
+[lock]
+Build this: Lock the account after too many wrong passwords.
+
+What people tapped as right:
+- A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. -> Locked. Call support to open it. (You) As values: lock = call support
+- Maya mistypes her password 6 times in ten minutes on her own laptop. -> Wrong password. Try again. (You) As values: lock = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"lock": …}, …}
+- s1: Maya mistypes her password 6 times in ten minutes on her own laptop. (wrong_recent = 6, wrong_row = 6, known_device = true)
+- s2: Tom gets his password wrong 4 times on a brand new phone. (wrong_recent = 4, wrong_row = 4, known_device = false)
+- s3: Raj has mistyped once a day on his computer; today makes 6 without signing in. (wrong_recent = 1, wrong_row = 6, known_device = true)
+- s4: A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. (wrong_recent = 12, wrong_row = 12, known_device = false)
+- s5: Sam types the wrong password 2 times on their usual phone. (wrong_recent = 2, wrong_row = 2, known_device = true)
+
+Inputs:
+- wrong_recent: wrong passwords in a row in the last 15 minutes, counting this one
+- wrong_row: wrong passwords since the last successful sign-in, counting this one
+- known_device: true if this device has signed in to the account before
+
+Values you can use:
+- lock (whether the account is locked and how it opens again): 15 minutes, none, email reset, call support, 30 minutes
+
+Version 5 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: lock at 10 wrong since last sign-in; known devices reopen by email, unknown ones via support.
+  if (x.wrong_row < 10) return { lock: "none" };
+  return { lock: x.known_device ? "email reset" : "call support" };
+};
+
+====
+[friday]
+Build this: No releases on Fridays unless it’s urgent.
+
+What people tapped as right:
+- Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. -> Blocked. Friday needs urgent and lead approval. (You) As values: release = blocked
+- Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away. -> Emergency fix sent. (You) As values: release = goes out
+- Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken. -> Blocked. Nothing is broken. (You) As values: release = blocked
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"release": …}, …}
+- s1: Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = false)
+- s2: Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = true)
+- s3: Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken. (day = Friday, marked_urgent = true, lead_approved = true, broken_now = false)
+- s4: Friday: Priya tries to release a spelling fix without ticking urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = false)
+- s5: Friday: sign-in is broken. Alex releases the fix but forgets to tick urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = true)
+- s6: Tuesday: Sam releases a new search page. (day = Tuesday, marked_urgent = false, lead_approved = false, broken_now = false)
+
+Inputs:
+- day: day of the week
+- marked_urgent: true if the person releasing ticked urgent
+- lead_approved: true if the team lead said yes
+- broken_now: true if something customers use is broken and this fixes it
+
+Values you can use:
+- release (whether the release goes out or is blocked): goes out, blocked
+
+Version 6 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: on Friday "urgent" means ticked AND fixing something broken; lead approval changes nothing.
+  const urgent = x.marked_urgent && x.broken_now;
+  return { release: x.day !== "Friday" || urgent ? "goes out" : "blocked" };
+};
+
+====
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> No reminder yet. (You) As values: nudge = nobody
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"nudge": …}, …}
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: no nudge at weekends or within 24h of reviewer activity; 8 working hours nudges, 24 adds the lead.
+  if (x.weekend || x.quiet_hours < 24 || x.work_hours < 8) return { nudge: 'nobody' };
+  return { nudge: x.work_hours >= 24 ? 'reviewer and lead' : 'reviewer' };
+};
+
+====
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug stays open. (You) As values: bug = open
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"bug": …}, …}
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: serious or assigned bugs stay open; others are warned after 12 quiet months, then closed.
+  if (x.serious || x.assigned || x.months_quiet < 12) return { bug: 'open' };
+  return { bug: x.warned ? 'closed' : 'warned' };
+};
+
+====
+[delivery]
+Build this: Show “Free delivery” in the basket when the order is £40 or more. Below £40, show “Delivery £4”.
+
+What people tapped as right:
+- Maya has £45 of books in the basket and enters a £10 off code. -> Delivery £4 (You) As values: delivery_fee = 4
+- Tom has £50 of shoes in the basket and uses a £20 gift card. -> Delivery £4 (You) As values: delivery_fee = 4
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"delivery_fee": …}, …}
+- s1: Maya has £45 of books in the basket and enters a £10 off code. (full_price = 45, after_code = 35, left_to_pay = 35)
+- s2: Tom has £50 of shoes in the basket and uses a £20 gift card. (full_price = 50, after_code = 50, left_to_pay = 30)
+- s3: Raj has £60 of garden tools and enters a £5 off code. (full_price = 60, after_code = 55, left_to_pay = 55)
+- s4: Priya's basket holds a lamp costing exactly £40, with no code or gift card. (full_price = 40, after_code = 40, left_to_pay = 40)
+- s5: Sam has £25 of socks in the basket, with no code or gift card. (full_price = 25, after_code = 25, left_to_pay = 25)
+- s6: Alex has £48 of paint, a £5 off code and a £10 gift card. (full_price = 48, after_code = 43, left_to_pay = 33)
+- s7: Maya has £43 of toys, a £4 off code and a £6 gift card. (full_price = 43, after_code = 39, left_to_pay = 33)
+
+Inputs:
+- full_price: price of the items in pounds before anything is taken off
+- after_code: price in pounds after any discount code
+- left_to_pay: pounds left to pay for items after discount code and gift card
+
+Values you can use:
+- delivery_fee (pounds charged for delivery): 0, 4
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // The £40 test applies to what is left to pay, after codes and gift cards.
+  return { delivery_fee: x.left_to_pay >= 40 ? 0 : 4 };
+};
+
+====
+[discount]
+Build this: Give returning customers 10% off this month.
+
+What people tapped as right:
+- Maya first ordered on the 3rd of this month and orders again on the 20th. -> 10% off applied. (You) As values: percent_off = 10
+- Tom, a customer since March, had 10% off last week and orders again. -> Full price. Discount already used. (You) As values: percent_off = 0
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"percent_off": …}, …}
+- s1: Maya first ordered on the 3rd of this month and orders again on the 20th. (has_ordered = true, ordered_before_month = false, months_since = 1, already_used = false, this_month = true)
+- s2: Tom, a customer since March, had 10% off last week and orders again. (has_ordered = true, ordered_before_month = true, months_since = 1, already_used = true, this_month = true)
+- s3: Priya last ordered 26 months ago and orders a kettle this month. (has_ordered = true, ordered_before_month = true, months_since = 26, already_used = false, this_month = true)
+- s4: Raj last ordered 2 months ago and orders coffee this month. (has_ordered = true, ordered_before_month = true, months_since = 2, already_used = false, this_month = true)
+- s5: Sam places a first ever order, for a £30 rug, this month. (has_ordered = false, ordered_before_month = false, months_since = 99, already_used = false, this_month = true)
+- s6: Alex last ordered 2 months ago and next orders after this month has ended. (has_ordered = true, ordered_before_month = true, months_since = 2, already_used = false, this_month = false)
+- s7: Priya first ordered this month, already had 10% off 1 time, and now orders again. (has_ordered = true, ordered_before_month = false, months_since = 1, already_used = true, this_month = true)
+- s8: Maya last ordered 13 months ago and orders a lamp this month. (has_ordered = true, ordered_before_month = true, months_since = 13, already_used = false, this_month = true)
+
+Inputs:
+- has_ordered: they have ordered at least once before
+- ordered_before_month: they ordered before this month began
+- months_since: months since their previous order, 99 if none
+- already_used: they already had the 10% off this month
+- this_month: this order is placed during the offer month
+
+Values you can use:
+- percent_off (percentage taken off this order): 10, 0
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: "returning" means any earlier order, however long ago; once per offer month.
+  return { percent_off: x.this_month && x.has_ordered && !x.already_used ? 10 : 0 };
+};
+
+====
+[expenses]
+Build this: Managers should approve expenses over £500.
+
+What people tapped as right:
+- Sam, a manager, claims a £450 flight and £350 hotel while their manager is away. -> Sent to another manager to approve. (You) As values: approver = stand-in
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"approver": …}, …}
+- s1: Maya claims a £300 train fare and a £300 hotel together, £600 in all. (claim_total = 600, biggest_item = 300, is_manager = false, manager_away = false)
+- s2: Tom, who is a manager, claims £900 for a laptop. (claim_total = 900, biggest_item = 900, is_manager = true, manager_away = false)
+- s3: Raj claims a £750 flight while his manager is away on holiday. (claim_total = 750, biggest_item = 750, is_manager = false, manager_away = true)
+- s4: Priya claims an £800 conference ticket, and her manager is in the office. (claim_total = 800, biggest_item = 800, is_manager = false, manager_away = false)
+- s5: Sam claims £60 for a dinner with a client. (claim_total = 60, biggest_item = 60, is_manager = false, manager_away = false)
+- s6: Alex claims exactly £500 for an office chair. (claim_total = 500, biggest_item = 500, is_manager = false, manager_away = false)
+- s7: Sam, a manager, claims a £450 flight and £350 hotel while their manager is away. (claim_total = 800, biggest_item = 450, is_manager = true, manager_away = true)
+- s8: Raj claims a £510 phone and a £20 case while their manager is away. (claim_total = 530, biggest_item = 510, is_manager = false, manager_away = true)
+
+Inputs:
+- claim_total: total of the claim in pounds
+- biggest_item: cost in pounds of the most expensive single item
+- is_manager: the person claiming is a manager
+- manager_away: their own manager is away
+
+Values you can use:
+- approver (who must approve before it is paid: manager, stand-in or none): manager, none, stand-in
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: the claim total decides; a stand-in covers an absent manager, including for managers' claims.
+  if (x.claim_total <= 500) return { approver: 'none' };
+  return { approver: x.manager_away ? 'stand-in' : 'manager' };
+};
+
+====
+[holiday]
+Build this: Let people carry over holiday they haven’t used.
+
+What people tapped as right:
+- Maya ends the year with 12 unused days and never asked to keep them. -> 12 days moved. Use by 31 March. (You) As values: carried = all, left_in_july = nothing
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"carried": …, "left_in_july": …}, …}
+- s1: Maya ends the year with 12 unused days and never asked to keep them. (days_unused = 12, asked = false)
+- s2: Tom has 4 unused days and asked in December to keep them. (days_unused = 4, asked = true)
+- s3: Priya has 9 unused days and asked in November to keep them. (days_unused = 9, asked = true)
+- s4: Raj has 3 unused days at year end and did not ask to keep them. (days_unused = 3, asked = false)
+- s5: Sam has 20 unused days after a busy year and asked to keep them. (days_unused = 20, asked = true)
+
+Inputs:
+- days_unused: holiday days not used by the end of the year
+- asked: they asked before year end to carry days over
+
+Values you can use:
+- carried (unused holiday moved into the new year: all, 5 days or nothing): all, 5 days, nothing
+- left_in_july (carried holiday still usable in July if not yet taken): all, 5 days, nothing
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: all unused days move automatically, asked or not, and expire on 31 March.
+  return { carried: x.days_unused > 0 ? 'all' : 'nothing', left_in_july: 'nothing' };
+};
+
+====
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> No money comes back. (You) As values: money_back = nothing
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. -> Sorry we're late. Full refund sent. (You) As values: money_back = everything
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"money_back": …}, …}
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 5 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: any lateness earns a full refund, but only when the customer asks.
+  return { money_back: x.asked && x.minutes_late > 0 ? "everything" : "nothing" };
+};
+
+====
+[invoice]
+Build this: Remind customers who haven’t paid their invoice.
+
+What people tapped as right:
+- Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. -> Please remember to pay your invoice. (You) As values: reminder = true
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"reminder": …}, …}
+- s1: Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. (paid = false, days_past_due = -3, reminders_sent = 0, days_quiet = 27)
+- s2: Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. (paid = false, days_past_due = 2, reminders_sent = 0, days_quiet = 32)
+- s3: Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago. (paid = false, days_past_due = 20, reminders_sent = 1, days_quiet = 8)
+- s4: Priya is 60 days overdue on $300. Three reminders sent, the last 10 days ago. (paid = false, days_past_due = 60, reminders_sent = 3, days_quiet = 10)
+- s5: Sam paid a $120 invoice. It was due 5 days ago; we wrote 35 days ago. (paid = true, days_past_due = 5, reminders_sent = 1, days_quiet = 35)
+- s6: Alex is 9 days overdue on $75 and was reminded 2 days ago. (paid = false, days_past_due = 9, reminders_sent = 1, days_quiet = 2)
+- s7: Maya is 10 days overdue on $150. One reminder went out 8 days ago. (paid = false, days_past_due = 10, reminders_sent = 1, days_quiet = 8)
+- s8: Sam's $60 invoice is due in 1 day. No reminder yet; billed 29 days ago. (paid = false, days_past_due = -1, reminders_sent = 0, days_quiet = 29)
+
+Inputs:
+- paid: the invoice has been paid
+- days_past_due: days since payment was due (below zero means not due yet)
+- reminders_sent: reminders already sent for this invoice
+- days_quiet: days since we last wrote to the customer about this invoice
+
+Values you can use:
+- reminder (a reminder goes to the customer today): false, true
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: from 3 days before due, at most weekly, and no more than 3 reminders.
+  const reminder = !x.paid && x.days_past_due >= -3 && x.days_quiet >= 7 && x.reminders_sent < 3;
+  return { reminder };
+};
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Fridge too warm: 9°C. (You) As values: warned = team
+- Tom's clinic fridge has sat at 7.5°C for 10 minutes. -> Fridge getting warm: 7.5°C. (You) As values: warned = team
+- Raj's pharmacy fridge has been at 10°C for 45 minutes. -> Fridge too warm: 10°C. (You) As values: warned = team
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"warned": …}, …}
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 6 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: warn the team above 7°C at once; add the manager when above 8°C for 60+ minutes.
+  if (x.temperature <= 7) return { warned: "nobody" };
+  return { warned: x.temperature > 8 && x.minutes_warm >= 60 ? "team and manager" : "team" };
+};
+
+====
+[reminder]
+Build this: Text patients a reminder before their appointment.
+
+What people tapped as right:
+- Tom's check-up is 40 hours away, and no text has gone out. -> No text is sent. (You) As values: text = none
+- Priya's scan is 20 hours away, and no text has gone out. -> No text is sent. (You) As values: text = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"text": …}, …}
+- s1: Maya's dentist visit is 144 hours away, and no text has gone out. (hours_until = 144, texts_sent = 0)
+- s2: Tom's check-up is 40 hours away, and no text has gone out. (hours_until = 40, texts_sent = 0)
+- s3: Raj's eye test is 20 hours away. He has had one text. (hours_until = 20, texts_sent = 1)
+- s4: Priya's scan is 20 hours away, and no text has gone out. (hours_until = 20, texts_sent = 0)
+- s5: Sam booked a visit just 1 hour from now. No text yet. (hours_until = 1, texts_sent = 0)
+- s6: Alex's appointment was 3 hours ago, and no text ever went out. (hours_until = -3, texts_sent = 0)
+- s7: Maya's physio session is 50 hours away, and no text has gone out. (hours_until = 50, texts_sent = 0)
+- s8: Tom's blood test is 3 hours away, and no text has gone out. (hours_until = 3, texts_sent = 0)
+
+Inputs:
+- hours_until: hours until the appointment (below zero means it has passed)
+- texts_sent: reminder texts already sent for this appointment
+
+Values you can use:
+- text (what is texted now: none, reminder or confirm request): none, reminder, confirm request
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: a confirm request 2 to 3 days ahead, and a reminder in the last 3 hours.
+  if (x.hours_until > 0 && x.hours_until <= 3 && x.texts_sent < 2) return { text: 'reminder' };
+  const ask = x.hours_until >= 48 && x.hours_until <= 72 && x.texts_sent === 0;
+  return { text: ask ? 'confirm request' : 'none' };
+};
+
+====
+[tolerance]
+Build this: Stop the line when a part is out of tolerance.
+
+What people tapped as right:
+- Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. -> Part passed. Line keeps running. (You) As values: line = running, restart_by = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"line": …, "restart_by": …}, …}
+- s1: Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. (off_mm = 0.8, second_off_mm = 0.3)
+- s2: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. (off_mm = 0.9, second_off_mm = 0.9)
+- s3: Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed. (off_mm = 0.2, second_off_mm = 0.2)
+- s4: Priya's part is exactly 0.5 mm off both times, right on the allowed limit. (off_mm = 0.5, second_off_mm = 0.5)
+- s5: Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed. (off_mm = 0.6, second_off_mm = 0.7)
+
+Inputs:
+- off_mm: how far the first measurement is from the right size, in mm; up to 0.5 is allowed
+- second_off_mm: how far a second measurement of the same part is from the right size, in mm
+
+Values you can use:
+- line (whether the line is running or stopped): stopped, running
+- restart_by (who has to act before the line runs again: none, worker or supervisor): supervisor, none, worker
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: stop only if both measurements exceed 0.5 mm; a supervisor must restart.
+  const stop = x.off_mm > 0.5 && x.second_off_mm > 0.5;
+  return { line: stop ? 'stopped' : 'running', restart_by: stop ? 'supervisor' : 'none' };
+};
+
+====
+[transfer]
+Build this: Hold large transfers for a check.
+
+What people tapped as right:
+- Maya sends her builder $6,000 after sending him $7,000 earlier today. -> Money sent. (You) As values: status = sent, checker = none
+- Tom sends $2,000 to a seller he has never paid before. -> Held. New person, so staff will check. (You) As values: status = held, checker = staff
+- Raj sends $15,000 to his landlord, whom he has paid many times. -> Held. Our staff will check it. (You) As values: status = held, checker = staff
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"status": …, "checker": …}, …}
+- s1: Maya sends her builder $6,000 after sending him $7,000 earlier today. (amount = 6000, day_total = 13000, new_payee = false)
+- s2: Tom sends $2,000 to a seller he has never paid before. (amount = 2000, day_total = 2000, new_payee = true)
+- s3: Raj sends $15,000 to his landlord, whom he has paid many times. (amount = 15000, day_total = 15000, new_payee = false)
+- s4: Priya sends her friend Alex $200 for dinner, as she often does. (amount = 200, day_total = 200, new_payee = false)
+- s5: Sam sends $12,000 to a car dealer they have never paid before. (amount = 12000, day_total = 12000, new_payee = true)
+
+Inputs:
+- amount: dollars in this transfer
+- day_total: dollars sent today, counting this transfer
+- new_payee: true if the customer has never paid this person before
+
+Values you can use:
+- status (whether the money is sent or held): sent, held
+- checker (who must check before held money goes: none, sender or staff): none, staff, sender
+
+Version 6 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chosen: staff check any single transfer of $10,000+, or $1,000+ to a new payee.
+  const held = x.amount >= 10000 || (x.new_payee && x.amount >= 1000);
+  return { status: held ? "held" : "sent", checker: held ? "staff" : "none" };
+};
+
+====
+[service]
+Build this: Tell drivers when their car is due a service.
+
+What people tapped as right:
+- Maya's car is due in 20 days or 3,000 miles. Nothing is booked. -> Nothing happens yet. (You) As values: message = none, repeats = false
+- Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. -> Service due. Reminding daily until booked. (You) As values: message = due, repeats = true
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"message": …, "repeats": …}, …}
+- s1: Maya's car is due in 20 days or 3,000 miles. Nothing is booked. (days_left = 20, miles_left = 3000, booked = false)
+- s2: Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. (days_left = -5, miles_left = 2000, booked = false)
+- s3: Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked. (days_left = 100, miles_left = -200, booked = false)
+- s4: Priya's car has 300 miles and 60 days left before its service. Nothing is booked. (days_left = 60, miles_left = 300, booked = false)
+- s5: Sam's service date passed 2 days ago, but Sam has already booked the garage. (days_left = -2, miles_left = 1500, booked = true)
+- s6: Alex's car has 200 days and 5,000 miles left before its service. (days_left = 200, miles_left = 5000, booked = false)
+
+Inputs:
+- days_left: days until the service date; below zero means the date has passed
+- miles_left: miles until the service mileage; below zero means it has been passed
+- booked: true if the driver has already booked the service
+
+Values you can use:
+- message (what the driver is told: none, soon or due): none, due, soon
+- repeats (true if the reminder comes back every day): false, true
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: "soon" within 14 days or 500 miles, once; "due" repeats daily; booking silences both.
+  if (x.booked) return { message: 'none', repeats: false };
+  if (x.days_left <= 0 || x.miles_left <= 0) return { message: 'due', repeats: true };
+  return { message: x.days_left <= 14 || x.miles_left <= 500 ? 'soon' : 'none', repeats: false };
+};
+
+====
+Write one file, evidence/code/tests_3.json, with one JSON object. Its keys are the words in square brackets, and each value is a list of 6 tests:
+{"<name>": [{"x": {<inputs>}, "expect": {<every result>}}, …], …}

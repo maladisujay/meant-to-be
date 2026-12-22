@@ -1,0 +1,186 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[review]
+Build this: Nudge the reviewer when a pull request has been waiting too long.
+
+What people tapped as right:
+- Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. -> Reviewer and lead get a reminder. (You) As values: nudge = reviewer and lead
+- Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. -> Reviewer gets a reminder. (You) As values: nudge = reviewer
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"nudge": …}, …}
+- s1: Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later. (hours_waiting = 25, work_hours = 1, quiet_hours = 25, weekend = true)
+- s2: Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet. (hours_waiting = 26, work_hours = 10, quiet_hours = 26, weekend = false)
+- s3: Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished. (hours_waiting = 80, work_hours = 24, quiet_hours = 5, weekend = false)
+- s4: Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied. (hours_waiting = 96, work_hours = 30, quiet_hours = 96, weekend = false)
+- s5: Priya asked Raj for a review 3 hours ago on a Wednesday. (hours_waiting = 3, work_hours = 3, quiet_hours = 3, weekend = false)
+
+Inputs:
+- hours_waiting: all hours since the review was asked for
+- work_hours: working hours since the review was asked for
+- quiet_hours: all hours since the reviewer last did anything on it, or since being asked
+- weekend: true if it is Saturday or Sunday now
+
+Values you can use:
+- nudge (who gets a reminder): reviewer, nobody, reviewer and lead
+
+Version 5 of this brief.
+
+====
+[stale]
+Build this: Close old bugs that nobody has touched.
+
+What people tapped as right:
+- Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. -> Bug closed. (You) As values: bug = closed
+- Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. -> Bug stays open. (You) As values: bug = open
+- Raj's minor bug is 30 months old; the last comment was 4 months ago. -> Bug closed. (You) As values: bug = closed
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"bug": …}, …}
+- s1: Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned. (months_open = 24, months_quiet = 14, serious = true, assigned = false, warned = false)
+- s2: Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned. (months_open = 8, months_quiet = 7, serious = false, assigned = false, warned = false)
+- s3: Raj's minor bug is 30 months old; the last comment was 4 months ago. (months_open = 30, months_quiet = 4, serious = false, assigned = false, warned = false)
+- s4: Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply. (months_open = 18, months_quiet = 15, serious = false, assigned = true, warned = true)
+- s5: Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply. (months_open = 20, months_quiet = 13, serious = false, assigned = false, warned = true)
+- s6: Alex reported a bug 2 months ago; someone commented 1 month ago. (months_open = 2, months_quiet = 1, serious = false, assigned = false, warned = false)
+
+Inputs:
+- months_open: months since the bug was reported
+- months_quiet: months since anyone changed it or commented
+- serious: true if the bug is marked serious
+- assigned: true if someone is named to fix it
+- warned: true if a closing warning went out 14 days ago with no reply
+
+Values you can use:
+- bug (what happens to the bug): closed, open, warned
+
+Version 6 of this brief.
+
+====
+[holiday]
+Build this: Let people carry over holiday they haven’t used.
+
+What people tapped as right:
+- Maya ends the year with 12 unused days and never asked to keep them. -> Unused days are gone. (You) As values: carried = nothing, left_in_july = nothing
+- Priya has 9 unused days and asked in November to keep them. -> All 9 days moved to next year. (You) As values: carried = all, left_in_july = all
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"carried": …, "left_in_july": …}, …}
+- s1: Maya ends the year with 12 unused days and never asked to keep them. (days_unused = 12, asked = false)
+- s2: Tom has 4 unused days and asked in December to keep them. (days_unused = 4, asked = true)
+- s3: Priya has 9 unused days and asked in November to keep them. (days_unused = 9, asked = true)
+- s4: Raj has 3 unused days at year end and did not ask to keep them. (days_unused = 3, asked = false)
+- s5: Sam has 20 unused days after a busy year and asked to keep them. (days_unused = 20, asked = true)
+
+Inputs:
+- days_unused: holiday days not used by the end of the year
+- asked: they asked before year end to carry days over
+
+Values you can use:
+- carried (unused holiday moved into the new year: all, 5 days or nothing): all, 5 days, nothing
+- left_in_july (carried holiday still usable in July if not yet taken): all, 5 days, nothing
+
+Version 5 of this brief.
+
+====
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> Sorry we're late. Full refund sent. (You) As values: money_back = everything
+- Tom's $25 pizza arrives 10 minutes late, and he asks for money back. -> No money comes back. (You) As values: money_back = nothing
+- Priya's $30 parcel arrives 25 minutes late. She says nothing. -> No money comes back. (You) As values: money_back = nothing
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"money_back": …}, …}
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 6 of this brief.
+
+====
+[reminder]
+Build this: Text patients a reminder before their appointment.
+
+What people tapped as right:
+- Tom's check-up is 40 hours away, and no text has gone out. -> Appointment soon. Reply YES to confirm. (You) As values: text = confirm request
+- Raj's eye test is 20 hours away. He has had one text. -> No text is sent. (You) As values: text = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"text": …}, …}
+- s1: Maya's dentist visit is 144 hours away, and no text has gone out. (hours_until = 144, texts_sent = 0)
+- s2: Tom's check-up is 40 hours away, and no text has gone out. (hours_until = 40, texts_sent = 0)
+- s3: Raj's eye test is 20 hours away. He has had one text. (hours_until = 20, texts_sent = 1)
+- s4: Priya's scan is 20 hours away, and no text has gone out. (hours_until = 20, texts_sent = 0)
+- s5: Sam booked a visit just 1 hour from now. No text yet. (hours_until = 1, texts_sent = 0)
+- s6: Alex's appointment was 3 hours ago, and no text ever went out. (hours_until = -3, texts_sent = 0)
+- s7: Maya's physio session is 50 hours away, and no text has gone out. (hours_until = 50, texts_sent = 0)
+- s8: Tom's blood test is 3 hours away, and no text has gone out. (hours_until = 3, texts_sent = 0)
+
+Inputs:
+- hours_until: hours until the appointment (below zero means it has passed)
+- texts_sent: reminder texts already sent for this appointment
+
+Values you can use:
+- text (what is texted now: none, reminder or confirm request): none, reminder, confirm request
+
+Version 5 of this brief.
+
+====
+[transfer]
+Build this: Hold large transfers for a check.
+
+What people tapped as right:
+- Maya sends her builder $6,000 after sending him $7,000 earlier today. -> Money sent. (You) As values: status = sent, checker = none
+- Tom sends $2,000 to a seller he has never paid before. -> Money sent. (You) As values: status = sent, checker = none
+- Raj sends $15,000 to his landlord, whom he has paid many times. -> Held. Enter the code we texted you. (You) As values: status = held, checker = sender
+- Sam sends $12,000 to a car dealer they have never paid before. -> Held. Enter the code we texted you. (You) As values: status = held, checker = sender
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"status": …, "checker": …}, …}
+- s1: Maya sends her builder $6,000 after sending him $7,000 earlier today. (amount = 6000, day_total = 13000, new_payee = false)
+- s2: Tom sends $2,000 to a seller he has never paid before. (amount = 2000, day_total = 2000, new_payee = true)
+- s3: Raj sends $15,000 to his landlord, whom he has paid many times. (amount = 15000, day_total = 15000, new_payee = false)
+- s4: Priya sends her friend Alex $200 for dinner, as she often does. (amount = 200, day_total = 200, new_payee = false)
+- s5: Sam sends $12,000 to a car dealer they have never paid before. (amount = 12000, day_total = 12000, new_payee = true)
+
+Inputs:
+- amount: dollars in this transfer
+- day_total: dollars sent today, counting this transfer
+- new_payee: true if the customer has never paid this person before
+
+Values you can use:
+- status (whether the money is sent or held): sent, held
+- checker (who must check before held money goes: none, sender or staff): none, staff, sender
+
+Version 7 of this brief.
+
+====
+Write one file, evidence/code/second_4.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

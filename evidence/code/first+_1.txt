@@ -1,0 +1,151 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[friday]
+Build this: No releases on Fridays unless it’s urgent.
+
+What people tapped as right:
+- Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. -> Urgent release sent. (You) As values: release = goes out
+- Friday: sign-in is broken. Alex releases the fix but forgets to tick urgent. -> Blocked. It is Friday. (You) As values: release = blocked
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { release: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"release": …}, …}
+
+Cases:
+- s1: Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = false)
+- s2: Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = true)
+- s3: Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken. (day = Friday, marked_urgent = true, lead_approved = true, broken_now = false)
+- s4: Friday: Priya tries to release a spelling fix without ticking urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = false)
+- s5: Friday: sign-in is broken. Alex releases the fix but forgets to tick urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = true)
+- s6: Tuesday: Sam releases a new search page. (day = Tuesday, marked_urgent = false, lead_approved = false, broken_now = false)
+
+Inputs:
+- day: day of the week
+- marked_urgent: true if the person releasing ticked urgent
+- lead_approved: true if the team lead said yes
+- broken_now: true if something customers use is broken and this fixes it
+
+Values you can use:
+- release (whether the release goes out or is blocked): goes out, blocked
+
+Version 4 of this brief.
+
+====
+[invoice]
+Build this: Remind customers who haven’t paid their invoice.
+
+What people tapped as right:
+- Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. -> No reminder is sent. (You) As values: reminder = false
+- Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. -> Your invoice is overdue. Please pay. (You) As values: reminder = true
+- Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago. -> No reminder is sent. (You) As values: reminder = false
+- Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. But reminders already sent for this invoice: 1, not 0. -> No reminder is sent. (You) As values: reminder = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { reminder: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"reminder": …}, …}
+
+Cases:
+- s1: Maya's $200 invoice is due in 3 days. We last wrote 27 days ago. (paid = false, days_past_due = -3, reminders_sent = 0, days_quiet = 27)
+- s2: Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. (paid = false, days_past_due = 2, reminders_sent = 0, days_quiet = 32)
+- s3: Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago. (paid = false, days_past_due = 20, reminders_sent = 1, days_quiet = 8)
+- s4: Priya is 60 days overdue on $300. Three reminders sent, the last 10 days ago. (paid = false, days_past_due = 60, reminders_sent = 3, days_quiet = 10)
+- s5: Sam paid a $120 invoice. It was due 5 days ago; we wrote 35 days ago. (paid = true, days_past_due = 5, reminders_sent = 1, days_quiet = 35)
+- s6: Alex is 9 days overdue on $75 and was reminded 2 days ago. (paid = false, days_past_due = 9, reminders_sent = 1, days_quiet = 2)
+- s7: Maya is 10 days overdue on $150. One reminder went out 8 days ago. (paid = false, days_past_due = 10, reminders_sent = 1, days_quiet = 8)
+- s8: Sam's $60 invoice is due in 1 day. No reminder yet; billed 29 days ago. (paid = false, days_past_due = -1, reminders_sent = 0, days_quiet = 29)
+- hunt1: Tom's $90 invoice is 2 days overdue. No reminder yet; billed 32 days ago. But reminders already sent for this invoice: 1, not 0. (paid = false, days_past_due = 2, reminders_sent = 1, days_quiet = 32)
+
+Inputs:
+- paid: the invoice has been paid
+- days_past_due: days since payment was due (below zero means not due yet)
+- reminders_sent: reminders already sent for this invoice
+- days_quiet: days since we last wrote to the customer about this invoice
+
+Values you can use:
+- reminder (a reminder goes to the customer today): false, true
+
+Version 6 of this brief.
+
+====
+[tolerance]
+Build this: Stop the line when a part is out of tolerance.
+
+What people tapped as right:
+- Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. -> Line stopped. Call a supervisor. (You) As values: line = stopped, restart_by = supervisor
+- Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. But how far the first measurement is from the right size, in mm; up to 0.5 is allowed: 0.2, not 0.9. -> Part passed. Line keeps running. (You) As values: line = running, restart_by = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { line: …, restart_by: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"line": …, "restart_by": …}, …}
+
+Cases:
+- s1: Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. (off_mm = 0.8, second_off_mm = 0.3)
+- s2: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. (off_mm = 0.9, second_off_mm = 0.9)
+- s3: Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed. (off_mm = 0.2, second_off_mm = 0.2)
+- s4: Priya's part is exactly 0.5 mm off both times, right on the allowed limit. (off_mm = 0.5, second_off_mm = 0.5)
+- s5: Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed. (off_mm = 0.6, second_off_mm = 0.7)
+- hunt1: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. But how far the first measurement is from the right size, in mm; up to 0.5 is allowed: 0.2, not 0.9. (off_mm = 0.2, second_off_mm = 0.9)
+
+Inputs:
+- off_mm: how far the first measurement is from the right size, in mm; up to 0.5 is allowed
+- second_off_mm: how far a second measurement of the same part is from the right size, in mm
+
+Values you can use:
+- line (whether the line is running or stopped): stopped, running
+- restart_by (who has to act before the line runs again: none, worker or supervisor): supervisor, none, worker
+
+Version 4 of this brief.
+
+====
+[service]
+Build this: Tell drivers when their car is due a service.
+
+What people tapped as right:
+- Maya's car is due in 20 days or 3,000 miles. Nothing is booked. -> Nothing happens yet. (You) As values: message = none, repeats = false
+- Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. -> Your car is due a service. (You) As values: message = due, repeats = false
+- Sam's service date passed 2 days ago, but Sam has already booked the garage. -> Your car is due a service. (You) As values: message = due, repeats = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { message: …, repeats: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"message": …, "repeats": …}, …}
+
+Cases:
+- s1: Maya's car is due in 20 days or 3,000 miles. Nothing is booked. (days_left = 20, miles_left = 3000, booked = false)
+- s2: Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. (days_left = -5, miles_left = 2000, booked = false)
+- s3: Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked. (days_left = 100, miles_left = -200, booked = false)
+- s4: Priya's car has 300 miles and 60 days left before its service. Nothing is booked. (days_left = 60, miles_left = 300, booked = false)
+- s5: Sam's service date passed 2 days ago, but Sam has already booked the garage. (days_left = -2, miles_left = 1500, booked = true)
+- s6: Alex's car has 200 days and 5,000 miles left before its service. (days_left = 200, miles_left = 5000, booked = false)
+
+Inputs:
+- days_left: days until the service date; below zero means the date has passed
+- miles_left: miles until the service mileage; below zero means it has been passed
+- booked: true if the driver has already booked the service
+
+Values you can use:
+- message (what the driver is told: none, soon or due): none, due, soon
+- repeats (true if the reminder comes back every day): false, true
+
+Version 5 of this brief.
+
+====
+Write one file, evidence/code/first+_1.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

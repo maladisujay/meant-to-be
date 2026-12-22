@@ -1,0 +1,122 @@
+{
+"booking": [
+{"x":{"hours_before":2,"paid":80},"expect":{"cancelled":true,"refund":"half"}},
+{"x":{"hours_before":72,"paid":80},"expect":{"cancelled":true,"refund":"all"}},
+{"x":{"hours_before":24,"paid":50},"expect":{"cancelled":true,"refund":"all"}},
+{"x":{"hours_before":23,"paid":50},"expect":{"cancelled":true,"refund":"half"}},
+{"x":{"hours_before":3,"paid":0},"expect":{"cancelled":true,"refund":"none"}},
+{"x":{"hours_before":240,"paid":0},"expect":{"cancelled":true,"refund":"none"}}
+],
+"classes": [
+{"x":{"minutes_overlap":15,"same_start":false,"first_status":"booked"},"expect":{"new_booking":false,"old_booking":"kept","holds_both":false}},
+{"x":{"minutes_overlap":45,"same_start":true,"first_status":"waitlist"},"expect":{"new_booking":false,"old_booking":"kept","holds_both":false}},
+{"x":{"minutes_overlap":45,"same_start":true,"first_status":"booked"},"expect":{"new_booking":false,"old_booking":"kept","holds_both":false}},
+{"x":{"minutes_overlap":1,"same_start":false,"first_status":"booked"},"expect":{"new_booking":false,"old_booking":"kept","holds_both":false}},
+{"x":{"minutes_overlap":0,"same_start":false,"first_status":"booked"},"expect":{"new_booking":true,"old_booking":"kept","holds_both":false}},
+{"x":{"minutes_overlap":0,"same_start":false,"first_status":"none"},"expect":{"new_booking":true,"old_booking":"none","holds_both":false}}
+],
+"painless": [
+{"x":{"hours_before":-1,"booking_over":false,"paid":40},"expect":{"cancelled":false,"refund":"none","money_sent":"never"}},
+{"x":{"hours_before":0.5,"booking_over":false,"paid":80},"expect":{"cancelled":true,"refund":"all","money_sent":"in 10 minutes"}},
+{"x":{"hours_before":72,"booking_over":false,"paid":30},"expect":{"cancelled":true,"refund":"all","money_sent":"in 10 minutes"}},
+{"x":{"hours_before":0,"booking_over":false,"paid":50},"expect":{"cancelled":false,"refund":"none","money_sent":"never"}},
+{"x":{"hours_before":-26,"booking_over":true,"paid":60},"expect":{"cancelled":false,"refund":"none","money_sent":"never"}},
+{"x":{"hours_before":5,"booking_over":false,"paid":0},"expect":{"cancelled":true,"refund":"none","money_sent":"never"}}
+],
+"mentions": [
+{"x":{"group_size":60,"can_view":false,"writer_in_group":false},"expect":{"notified":false,"gets_access":false,"must_confirm":false,"mention_allowed":false}},
+{"x":{"group_size":6,"can_view":true,"writer_in_group":true},"expect":{"notified":true,"gets_access":false,"must_confirm":false,"mention_allowed":true}},
+{"x":{"group_size":8,"can_view":false,"writer_in_group":true},"expect":{"notified":false,"gets_access":false,"must_confirm":false,"mention_allowed":true}},
+{"x":{"group_size":50,"can_view":true,"writer_in_group":true},"expect":{"notified":true,"gets_access":false,"must_confirm":false,"mention_allowed":true}},
+{"x":{"group_size":51,"can_view":true,"writer_in_group":true},"expect":{"notified":true,"gets_access":false,"must_confirm":true,"mention_allowed":true}},
+{"x":{"group_size":400,"can_view":true,"writer_in_group":false},"expect":{"notified":false,"gets_access":false,"must_confirm":false,"mention_allowed":false}}
+],
+"lock": [
+{"x":{"wrong_recent":12,"wrong_row":12,"known_device":false},"expect":{"lock":"30 minutes"}},
+{"x":{"wrong_recent":4,"wrong_row":4,"known_device":false},"expect":{"lock":"none"}},
+{"x":{"wrong_recent":5,"wrong_row":5,"known_device":false},"expect":{"lock":"30 minutes"}},
+{"x":{"wrong_recent":6,"wrong_row":6,"known_device":true},"expect":{"lock":"none"}},
+{"x":{"wrong_recent":10,"wrong_row":10,"known_device":true},"expect":{"lock":"30 minutes"}},
+{"x":{"wrong_recent":1,"wrong_row":20,"known_device":true},"expect":{"lock":"email reset"}}
+],
+"review": [
+{"x":{"hours_waiting":80,"work_hours":24,"quiet_hours":5,"weekend":false},"expect":{"nudge":"reviewer and lead"}},
+{"x":{"hours_waiting":25,"work_hours":1,"quiet_hours":25,"weekend":true},"expect":{"nudge":"reviewer"}},
+{"x":{"hours_waiting":3,"work_hours":3,"quiet_hours":3,"weekend":false},"expect":{"nudge":"nobody"}},
+{"x":{"hours_waiting":23,"work_hours":8,"quiet_hours":23,"weekend":false},"expect":{"nudge":"nobody"}},
+{"x":{"hours_waiting":24,"work_hours":8,"quiet_hours":24,"weekend":false},"expect":{"nudge":"reviewer"}},
+{"x":{"hours_waiting":72,"work_hours":24,"quiet_hours":72,"weekend":false},"expect":{"nudge":"reviewer and lead"}}
+],
+"stale": [
+{"x":{"months_open":24,"months_quiet":14,"serious":true,"assigned":false,"warned":false},"expect":{"bug":"closed"}},
+{"x":{"months_open":8,"months_quiet":7,"serious":false,"assigned":false,"warned":false},"expect":{"bug":"open"}},
+{"x":{"months_open":30,"months_quiet":4,"serious":false,"assigned":false,"warned":false},"expect":{"bug":"closed"}},
+{"x":{"months_open":18,"months_quiet":15,"serious":false,"assigned":true,"warned":true},"expect":{"bug":"closed"}},
+{"x":{"months_open":18,"months_quiet":12,"serious":false,"assigned":false,"warned":false},"expect":{"bug":"warned"}},
+{"x":{"months_open":2,"months_quiet":1,"serious":false,"assigned":false,"warned":false},"expect":{"bug":"open"}}
+],
+"discount": [
+{"x":{"has_ordered":true,"ordered_before_month":false,"months_since":1,"already_used":false,"this_month":true},"expect":{"percent_off":10}},
+{"x":{"has_ordered":true,"ordered_before_month":true,"months_since":1,"already_used":true,"this_month":true},"expect":{"percent_off":10}},
+{"x":{"has_ordered":true,"ordered_before_month":true,"months_since":26,"already_used":false,"this_month":true},"expect":{"percent_off":0}},
+{"x":{"has_ordered":false,"ordered_before_month":false,"months_since":99,"already_used":false,"this_month":true},"expect":{"percent_off":0}},
+{"x":{"has_ordered":true,"ordered_before_month":true,"months_since":2,"already_used":false,"this_month":false},"expect":{"percent_off":0}},
+{"x":{"has_ordered":true,"ordered_before_month":true,"months_since":13,"already_used":false,"this_month":true},"expect":{"percent_off":0}}
+],
+"expenses": [
+{"x":{"claim_total":600,"biggest_item":300,"is_manager":false,"manager_away":false},"expect":{"approver":"manager"}},
+{"x":{"claim_total":800,"biggest_item":450,"is_manager":true,"manager_away":true},"expect":{"approver":"none"}},
+{"x":{"claim_total":500,"biggest_item":500,"is_manager":false,"manager_away":false},"expect":{"approver":"none"}},
+{"x":{"claim_total":501,"biggest_item":501,"is_manager":false,"manager_away":false},"expect":{"approver":"manager"}},
+{"x":{"claim_total":750,"biggest_item":750,"is_manager":false,"manager_away":true},"expect":{"approver":"stand-in"}},
+{"x":{"claim_total":60,"biggest_item":60,"is_manager":false,"manager_away":true},"expect":{"approver":"none"}}
+],
+"holiday": [
+{"x":{"days_unused":12,"asked":false},"expect":{"carried":"nothing","left_in_july":"nothing"}},
+{"x":{"days_unused":9,"asked":true},"expect":{"carried":"all","left_in_july":"all"}},
+{"x":{"days_unused":20,"asked":true},"expect":{"carried":"all","left_in_july":"all"}},
+{"x":{"days_unused":1,"asked":true},"expect":{"carried":"all","left_in_july":"all"}},
+{"x":{"days_unused":0,"asked":true},"expect":{"carried":"nothing","left_in_july":"nothing"}},
+{"x":{"days_unused":3,"asked":false},"expect":{"carried":"nothing","left_in_july":"nothing"}}
+],
+"late": [
+{"x":{"minutes_late":90,"asked":false},"expect":{"money_back":"everything"}},
+{"x":{"minutes_late":60,"asked":false},"expect":{"money_back":"everything"}},
+{"x":{"minutes_late":45,"asked":true},"expect":{"money_back":"delivery fee"}},
+{"x":{"minutes_late":25,"asked":false},"expect":{"money_back":"nothing"}},
+{"x":{"minutes_late":10,"asked":true},"expect":{"money_back":"nothing"}},
+{"x":{"minutes_late":-15,"asked":true},"expect":{"money_back":"nothing"}}
+],
+"invoice": [
+{"x":{"paid":false,"days_past_due":-3,"reminders_sent":0,"days_quiet":27},"expect":{"reminder":false}},
+{"x":{"paid":false,"days_past_due":2,"reminders_sent":0,"days_quiet":32},"expect":{"reminder":false}},
+{"x":{"paid":false,"days_past_due":7,"reminders_sent":0,"days_quiet":37},"expect":{"reminder":true}},
+{"x":{"paid":true,"days_past_due":20,"reminders_sent":1,"days_quiet":35},"expect":{"reminder":false}},
+{"x":{"paid":false,"days_past_due":9,"reminders_sent":1,"days_quiet":2},"expect":{"reminder":false}},
+{"x":{"paid":false,"days_past_due":60,"reminders_sent":3,"days_quiet":10},"expect":{"reminder":false}}
+],
+"fridge": [
+{"x":{"temperature":9,"minutes_warm":2},"expect":{"warned":"team"}},
+{"x":{"temperature":7.5,"minutes_warm":10},"expect":{"warned":"nobody"}},
+{"x":{"temperature":8,"minutes_warm":120},"expect":{"warned":"nobody"}},
+{"x":{"temperature":8.5,"minutes_warm":29},"expect":{"warned":"team"}},
+{"x":{"temperature":10,"minutes_warm":30},"expect":{"warned":"team and manager"}},
+{"x":{"temperature":13,"minutes_warm":90},"expect":{"warned":"team and manager"}}
+],
+"reminder": [
+{"x":{"hours_until":40,"texts_sent":0},"expect":{"text":"confirm request"}},
+{"x":{"hours_until":20,"texts_sent":1},"expect":{"text":"none"}},
+{"x":{"hours_until":144,"texts_sent":0},"expect":{"text":"none"}},
+{"x":{"hours_until":48,"texts_sent":0},"expect":{"text":"confirm request"}},
+{"x":{"hours_until":1,"texts_sent":0},"expect":{"text":"reminder"}},
+{"x":{"hours_until":-3,"texts_sent":0},"expect":{"text":"none"}}
+],
+"transfer": [
+{"x":{"amount":6000,"day_total":13000,"new_payee":false},"expect":{"status":"sent","checker":"none"}},
+{"x":{"amount":2000,"day_total":2000,"new_payee":true},"expect":{"status":"sent","checker":"none"}},
+{"x":{"amount":15000,"day_total":15000,"new_payee":false},"expect":{"status":"held","checker":"sender"}},
+{"x":{"amount":12000,"day_total":12000,"new_payee":true},"expect":{"status":"held","checker":"sender"}},
+{"x":{"amount":10000,"day_total":10000,"new_payee":false},"expect":{"status":"held","checker":"sender"}},
+{"x":{"amount":9999,"day_total":9999,"new_payee":true},"expect":{"status":"sent","checker":"none"}}
+]
+}

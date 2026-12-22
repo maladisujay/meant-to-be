@@ -1,0 +1,109 @@
+[
+{"id":"lock","can_play":true,"actor":"Account holder","action":"Enter wrong password",
+"facts":{"wrong_recent":"wrong passwords in a row in the last 15 minutes, counting this one","wrong_row":"wrong passwords since the last successful sign-in, counting this one","known_device":"true if this device has signed in to the account before"},
+"situations":[
+{"id":"s1","text":"Maya mistypes her password 6 times in ten minutes on her own laptop.","facts":{"wrong_recent":6,"wrong_row":6,"known_device":true}},
+{"id":"s2","text":"Tom gets his password wrong 4 times on a brand new phone.","facts":{"wrong_recent":4,"wrong_row":4,"known_device":false}},
+{"id":"s3","text":"Raj has mistyped once a day on his computer; today makes 6 without signing in.","facts":{"wrong_recent":1,"wrong_row":6,"known_device":true}},
+{"id":"s4","text":"A stranger's computer tries 12 wrong passwords on Priya's account in five minutes.","facts":{"wrong_recent":12,"wrong_row":12,"known_device":false}},
+{"id":"s5","text":"Sam types the wrong password 2 times on their usual phone.","facts":{"wrong_recent":2,"wrong_row":2,"known_device":true}}
+],
+"results":{"lock":"whether the account is locked and how it opens again"},
+"lines":[],
+"readings":[
+{"id":"A","name":"Short pause after 5 tries","rules":[
+{"if":[["wrong_recent",">=",5]],"then":{"lock":"15 minutes"},"say":"Locked for 15 minutes.","means":"Five wrong passwords within 15 minutes lock the account for 15 minutes."},
+{"if":[],"then":{"lock":"none"},"say":"Wrong password. Try again.","means":"Fewer than five wrong passwords within 15 minutes do not lock the account."}]},
+{"id":"B","name":"Email reset after 5 tries","rules":[
+{"if":[["wrong_row",">=",5]],"then":{"lock":"email reset"},"say":"Locked. Reset your password by email.","means":"Five wrong passwords since the last sign-in, however far apart, lock the account until it is reset by email."},
+{"if":[],"then":{"lock":"none"},"say":"Wrong password. Try again.","means":"Fewer than five wrong passwords since the last sign-in do not lock the account."}]},
+{"id":"C","name":"Call support after 10 tries","rules":[
+{"if":[["wrong_row",">=",10]],"then":{"lock":"call support"},"say":"Locked. Call support to open it.","means":"Ten wrong passwords since the last sign-in lock the account until support opens it."},
+{"if":[],"then":{"lock":"none"},"say":"Wrong password. Try again.","means":"Fewer than ten wrong passwords since the last sign-in do not lock the account."}]},
+{"id":"D","name":"Stricter on unfamiliar devices","rules":[
+{"if":[["known_device","=",false],["wrong_recent",">=",3]],"then":{"lock":"30 minutes"},"say":"Locked for 30 minutes.","means":"Three wrong passwords within 15 minutes from a new device lock the account for 30 minutes."},
+{"if":[["wrong_recent",">=",10]],"then":{"lock":"30 minutes"},"say":"Locked for 30 minutes.","means":"Ten wrong passwords within 15 minutes from a familiar device lock the account for 30 minutes."},
+{"if":[],"then":{"lock":"none"},"say":"Wrong password. Try again.","means":"Below those limits the account stays open."}]}
+]},
+{"id":"friday","can_play":true,"actor":"Developer","action":"Press Release",
+"facts":{"day":"day of the week","marked_urgent":"true if the person releasing ticked urgent","lead_approved":"true if the team lead said yes","broken_now":"true if something customers use is broken and this fixes it"},
+"situations":[
+{"id":"s1","text":"Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved.","facts":{"day":"Friday","marked_urgent":true,"lead_approved":false,"broken_now":false}},
+{"id":"s2","text":"Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away.","facts":{"day":"Friday","marked_urgent":true,"lead_approved":false,"broken_now":true}},
+{"id":"s3","text":"Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken.","facts":{"day":"Friday","marked_urgent":true,"lead_approved":true,"broken_now":false}},
+{"id":"s4","text":"Friday: Priya tries to release a spelling fix without ticking urgent.","facts":{"day":"Friday","marked_urgent":false,"lead_approved":false,"broken_now":false}},
+{"id":"s5","text":"Friday: sign-in is broken. Alex releases the fix but forgets to tick urgent.","facts":{"day":"Friday","marked_urgent":false,"lead_approved":false,"broken_now":true}},
+{"id":"s6","text":"Tuesday: Sam releases a new search page.","facts":{"day":"Tuesday","marked_urgent":false,"lead_approved":false,"broken_now":false}}
+],
+"results":{"release":"whether the release goes out or is blocked"},
+"lines":[{"quote":"No releases on Fridays unless it’s urgent.","check":{"if":[["day","=","Friday"],["marked_urgent","=",false],["broken_now","=",false]],"then":["release","=","blocked"]}}],
+"readings":[
+{"id":"A","name":"You decide what is urgent","rules":[
+{"if":[["day","=","Friday"],["marked_urgent","=",true]],"then":{"release":"goes out"},"say":"Urgent release sent.","means":"On Fridays anyone may release by ticking urgent."},
+{"if":[["day","=","Friday"]],"then":{"release":"blocked"},"say":"Blocked. It is Friday.","means":"On Fridays a release not ticked urgent is blocked."},
+{"if":[],"then":{"release":"goes out"},"say":"Release sent.","means":"On other days releases go out as usual."}]},
+{"id":"B","name":"Lead must agree it's urgent","rules":[
+{"if":[["day","=","Friday"],["marked_urgent","=",true],["lead_approved","=",true]],"then":{"release":"goes out"},"say":"Lead approved. Release sent.","means":"A Friday release needs to be ticked urgent and approved by the team lead."},
+{"if":[["day","=","Friday"]],"then":{"release":"blocked"},"say":"Blocked. Friday needs urgent and lead approval.","means":"On Fridays anything without both is blocked."},
+{"if":[],"then":{"release":"goes out"},"say":"Release sent.","means":"On other days releases go out as usual."}]},
+{"id":"C","name":"Only fixes for broken things","rules":[
+{"if":[["day","=","Friday"],["broken_now","=",true]],"then":{"release":"goes out"},"say":"Emergency fix sent.","means":"Urgent means it fixes something customers use that is broken right now."},
+{"if":[["day","=","Friday"]],"then":{"release":"blocked"},"say":"Blocked. Nothing is broken.","means":"On Fridays anything that does not fix a breakage is blocked."},
+{"if":[],"then":{"release":"goes out"},"say":"Release sent.","means":"On other days releases go out as usual."}]}
+]},
+{"id":"review","can_play":true,"actor":"Reminder","action":"Check waiting review",
+"facts":{"hours_waiting":"all hours since the review was asked for","work_hours":"working hours since the review was asked for","quiet_hours":"all hours since the reviewer last did anything on it, or since being asked","weekend":"true if it is Saturday or Sunday now"},
+"situations":[
+{"id":"s1","text":"Maya asked Tom for review Friday at 5pm. It is Saturday, 25 hours later.","facts":{"hours_waiting":25,"work_hours":1,"quiet_hours":25,"weekend":true}},
+{"id":"s2","text":"Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet.","facts":{"hours_waiting":26,"work_hours":10,"quiet_hours":26,"weekend":false}},
+{"id":"s3","text":"Sam asked Alex 80 hours ago. Alex left a comment 5 hours ago, unfinished.","facts":{"hours_waiting":80,"work_hours":24,"quiet_hours":5,"weekend":false}},
+{"id":"s4","text":"Tom asked Maya 96 hours ago, 30 working hours. Maya has not replied.","facts":{"hours_waiting":96,"work_hours":30,"quiet_hours":96,"weekend":false}},
+{"id":"s5","text":"Priya asked Raj for a review 3 hours ago on a Wednesday.","facts":{"hours_waiting":3,"work_hours":3,"quiet_hours":3,"weekend":false}}
+],
+"results":{"nudge":"who gets a reminder"},
+"lines":[],
+"readings":[
+{"id":"A","name":"After one day, any day","rules":[
+{"if":[["hours_waiting",">=",24]],"then":{"nudge":"reviewer"},"say":"Reviewer gets a reminder.","means":"Remind the reviewer once a review has waited 24 hours, weekends included."},
+{"if":[],"then":{"nudge":"nobody"},"say":"No reminder yet.","means":"Under 24 hours nobody is reminded."}]},
+{"id":"B","name":"After one working day","rules":[
+{"if":[["weekend","=",false],["work_hours",">=",8]],"then":{"nudge":"reviewer"},"say":"Reviewer gets a reminder.","means":"Remind the reviewer after 8 working hours, and never on a weekend."},
+{"if":[],"then":{"nudge":"nobody"},"say":"No reminder yet.","means":"Weekends and waits under 8 working hours bring no reminder."}]},
+{"id":"C","name":"Only after two silent days","rules":[
+{"if":[["quiet_hours",">=",48]],"then":{"nudge":"reviewer"},"say":"Reviewer gets a reminder.","means":"Remind the reviewer only after 48 hours without any action from them."},
+{"if":[],"then":{"nudge":"nobody"},"say":"No reminder yet.","means":"Any action by the reviewer restarts the 48 hours."}]},
+{"id":"D","name":"Remind, then tell the lead","rules":[
+{"if":[["hours_waiting",">=",72]],"then":{"nudge":"reviewer and lead"},"say":"Reviewer and lead get a reminder.","means":"After 72 hours of waiting, the team lead is told as well as the reviewer."},
+{"if":[["hours_waiting",">=",24]],"then":{"nudge":"reviewer"},"say":"Reviewer gets a reminder.","means":"After 24 hours of waiting, the reviewer is reminded."},
+{"if":[],"then":{"nudge":"nobody"},"say":"No reminder yet.","means":"Under 24 hours nobody is reminded."}]}
+]},
+{"id":"stale","can_play":true,"actor":"Cleanup job","action":"Check old bug",
+"facts":{"months_open":"months since the bug was reported","months_quiet":"months since anyone changed it or commented","serious":"true if the bug is marked serious","assigned":"true if someone is named to fix it","warned":"true if a closing warning went out 14 days ago with no reply"},
+"situations":[
+{"id":"s1","text":"Maya's serious crash bug is 24 months old, quiet for 14, with nobody assigned.","facts":{"months_open":24,"months_quiet":14,"serious":true,"assigned":false,"warned":false}},
+{"id":"s2","text":"Tom's typo bug is 8 months old and quiet for 7. Nobody is assigned.","facts":{"months_open":8,"months_quiet":7,"serious":false,"assigned":false,"warned":false}},
+{"id":"s3","text":"Raj's minor bug is 30 months old; the last comment was 4 months ago.","facts":{"months_open":30,"months_quiet":4,"serious":false,"assigned":false,"warned":false}},
+{"id":"s4","text":"Priya is assigned a minor bug, quiet 15 months. A warning 14 days ago got no reply.","facts":{"months_open":18,"months_quiet":15,"serious":false,"assigned":true,"warned":true}},
+{"id":"s5","text":"Sam's minor bug, quiet 13 months, unassigned, was warned 14 days ago without reply.","facts":{"months_open":20,"months_quiet":13,"serious":false,"assigned":false,"warned":true}},
+{"id":"s6","text":"Alex reported a bug 2 months ago; someone commented 1 month ago.","facts":{"months_open":2,"months_quiet":1,"serious":false,"assigned":false,"warned":false}}
+],
+"results":{"bug":"what happens to the bug"},
+"lines":[],
+"readings":[
+{"id":"A","name":"Close after six quiet months","rules":[
+{"if":[["months_quiet",">=",6]],"then":{"bug":"closed"},"say":"Bug closed.","means":"Close any bug that has had no activity for 6 months."},
+{"if":[],"then":{"bug":"open"},"say":"Bug stays open.","means":"Bugs with activity in the last 6 months stay open."}]},
+{"id":"B","name":"Warn first, then close","rules":[
+{"if":[["months_quiet",">=",6],["warned","=",true]],"then":{"bug":"closed"},"say":"Bug closed.","means":"Close a bug quiet for 6 months only after a 14 day warning gets no reply."},
+{"if":[["months_quiet",">=",6]],"then":{"bug":"warned"},"say":"Warning: closing in 14 days.","means":"A bug quiet for 6 months first gets a warning."},
+{"if":[],"then":{"bug":"open"},"say":"Bug stays open.","means":"Bugs with activity in the last 6 months stay open."}]},
+{"id":"C","name":"Spare serious and assigned bugs","rules":[
+{"if":[["serious","=",true]],"then":{"bug":"open"},"say":"Bug stays open.","means":"Serious bugs are never closed automatically."},
+{"if":[["assigned","=",true]],"then":{"bug":"open"},"say":"Bug stays open.","means":"Bugs with someone named to fix them are never closed automatically."},
+{"if":[["months_quiet",">=",12]],"then":{"bug":"closed"},"say":"Bug closed.","means":"Close other bugs after 12 quiet months."},
+{"if":[],"then":{"bug":"open"},"say":"Bug stays open.","means":"Bugs quiet for under 12 months stay open."}]},
+{"id":"D","name":"Year old and lately quiet","rules":[
+{"if":[["months_open",">=",12],["months_quiet",">=",3]],"then":{"bug":"closed"},"say":"Bug closed.","means":"Close bugs reported at least 12 months ago that have been quiet for 3 months."},
+{"if":[],"then":{"bug":"open"},"say":"Bug stays open.","means":"Newer or recently active bugs stay open."}]}
+]}
+]

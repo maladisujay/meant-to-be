@@ -1,0 +1,47 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[lock]
+Build this: Lock the account after too many wrong passwords.
+
+What people tapped as right:
+- A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. -> Locked. Call support to open it. (You) As values: lock = call support
+- Maya mistypes her password 6 times in ten minutes on her own laptop. -> Wrong password. Try again. (You) As values: lock = none
+- Maya mistypes her password 6 times in ten minutes on her own laptop. But wrong passwords since the last successful sign-in, counting this one: 12, not 6. -> Locked. Call support to open it. (You) As values: lock = call support
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { lock: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"lock": …}, …}
+
+Cases:
+- s1: Maya mistypes her password 6 times in ten minutes on her own laptop. (wrong_recent = 6, wrong_row = 6, known_device = true)
+- s2: Tom gets his password wrong 4 times on a brand new phone. (wrong_recent = 4, wrong_row = 4, known_device = false)
+- s3: Raj has mistyped once a day on his computer; today makes 6 without signing in. (wrong_recent = 1, wrong_row = 6, known_device = true)
+- s4: A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. (wrong_recent = 12, wrong_row = 12, known_device = false)
+- s5: Sam types the wrong password 2 times on their usual phone. (wrong_recent = 2, wrong_row = 2, known_device = true)
+- hunt1: Maya mistypes her password 6 times in ten minutes on her own laptop. But wrong passwords since the last successful sign-in, counting this one: 12, not 6. (wrong_recent = 6, wrong_row = 12, known_device = true)
+
+Inputs:
+- wrong_recent: wrong passwords in a row in the last 15 minutes, counting this one
+- wrong_row: wrong passwords since the last successful sign-in, counting this one
+- known_device: true if this device has signed in to the account before
+
+Values you can use:
+- lock (whether the account is locked and how it opens again): 15 minutes, none, email reset, call support, 30 minutes
+
+Version 6 of this brief.
+
+====
+Write one file, evidence/code/second+_3.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};

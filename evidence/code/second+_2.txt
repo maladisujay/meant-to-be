@@ -1,0 +1,113 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[lock]
+Build this: Lock the account after too many wrong passwords.
+
+What people tapped as right:
+- A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. -> Locked. Reset your password by email. (You) As values: lock = email reset
+- Maya mistypes her password 6 times in ten minutes on her own laptop. -> Locked. Reset your password by email. (You) As values: lock = email reset
+- Raj has mistyped once a day on his computer; today makes 6 without signing in. -> Locked. Reset your password by email. (You) As values: lock = email reset
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { lock: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"lock": …}, …}
+
+Cases:
+- s1: Maya mistypes her password 6 times in ten minutes on her own laptop. (wrong_recent = 6, wrong_row = 6, known_device = true)
+- s2: Tom gets his password wrong 4 times on a brand new phone. (wrong_recent = 4, wrong_row = 4, known_device = false)
+- s3: Raj has mistyped once a day on his computer; today makes 6 without signing in. (wrong_recent = 1, wrong_row = 6, known_device = true)
+- s4: A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. (wrong_recent = 12, wrong_row = 12, known_device = false)
+- s5: Sam types the wrong password 2 times on their usual phone. (wrong_recent = 2, wrong_row = 2, known_device = true)
+
+Inputs:
+- wrong_recent: wrong passwords in a row in the last 15 minutes, counting this one
+- wrong_row: wrong passwords since the last successful sign-in, counting this one
+- known_device: true if this device has signed in to the account before
+
+Values you can use:
+- lock (whether the account is locked and how it opens again): 15 minutes, none, email reset, call support, 30 minutes
+
+Version 6 of this brief.
+
+====
+[tolerance]
+Build this: Stop the line when a part is out of tolerance.
+
+What people tapped as right:
+- Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. -> Line stopped. Remove the part, then restart. (You) As values: line = stopped, restart_by = worker
+- Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. -> Line stopped. Remove the part, then restart. (You) As values: line = stopped, restart_by = worker
+- Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. But how far the first measurement is from the right size, in mm; up to 0.5 is allowed: 0.2, not 0.9. -> Part passed. Line keeps running. (You) As values: line = running, restart_by = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { line: …, restart_by: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"line": …, "restart_by": …}, …}
+
+Cases:
+- s1: Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed. (off_mm = 0.8, second_off_mm = 0.3)
+- s2: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. (off_mm = 0.9, second_off_mm = 0.9)
+- s3: Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed. (off_mm = 0.2, second_off_mm = 0.2)
+- s4: Priya's part is exactly 0.5 mm off both times, right on the allowed limit. (off_mm = 0.5, second_off_mm = 0.5)
+- s5: Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed. (off_mm = 0.6, second_off_mm = 0.7)
+- hunt1: Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed. But how far the first measurement is from the right size, in mm; up to 0.5 is allowed: 0.2, not 0.9. (off_mm = 0.2, second_off_mm = 0.9)
+
+Inputs:
+- off_mm: how far the first measurement is from the right size, in mm; up to 0.5 is allowed
+- second_off_mm: how far a second measurement of the same part is from the right size, in mm
+
+Values you can use:
+- line (whether the line is running or stopped): stopped, running
+- restart_by (who has to act before the line runs again: none, worker or supervisor): supervisor, none, worker
+
+Version 6 of this brief.
+
+====
+[service]
+Build this: Tell drivers when their car is due a service.
+
+What people tapped as right:
+- Maya's car is due in 20 days or 3,000 miles. Nothing is booked. -> Service due in 20 days. (You) As values: message = soon, repeats = false
+- Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. -> Your car is due a service. (You) As values: message = due, repeats = false
+- Sam's service date passed 2 days ago, but Sam has already booked the garage. -> Your car is due a service. (You) As values: message = due, repeats = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { message: …, repeats: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"message": …, "repeats": …}, …}
+
+Cases:
+- s1: Maya's car is due in 20 days or 3,000 miles. Nothing is booked. (days_left = 20, miles_left = 3000, booked = false)
+- s2: Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked. (days_left = -5, miles_left = 2000, booked = false)
+- s3: Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked. (days_left = 100, miles_left = -200, booked = false)
+- s4: Priya's car has 300 miles and 60 days left before its service. Nothing is booked. (days_left = 60, miles_left = 300, booked = false)
+- s5: Sam's service date passed 2 days ago, but Sam has already booked the garage. (days_left = -2, miles_left = 1500, booked = true)
+- s6: Alex's car has 200 days and 5,000 miles left before its service. (days_left = 200, miles_left = 5000, booked = false)
+
+Inputs:
+- days_left: days until the service date; below zero means the date has passed
+- miles_left: miles until the service mileage; below zero means it has been passed
+- booked: true if the driver has already booked the service
+
+Values you can use:
+- message (what the driver is told: none, soon or due): none, due, soon
+- repeats (true if the reminder comes back every day): false, true
+
+Version 6 of this brief.
+
+====
+Write one file, evidence/code/second+_2.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};
