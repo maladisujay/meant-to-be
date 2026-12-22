@@ -1,0 +1,16 @@
+{
+  "name": "real-packages",
+  "private": true,
+  "type": "module",
+  "description": "The published versions the test compares. Not part of the app.",
+  "dependencies": {
+    "days-published": "npm:date-fns@2.8.1",
+    "days-corrected": "npm:date-fns@2.15.0",
+    "rounding-published": "npm:date-fns@3.1.0",
+    "rounding-corrected": "npm:date-fns@3.2.0",
+    "seconds-published": "npm:pretty-ms@9.3.1",
+    "seconds-corrected": "npm:pretty-ms@10.0.0",
+    "size-published": "npm:filesize@11.0.20",
+    "size-corrected": "npm:filesize@11.0.21"
+  }
+}

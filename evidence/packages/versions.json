@@ -1,0 +1,1312 @@
+{
+ "R1": {
+  "can_play": true,
+  "actor": "Planner",
+  "action": "Add days",
+  "facts": {
+   "start_day": "the weekday the counting starts from",
+   "days_to_add": "how many business days are added"
+  },
+  "results": {
+   "due_day": "the weekday of the date that comes back"
+  },
+  "situations": [
+   {
+    "id": "s1",
+    "text": "Maya starts on Saturday and adds 1 business day.",
+    "facts": {
+     "start_day": "Sat",
+     "days_to_add": 1
+    }
+   },
+   {
+    "id": "s2",
+    "text": "Sam starts on Sunday and adds 2 business days.",
+    "facts": {
+     "start_day": "Sun",
+     "days_to_add": 2
+    }
+   },
+   {
+    "id": "s3",
+    "text": "Priya starts on Saturday and adds 0 business days.",
+    "facts": {
+     "start_day": "Sat",
+     "days_to_add": 0
+    }
+   },
+   {
+    "id": "s4",
+    "text": "Tom starts on Sunday and adds 0 business days.",
+    "facts": {
+     "start_day": "Sun",
+     "days_to_add": 0
+    }
+   },
+   {
+    "id": "s5",
+    "text": "Leo starts on Friday and adds 1 business day.",
+    "facts": {
+     "start_day": "Fri",
+     "days_to_add": 1
+    }
+   },
+   {
+    "id": "s6",
+    "text": "Ana starts on Wednesday and adds 2 business days.",
+    "facts": {
+     "start_day": "Wed",
+     "days_to_add": 2
+    }
+   }
+  ],
+  "lines": [
+   {
+    "quote": "Monday to Friday",
+    "check": {
+     "if": [
+      [
+       "start_day",
+       "=",
+       "Fri"
+      ],
+      [
+       "days_to_add",
+       "=",
+       1
+      ]
+     ],
+     "then": [
+      "due_day",
+      "=",
+      "Mon"
+     ]
+    }
+   }
+  ],
+  "readings": [
+   {
+    "id": "A",
+    "name": "Count from the weekend date",
+    "rules": [
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Sat"
+      },
+      "say": "Due on Saturday",
+      "means": "Adding zero days leaves a weekend date unchanged."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Sun"
+      },
+      "say": "Due on Sunday",
+      "means": "Adding zero days leaves a weekend date unchanged."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Fri"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "One business day after Friday is Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Wed"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Fri"
+      },
+      "say": "Due on Friday",
+      "means": "Two business days after Wednesday is Friday."
+     },
+     {
+      "if": [],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Weekends are skipped when counting business days."
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "name": "Move to Monday, then count",
+    "rules": [
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "A weekend start moves to Monday before counting begins."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Wed"
+      },
+      "say": "Due on Wednesday",
+      "means": "A weekend start moves to Monday before counting begins."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "A weekend start moves to Monday before counting begins."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Wed"
+      },
+      "say": "Due on Wednesday",
+      "means": "A weekend start moves to Monday before counting begins."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Adding zero days to a weekend date gives Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Adding zero days to a weekend date gives Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Fri"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "One business day after Friday is Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Wed"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Fri"
+      },
+      "say": "Due on Friday",
+      "means": "Two business days after Wednesday is Friday."
+     },
+     {
+      "if": [],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Weekends are skipped when counting business days."
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "Always land on a workday",
+    "rules": [
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Tue"
+      },
+      "say": "Due on Tuesday",
+      "means": "From a weekend, Monday counts as the first business day."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sat"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Adding zero days to a weekend date gives Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Sun"
+       ],
+       [
+        "days_to_add",
+        "=",
+        0
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Adding zero days to a weekend date gives Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Fri"
+       ],
+       [
+        "days_to_add",
+        "=",
+        1
+       ]
+      ],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "One business day after Friday is Monday."
+     },
+     {
+      "if": [
+       [
+        "start_day",
+        "=",
+        "Wed"
+       ],
+       [
+        "days_to_add",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "due_day": "Fri"
+      },
+      "say": "Due on Friday",
+      "means": "Two business days after Wednesday is Friday."
+     },
+     {
+      "if": [],
+      "then": {
+       "due_day": "Mon"
+      },
+      "say": "Due on Monday",
+      "means": "Weekends are skipped when counting business days."
+     }
+    ]
+   }
+  ]
+ },
+ "R2": {
+  "can_play": true,
+  "actor": "Viewer",
+  "action": "Hide seconds",
+  "facts": {
+   "minutes": "whole minutes in the time",
+   "seconds": "seconds left over after the whole minutes"
+  },
+  "results": {
+   "extra_minute": "whether the time shown gets one more minute"
+  },
+  "situations": [
+   {
+    "id": "s1",
+    "text": "Maya's ticket waited 5 minutes 45 seconds in the queue.",
+    "facts": {
+     "minutes": 5,
+     "seconds": 45
+    }
+   },
+   {
+    "id": "s2",
+    "text": "Sam's ticket waited 12 minutes 10 seconds in the queue.",
+    "facts": {
+     "minutes": 12,
+     "seconds": 10
+    }
+   },
+   {
+    "id": "s3",
+    "text": "Priya's ticket waited 0 minutes 40 seconds in the queue.",
+    "facts": {
+     "minutes": 0,
+     "seconds": 40
+    }
+   },
+   {
+    "id": "s4",
+    "text": "Leo's ticket waited 8 minutes 29 seconds in the queue.",
+    "facts": {
+     "minutes": 8,
+     "seconds": 29
+    }
+   },
+   {
+    "id": "s5",
+    "text": "Ana's ticket waited 20 minutes exactly in the queue.",
+    "facts": {
+     "minutes": 20,
+     "seconds": 0
+    }
+   }
+  ],
+  "lines": [],
+  "readings": [
+   {
+    "id": "A",
+    "name": "Cut off the seconds",
+    "rules": [
+     {
+      "if": [],
+      "then": {
+       "extra_minute": false
+      },
+      "say": "Shows {minutes} whole minutes",
+      "means": "Leftover seconds are cut off when seconds are hidden."
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "name": "Round to the nearest minute",
+    "rules": [
+     {
+      "if": [
+       [
+        "seconds",
+        ">=",
+        30
+       ]
+      ],
+      "then": {
+       "extra_minute": true
+      },
+      "say": "Shows one minute more",
+      "means": "From 30 leftover seconds, the time shown goes up a minute."
+     },
+     {
+      "if": [],
+      "then": {
+       "extra_minute": false
+      },
+      "say": "Shows {minutes} whole minutes",
+      "means": "Under 30 leftover seconds are dropped from the time shown."
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "Count any started minute",
+    "rules": [
+     {
+      "if": [
+       [
+        "seconds",
+        ">",
+        0
+       ]
+      ],
+      "then": {
+       "extra_minute": true
+      },
+      "say": "Shows one minute more",
+      "means": "Any leftover seconds count as a full extra minute."
+     },
+     {
+      "if": [],
+      "then": {
+       "extra_minute": false
+      },
+      "say": "Shows {minutes} whole minutes",
+      "means": "A time with no leftover seconds is shown unchanged."
+     }
+    ]
+   }
+  ]
+ },
+ "R3": {
+  "can_play": true,
+  "actor": "Developer",
+  "action": "Format size",
+  "facts": {
+   "whole_digits": "how many digits stand before the decimal point"
+  },
+  "results": {
+   "decimals_shown": "how many digits are shown after the point",
+   "whole_number_rounded": "whether digits before the point get rounded away"
+  },
+  "situations": [
+   {
+    "id": "s1",
+    "text": "Maya sets 3 figures for a file of 1023 KB.",
+    "facts": {
+     "whole_digits": 4
+    }
+   },
+   {
+    "id": "s2",
+    "text": "Sam sets 3 figures for a file of 12.345 KB.",
+    "facts": {
+     "whole_digits": 2
+    }
+   },
+   {
+    "id": "s3",
+    "text": "Priya sets 3 figures for a file of 512.6 KB.",
+    "facts": {
+     "whole_digits": 3
+    }
+   },
+   {
+    "id": "s4",
+    "text": "Leo sets 3 figures for a file of 1 KB.",
+    "facts": {
+     "whole_digits": 1
+    }
+   },
+   {
+    "id": "s5",
+    "text": "Ana sets 3 figures for a file of 1018 KB.",
+    "facts": {
+     "whole_digits": 4
+    }
+   }
+  ],
+  "lines": [
+   {
+    "quote": "`1 KB` could be outputted as `1.00 KB`",
+    "check": {
+     "if": [
+      [
+       "whole_digits",
+       "=",
+       1
+      ]
+     ],
+     "then": [
+      "decimals_shown",
+      "=",
+      2
+     ]
+    }
+   }
+  ],
+  "readings": [
+   {
+    "id": "A",
+    "name": "Strict significant figures",
+    "rules": [
+     {
+      "if": [
+       [
+        "whole_digits",
+        ">=",
+        4
+       ]
+      ],
+      "then": {
+       "decimals_shown": 0,
+       "whole_number_rounded": true
+      },
+      "say": "Last whole digit rounded off",
+      "means": "Three figures are kept, rounding whole digits if needed."
+     },
+     {
+      "if": [
+       [
+        "whole_digits",
+        "=",
+        3
+       ]
+      ],
+      "then": {
+       "decimals_shown": 0,
+       "whole_number_rounded": false
+      },
+      "say": "No decimals shown",
+      "means": "Three figures are kept, rounding whole digits if needed."
+     },
+     {
+      "if": [
+       [
+        "whole_digits",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "decimals_shown": 1,
+       "whole_number_rounded": false
+      },
+      "say": "One decimal shown",
+      "means": "Three figures are kept, rounding whole digits if needed."
+     },
+     {
+      "if": [],
+      "then": {
+       "decimals_shown": 2,
+       "whole_number_rounded": false
+      },
+      "say": "Two decimals shown",
+      "means": "Three figures are kept, rounding whole digits if needed."
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "name": "Never round whole digits",
+    "rules": [
+     {
+      "if": [
+       [
+        "whole_digits",
+        ">=",
+        4
+       ]
+      ],
+      "then": {
+       "decimals_shown": 0,
+       "whole_number_rounded": false
+      },
+      "say": "All whole digits kept",
+      "means": "Figures limit decimals only; whole digits are never rounded."
+     },
+     {
+      "if": [
+       [
+        "whole_digits",
+        "=",
+        3
+       ]
+      ],
+      "then": {
+       "decimals_shown": 0,
+       "whole_number_rounded": false
+      },
+      "say": "No decimals shown",
+      "means": "Figures limit decimals only; whole digits are never rounded."
+     },
+     {
+      "if": [
+       [
+        "whole_digits",
+        "=",
+        2
+       ]
+      ],
+      "then": {
+       "decimals_shown": 1,
+       "whole_number_rounded": false
+      },
+      "say": "One decimal shown",
+      "means": "Figures limit decimals only; whole digits are never rounded."
+     },
+     {
+      "if": [],
+      "then": {
+       "decimals_shown": 2,
+       "whole_number_rounded": false
+      },
+      "say": "Two decimals shown",
+      "means": "Figures limit decimals only; whole digits are never rounded."
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "Always two decimals",
+    "rules": [
+     {
+      "if": [],
+      "then": {
+       "decimals_shown": 2,
+       "whole_number_rounded": false
+      },
+      "say": "Two decimals shown",
+      "means": "Every value is shown with exactly two decimals."
+     }
+    ]
+   }
+  ]
+ },
+ "R4": {
+  "can_play": true,
+  "actor": "Developer",
+  "action": "Round time",
+  "facts": {
+   "method": "floor (down), ceil (up) or nearest",
+   "minutes_past": "whole minutes since the last quarter hour",
+   "seconds": "seconds past that minute"
+  },
+  "results": {
+   "goes_to_later_quarter": "whether the time moves to the next quarter hour"
+  },
+  "situations": [
+   {
+    "id": "s1",
+    "text": "Maya rounds 12:00 and 20 seconds up, in 15 minute steps.",
+    "facts": {
+     "method": "ceil",
+     "minutes_past": 0,
+     "seconds": 20
+    }
+   },
+   {
+    "id": "s2",
+    "text": "Sam rounds 12:00 and 45 seconds up, in 15 minute steps.",
+    "facts": {
+     "method": "ceil",
+     "minutes_past": 0,
+     "seconds": 45
+    }
+   },
+   {
+    "id": "s3",
+    "text": "Priya rounds 12:07 and 40 seconds to the nearest 15 minutes.",
+    "facts": {
+     "method": "nearest",
+     "minutes_past": 7,
+     "seconds": 40
+    }
+   },
+   {
+    "id": "s4",
+    "text": "Leo rounds 12:03 up, in 15 minute steps.",
+    "facts": {
+     "method": "ceil",
+     "minutes_past": 3,
+     "seconds": 0
+    }
+   },
+   {
+    "id": "s5",
+    "text": "Ana rounds 12:14 down, in 15 minute steps.",
+    "facts": {
+     "method": "floor",
+     "minutes_past": 14,
+     "seconds": 0
+    }
+   }
+  ],
+  "lines": [
+   {
+    "quote": "12:14 gives 12:00",
+    "check": {
+     "if": [
+      [
+       "method",
+       "=",
+       "floor"
+      ],
+      [
+       "minutes_past",
+       "=",
+       14
+      ]
+     ],
+     "then": [
+      "goes_to_later_quarter",
+      "=",
+      false
+     ]
+    }
+   },
+   {
+    "quote": "12:03 gives 12:15",
+    "check": {
+     "if": [
+      [
+       "method",
+       "=",
+       "ceil"
+      ],
+      [
+       "minutes_past",
+       "=",
+       3
+      ]
+     ],
+     "then": [
+      "goes_to_later_quarter",
+      "=",
+      true
+     ]
+    }
+   }
+  ],
+  "readings": [
+   {
+    "id": "A",
+    "name": "Every second counts",
+    "rules": [
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "floor"
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Rounding down always gives the earlier quarter hour."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "ceil"
+       ],
+       [
+        "minutes_past",
+        ">",
+        0
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds count when deciding which quarter hour to use."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "ceil"
+       ],
+       [
+        "seconds",
+        ">=",
+        1
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds count when deciding which quarter hour to use."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "nearest"
+       ],
+       [
+        "minutes_past",
+        ">=",
+        8
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds count when deciding which quarter hour to use."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "nearest"
+       ],
+       [
+        "minutes_past",
+        "=",
+        7
+       ],
+       [
+        "seconds",
+        ">=",
+        30
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds count when deciding which quarter hour to use."
+     },
+     {
+      "if": [],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Seconds count when deciding which quarter hour to use."
+     }
+    ]
+   },
+   {
+    "id": "B",
+    "name": "Ignore the seconds",
+    "rules": [
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "floor"
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Rounding down always gives the earlier quarter hour."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "ceil"
+       ],
+       [
+        "minutes_past",
+        ">",
+        0
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds are dropped before the time is rounded."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "nearest"
+       ],
+       [
+        "minutes_past",
+        ">=",
+        8
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Seconds are dropped before the time is rounded."
+     },
+     {
+      "if": [],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Seconds are dropped before the time is rounded."
+     }
+    ]
+   },
+   {
+    "id": "C",
+    "name": "Round to whole minutes first",
+    "rules": [
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "floor"
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Rounding down always gives the earlier quarter hour."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "ceil"
+       ],
+       [
+        "minutes_past",
+        ">",
+        0
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Up and nearest first round the time to whole minutes."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "ceil"
+       ],
+       [
+        "seconds",
+        ">=",
+        30
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Up and nearest first round the time to whole minutes."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "nearest"
+       ],
+       [
+        "minutes_past",
+        ">=",
+        8
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Up and nearest first round the time to whole minutes."
+     },
+     {
+      "if": [
+       [
+        "method",
+        "=",
+        "nearest"
+       ],
+       [
+        "minutes_past",
+        "=",
+        7
+       ],
+       [
+        "seconds",
+        ">=",
+        30
+       ]
+      ],
+      "then": {
+       "goes_to_later_quarter": true
+      },
+      "say": "Moves to the later quarter hour",
+      "means": "Up and nearest first round the time to whole minutes."
+     },
+     {
+      "if": [],
+      "then": {
+       "goes_to_later_quarter": false
+      },
+      "say": "Stays at the earlier quarter hour",
+      "means": "Up and nearest first round the time to whole minutes."
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -68,6 +68,7 @@ Claude Sonnet 5.6 wrote real code from the app's own briefs, for 75 meanings of 
 
 The other 12 are shown as failing, never as done. For those, someone confirms the whole rule in plain words and the builder gets it. Then all 75 are right, which is no surprise, because nothing is left to guess.
 
+- **It would have caught a mistake that really shipped.** Someone asked date-fns, a package with about 128 million downloads a week, to add business days. Nobody said what happens when you start on a Saturday. The published version answered Tuesday for "one business day later", and [had to be corrected](https://github.com/date-fns/date-fns/issues/1584). We gave an AI only the original request. The first case it wrote was a Saturday, one of its versions was the published mistake, and another was the later correction. Of four such mistakes, the app would have shown two and missed two.
 - **Passing isn’t enough.** 28 of 75 programs were wrong and had passed every answer, including the sealed one. The app found all 28.
 - **An AI’s own tests agree with its mistakes.** The same AI wrote 6 tests for each program. 30 programs were wrong, and **28 of those 30 passed all of their own tests**. The app found all 30.
 - **We tried hard to fool it.** 270 programs that only memorize the answers they were shown, and 830 right programs with one small mistake planted in them, such as `<` instead of `<=`. None got past the search, and no right program was ever failed.

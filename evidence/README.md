@@ -1,6 +1,6 @@
 # The tests behind the numbers
 
-There are four, and each one can be run again without an AI:
+There are five, and each one can be run again without an AI:
 
 | Test | Command |
 | --- | --- |
@@ -8,6 +8,7 @@ There are four, and each one can be run again without an AI:
 | 75 meanings, played through the whole app | `node dev/hunt-test.mjs` |
 | The AI's own tests | `node dev/own-tests.mjs evidence/code` |
 | Cheats and planted mistakes | `node dev/hard-tests.mjs` |
+| Mistakes that really shipped | `cd evidence/packages && npm ci --ignore-scripts && node check.mjs` |
 
 ## Real tickets
 
@@ -23,6 +24,19 @@ There are four, and each one can be run again without an AI:
 **Limits.** An AI chose the cases, and it looked for ones where builders might differ. The three builders are from one family of models, so they tend to guess alike. Only titles, votes and links are kept in `real-tickets/tickets.json`; the full texts are on Atlassian's tracker.
 
 JSDCLOUD-10908 is also a sample in the app. Its programs are in `real-sample/` and don't count in the 75 meanings below. In one version, the AI's third program broke an answer it had been shown, and the app caught it.
+
+## Mistakes that really shipped
+
+Four public requests to npm packages, whose published answer had to be corrected in a later version. An AI with the Rovo agent's instructions wrote the versions from the text of the request alone. Then the published packages ran on its cases.
+
+| Request | Published, then corrected | Would the app have shown it? |
+| --- | --- | --- |
+| [Add business days](https://github.com/date-fns/date-fns/issues/584), date-fns | 2.8.1: one business day after a Saturday is Tuesday. 2.15.0: Monday ([report](https://github.com/date-fns/date-fns/issues/1584)) | **Yes, as the first case.** One version does what was published in 6 of 6 cases, another what was corrected in 6 of 6 |
+| [Round down to a quarter of an hour](https://github.com/date-fns/date-fns/issues/3063), date-fns | 3.1.0: 12:14 rounded down is 12:15. 3.2.0: 12:00 ([report](https://github.com/date-fns/date-fns/issues/3129)) | **Yes.** The request gives this example, the AI made it a case, and 3.1.0 fails it. 3.2.0 passes all five |
+| [Hide the seconds](https://github.com/sindresorhus/pretty-ms/issues/70), pretty-ms | 9.3.1 shows 45 seconds as "0ms". 10.0.0 shows "45s" | **No.** The versions argue about rounding instead |
+| [Keep the zeros](https://github.com/avoidwork/filesize.js/issues/117), filesize | 11.0.20 shows no zeros for 0 bytes. 11.0.21 does | **No.** Nobody thought of an empty file |
+
+**Limits.** We looked for packages whose mistake is known, so this isn't a rate. The AI may have met these packages while it was trained. date-fns has about 128 million downloads a week (npm, December 15 to 21, 2026), but we don't know how many people used these two functions. The filesize mistake had been right in earlier versions.
 
 ## The 75 meanings
 

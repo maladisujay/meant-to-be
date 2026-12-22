@@ -42,6 +42,7 @@ With another minute:
 | 270 cheating programs and 830 planted mistakes, and none gets through | `node dev/hard-tests.mjs` |
 | AI code can't reach anything outside itself | `npm test`, "code can’t reach anything outside itself, whatever it tries" |
 | The answers you keep as tests work outside Jira | `npm test`, "the tests people take home pass for the right program and fail for the wrong one, in JavaScript and Python" |
+| It works on published code, not only on code written for it | `evidence/packages/check.mjs` runs date-fns 2.8.1, 2.15.0, 3.1.0 and 3.2.0 from npm |
 | No answer to an AI gives the sealed one away | `npm test`, "no answer to an AI agent gives the sealed example away" |
 | A right program is never questioned, in 1,000 made-up rules | `npm test`, "a program that follows the rule never raises a question" |
 
