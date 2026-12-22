@@ -131,7 +131,7 @@ test('two people who press at the same instant can’t overwrite each other', as
       outcomes: Object.fromEntries(T.situations.map((x) => [x.id, play(rd, x).then])),
     }),
   ]);
-  const won = all.filter((r) => r.status === 'fulfilled' && r.value.accepted !== false);
+  const won = all.filter((r) => r.status === 'fulfilled' && r.value.received !== false);
   assert.equal(won.length, 1);
   assert.equal((await s.open({ id: v.id })).rev, v.rev + 1);
   for (const r of all) if (r.status === 'rejected') assert.match(r.reason.message, /Someone else just changed this/);
@@ -271,7 +271,7 @@ test('the AI’s own tests are shown to people when they expect the mistake, and
       { x: x(5), expect: { cancelled: true, refund: 'none' } },
     ]);
   const r = await s.agentHandIn({ key: 'GYM-1', version: v.version, code, tests });
-  assert.equal(r.accepted, true);
+  assert.equal(r.received, true);
   assert.doesNotMatch(JSON.stringify(r), /"own"|against|expects/);
   v = await s.open({ id: 'GYM-1' });
   const o = v.builds.at(-1).own;
@@ -280,7 +280,7 @@ test('the AI’s own tests are shown to people when they expect the mistake, and
   assert.notEqual(o.example.says, o.example.meant);
   for (const junk of ['not json', '[1,null,{"x":5}]', '{}', '[{"x":{},"expect":{}}]', 7]) {
     const w = await s.agentHandIn({ key: 'GYM-1', version: v.version, code, tests: junk });
-    assert.equal(w.accepted, true, String(junk));
+    assert.equal(w.received, true, String(junk));
     assert.equal((await s.open({ id: 'GYM-1' })).builds.at(-1).own, null);
   }
 });
@@ -598,4 +598,30 @@ test('showing the numbers never changes what a version does, on 111 versions of 
     }
   }
   assert.equal(n, 111);
+});
+
+test('an AI hears the same words whether or not the app found something, so it can’t feel its way to the answer', async () => {
+  const say = [];
+  for (const limit of [24, 48]) {
+    const s = make();
+    await s.fromIssue({ key: 'GYM-1' });
+    await s.agentSave({ key: 'GYM-1', versions: TABLES.booking.table });
+    let v = await s.open({ id: 'GYM-1' });
+    const rd = TABLES.booking.table.readings.find((r) => r.rules.some((x) => x.if.some((c) => c[2] === 48)));
+    for (let k = 0; k < 9 && ['tap', 'seal'].includes(v.stage); k++)
+      v = await s[v.stage]({
+        id: v.id,
+        rev: v.rev,
+        sid: v.q.sid,
+        way: play(
+          rd,
+          TABLES.booking.table.situations.find((x) => x.id === v.q.sid),
+        ).key,
+      });
+    const code = `const build = (x) => ({ cancelled: true, refund: x.hours_before >= ${limit} && x.paid > 0 ? 'all' : 'none' });`;
+    const r = await s.agentHandIn({ key: 'GYM-1', version: v.version, code, builder: 'Rovo' });
+    say.push(r.not_finished_yet);
+  }
+  assert.equal(say[0], say[1]);
+  assert.match(say[0], /a person has looked/);
 });

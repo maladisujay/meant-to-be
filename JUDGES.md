@@ -41,6 +41,7 @@ With another minute:
 | 28 of 30 wrong programs passed all of the AI's own tests | `node dev/own-tests.mjs evidence/code` |
 | 270 cheating programs and 830 planted mistakes, and none gets through | `node dev/hard-tests.mjs` |
 | AI code can't reach anything outside itself | `npm test`, "code can’t reach anything outside itself, whatever it tries" |
+| The answers you keep as tests work outside Jira | `npm test`, "the tests people take home pass for the right program and fail for the wrong one, in JavaScript and Python" |
 | No answer to an AI gives the sealed one away | `npm test`, "no answer to an AI agent gives the sealed example away" |
 | A right program is never questioned, in 1,000 made-up rules | `npm test`, "a program that follows the rule never raises a question" |
 

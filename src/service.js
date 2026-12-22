@@ -926,7 +926,7 @@ export function makeService({ store, jira, now, me, samples }) {
       const t = await get(cut(key, 40).toUpperCase());
       if (Number(version) !== t.version)
         return {
-          accepted: false,
+          received: false,
           fix: `The brief is now version ${t.version}. Get it again and check your work against it.`,
         };
       let own = null;
@@ -938,7 +938,7 @@ export function makeService({ store, jira, now, me, samples }) {
       try {
         handIn(t, t.version, { ...work(code || outcomes), tests: own }, cut(builder, 40) || 'An AI agent');
       } catch (e) {
-        if (e instanceof Oops) return { accepted: false, fix: e.message };
+        if (e instanceof Oops) return { received: false, fix: e.message };
         throw e;
       }
       const b = t.builds.at(-1),
@@ -952,13 +952,13 @@ export function makeService({ store, jira, now, me, samples }) {
       } catch (e) {
         if (e instanceof Oops)
           return {
-            accepted: false,
+            received: false,
             fix: 'Somebody changed this ticket at the same moment. Get the brief again and check your work against it.',
           };
         throw e;
       }
       return {
-        accepted: true,
+        received: true,
         checked: b.code
           ? 'The app ran the code itself.'
           : 'The app compared the results that were sent. It didn’t run anything.',
@@ -972,6 +972,13 @@ export function makeService({ store, jira, now, me, samples }) {
             : ready
               ? 'You were already told once for this version of the brief. The person can see the result on the ticket.'
               : 'Not told until the visible examples are right.',
+        // The same words whatever the search found, so an AI can't use them to feel its way to the answer.
+        ...(ready && b.code
+          ? {
+              not_finished_yet:
+                'The app is also running this code on many more cases, and only shows people what it finds. The work isn’t finished until a person has looked at the ticket.',
+            }
+          : {}),
         ...(ready && b.code
           ? { keep_as_tests: asTests({ key: t.key, text: t.text, answers: t.taps.filter((p) => !p.sealed) }) }
           : {}),

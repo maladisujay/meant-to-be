@@ -39,7 +39,7 @@ The same taps keep working afterwards:
 
 "Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. We hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. We tapped one and sealed another answer, and Rovo wrote the code.
 
-On the right, Rovo reports that everything passed. It did: every answer was right, and so were all six of Rovo's own tests. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose.
+On the right, Rovo reports that everything passed. It did: every answer was right, and all six of Rovo's own tests passed. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose.
 
 ![Rovo says its code passed. Next to it, the app shows a sales lead who gets a different priority than the version we chose](docs/rovo-found.jpg)
 
@@ -69,10 +69,8 @@ Claude Sonnet 5.6 wrote real code from the app's own briefs, for 75 meanings of 
 The other 12 are shown as failing, never as done. For those, someone confirms the whole rule in plain words and the builder gets it. Then all 75 are right, which is no surprise, because nothing is left to guess.
 
 - **Passing isn’t enough.** 28 of 75 programs were wrong and had passed every answer, including the sealed one. The app found all 28.
-- **An AI’s own tests agree with its mistakes.** The same AI wrote 6 tests for each program. 30 programs were wrong, and **28 of those 30 passed all of their own tests**. 22 had a test that expected the mistake. The app found all 30.
-- **Cheating doesn’t work.** We made 270 wrong programs that memorize the answers they were shown. All 270 pass the visible answers, 114 pass the sealed one too, and none gets past the search.
-- **Small mistakes don’t slip through.** We planted 830 mistakes in right programs, such as `<` instead of `<=`. The answers alone missed 291 of them, and the search found every one.
-- **No false alarms.** No right program was failed by mistake.
+- **An AI’s own tests agree with its mistakes.** The same AI wrote 6 tests for each program. 30 programs were wrong, and **28 of those 30 passed all of their own tests**. The app found all 30.
+- **We tried hard to fool it.** 270 programs that only memorize the answers they were shown, and 830 right programs with one small mistake planted in them, such as `<` instead of `<=`. None got past the search, and no right program was ever failed.
 
 `npm run numbers` works all of this out again in a few seconds, without any AI. The programs, briefs and tests are in [`evidence/`](evidence/README.md).
 
@@ -87,7 +85,7 @@ The other 12 are shown as failing, never as done. For those, someone confirms th
 - **No hidden numbers.** When an AI writes "high engagement" and means 70 or more, the app puts the 70 into the sentence and says the request never gave it, so someone can confirm or change it.
 - An agent hears the sealed result once per brief and never hears what the search found, so it can't work out the answer by trying again and again.
 - **Two people can answer at the same instant** without overwriting each other. When Jira is too busy to answer, the app waits, tries again and then says so.
-- 69 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
+- 70 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
 
 ## Earlier work
 

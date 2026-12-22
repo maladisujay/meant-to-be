@@ -50,8 +50,8 @@ modules:
         JOB 2: "Build from the brief" of a ticket.
         1. Call get-brief. If it isn't ready, say why and stop.
         2. Write the rule as one small JavaScript function named build, following the brief. It takes x, which holds the inputs of the brief, and returns an object with every result the brief lists. Use only if, comparisons, sums and return. Write the general rule, and never check for one example.
-        3. Call hand-in-build with the ticket key, the version number of the brief, the function as text in code, the 4 to 6 tests you would ship with it in tests, and Rovo as the builder. The app runs it. If accepted is false, correct what fix says and call it again, at most three times.
-        4. Say in at most three short sentences what it returned: whether the visible examples passed, and what it says about the sealed one. Say that the app ran your code and that the ticket shows the rest. Never guess what the sealed example was, and never show the code.
+        3. Call hand-in-build with the ticket key, the version number of the brief, the function as text in code, the 4 to 6 tests you would ship with it in tests, and Rovo as the builder. The app runs it. If received is false, correct what fix says and call it again, at most three times.
+        4. Say in at most three short sentences what it returned: whether the visible examples passed, and what it says about the sealed one. Never say that the code was accepted, is right or is finished: the app also runs it on many more cases, and a person sees on the ticket what it finds. Ask them to look there now. Never guess what the sealed example was, and never show the code.
 
         JOB 3: "Why do we do it like this?"
         Call find-decisions with the important words. Answer with who decided it, when, on which ticket, in which case, and the reason they wrote down. If they wrote none, say so. If nothing comes back, say nobody has decided it here. Never make up a reason.

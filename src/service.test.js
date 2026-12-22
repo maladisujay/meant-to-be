@@ -684,7 +684,7 @@ test('an agent can’t find the sealed answer by handing in again and again', as
   v = await s.seal({ id: v.id, rev: v.rev, sid: v.q.sid, way: v.q.says.key });
   const go = (o, version = v.version) => s.agentHandIn({ key: 'GYM-1', version, outcomes: o }),
     good = outcomes('booking', 'C');
-  assert.equal((await go(good, v.version - 1)).accepted, false);
+  assert.equal((await go(good, v.version - 1)).received, false);
   assert.match((await go({ ...good, s1: { cancelled: false, refund: 'none' } })).sealed_example, /Not told/);
   assert.equal((await go(good)).sealed_example, 'passed');
   const { [v.taps.find((p) => p.sealed).sid]: _, ...without } = good;
@@ -825,7 +825,7 @@ test('an agent hands in code, and only a person hears that more was found', asyn
       const { s: o, v: w } = await ready();
       return o.agentHandIn({ key: 'GYM-1', version: w.version, code: CODE_C, builder: 'Rovo' });
     })();
-  assert.equal(r.accepted, true);
+  assert.equal(r.received, true);
   assert.deepEqual(r, same, 'the reply is the same whether or not something was found');
   assert.match(r.checked, /ran the code/);
   assert.ok((await s.open({ id: 'GYM-1' })).builds.at(-1).hunt.found);
@@ -835,7 +835,7 @@ test('an agent hands in code, and only a person hears that more was found', asyn
     version: v.version,
     code: 'function build(x) { return process.env }',
   });
-  assert.equal(bad.accepted, false);
+  assert.equal(bad.received, false);
   assert.match(bad.fix, /process/);
-  assert.equal((await s.agentHandIn({ key: 'GYM-1', version: v.version })).accepted, false);
+  assert.equal((await s.agentHandIn({ key: 'GYM-1', version: v.version })).received, false);
 });
