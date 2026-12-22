@@ -369,6 +369,42 @@ try {
   await click('This case can never come up', 700);
   ok('the real ticket ends well', (await h()).includes('does what you meant'), await h());
 }
+{
+  // Somebody said "all the money back" on one request. On the next one, only some versions go against that.
+  const T = TABLES.painless.table,
+    keys = Object.fromEntries(T.situations.map((x) => [x.id, play(T.readings[0], x).key]));
+  await ev(async (keys) => {
+    const s = globalThis.__service;
+    for (const id of ['booking', 'painless']) {
+      let v = await s.open({ id });
+      if (v.taps.length) v = await s.restart({ id, rev: v.rev });
+      if (id === 'painless')
+        for (let k = 0; k < 9 && ['tap', 'seal'].includes(v.stage); k++)
+          v = await s[v.stage]({ id, rev: v.rev, sid: v.q.sid, way: keys[v.q.sid] });
+    }
+  }, keys);
+  await click('Requests', 300);
+  await click('Start here', 200);
+  await ev(() =>
+    [...document.querySelectorAll('.rows button')].find((b) => /cancel a booking/.test(b.textContent)).click(),
+  );
+  await sleep(400);
+  await click('Cancel booking', 900);
+  const cards = await ev(() =>
+    [...document.querySelectorAll('.way')].map((w) => [
+      Math.round(w.querySelector('.scr').getBoundingClientRect().height),
+      w.querySelector('.against')?.textContent || '',
+    ]),
+  );
+  ok('only some versions carry the warning', cards.some((c) => c[1]) && cards.some((c) => !c[1]), cards);
+  ok(
+    'the warnings read as sentences',
+    cards.every((c) => !c[1] || /^In a case like this, .+ said .+[.!?] This one would say .+[.!?]$/.test(c[1].trim())),
+    cards,
+  );
+  if (mode !== 'phone') ok('the colored parts line up', new Set(cards.map((c) => c[0])).size === 1, cards);
+  await shot('16-mixed');
+}
 ok('no errors in the page', errs.length === 0, errs.slice(0, 3));
 console.log(mode, `${pass} passed, ${fail} failed`);
 ws?.close();

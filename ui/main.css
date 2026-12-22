@@ -1086,6 +1086,19 @@ details.code pre {
 .panel .scr strong {
   font-size: 17px;
 }
+/* Some versions carry a warning and others don't: the colored parts still line up. */
+@media (min-width: 601px) {
+  .ways.mixed {
+    grid-template-rows: minmax(130px, 1fr) auto auto;
+    row-gap: 0;
+  }
+  .ways.mixed .way {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 @media (max-width: 860px) {
   .shell {
     padding: 16px 16px 40px;

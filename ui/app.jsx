@@ -598,6 +598,7 @@ function Sure({ ask, sure, yes, go, busy }) {
   );
 }
 
+const stop = (s) => (/[.!?…]$/.test(s) ? s : `${s}.`);
 const Against = ({ a, all, show }) =>
   all ? (
     <div className="against">
@@ -622,7 +623,8 @@ const Against = ({ a, all, show }) =>
     </div>
   ) : (
     <p className="against">
-      {mine(a.by) ? 'You' : a.by.name} said <b>{a.say}</b> in a case like this. This one would say <b>{a.now}</b>
+      In a case like this, {mine(a.by) ? 'you' : a.by.name} said <b>{stop(a.say)}</b> This one would say{' '}
+      <b>{stop(a.now)}</b>
     </p>
   );
 function Tap({ T, act, busy, show, who }) {
@@ -668,7 +670,10 @@ function Tap({ T, act, busy, show, who }) {
         </button>
       )}
       {hit && every && <Against a={ways[0].against} all show={show} />}
-      <div className="ways" style={{ '--n': ways.length }}>
+      <div
+        className={`ways${hit && !every && ways.some((w) => w.against) ? ' mixed' : ''}`}
+        style={{ '--n': ways.length }}
+      >
         {ways.map((w, i) => (
           <button
             key={w.key}
