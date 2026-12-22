@@ -16,7 +16,7 @@ Judging this? **[JUDGES.md](JUDGES.md)** has a three-minute path and the proof b
 
 ## It happens on real tickets
 
-We took 36 of the most-voted open requests from Atlassian's own public tracker, 12 each for Jira, Confluence and Jira Service Management. Three AIs that couldn't see each other built every one. **In 15 of the 36, the three builds did different things** in at least one of about five everyday cases. An AI picked those cases, looking for spots where builders might differ.
+I took 36 of the most-voted open requests from Atlassian's own public tracker, 12 each for Jira, Confluence and Jira Service Management. Three AIs that couldn't see each other built every one. **In 15 of the 36, the three builds did different things** in at least one of about five everyday cases. An AI picked those cases, looking for spots where builders might differ.
 
 One of the 15 has 1,013 votes: [hide the "Share with" field](https://jira.atlassian.com/browse/JSDCLOUD-10908). Hal sends a request about his salary. Two of the AIs built it so that only Hal can see it. The third let everyone at his company see it. All three did what the ticket says, and it never mentions this. In the picture, those are the first and the last card. You can play this ticket in the app.
 
@@ -41,11 +41,11 @@ The same taps keep working afterwards:
 
 Somebody asked an open-source library to say "Yesterday" instead of "a day ago". That was in January 2020. The owner called the word ambiguous, and the request is still open.
 
-We put it into Jira. Claude Code read it through the app's Atlassian MCP tools and wrote four versions. We tapped our answers and sealed one more, and Claude Code changed the real library. **Its results matched every answer at the first try, including the sealed one, and all 126 of the library's own tests still pass.** [Everything it wrote, and what this doesn't show](evidence/real-project/README.md).
+I put it into Jira. Claude Code read it through the app's Atlassian MCP tools and wrote four versions. I tapped my answers and sealed one more, and Claude Code changed the real library. **Its results matched every answer at the first try, including the sealed one, and all 126 of the library's own tests still pass.** [Everything it wrote, and what this doesn't show](evidence/real-project/README.md).
 
 ## Use it from Claude Code, or another AI
 
-The app offers its six actions as Atlassian MCP tools, so an AI outside Jira can use them too. These are the steps we used with Claude Code:
+The app offers its six actions as Atlassian MCP tools, so an AI outside Jira can use them too. These are the steps I used with Claude Code:
 
 1. **Switch the tools on.** A site administrator opens [admin.atlassian.com](https://admin.atlassian.com), then **Apps > Sites**, your site, **Connected apps**, **Meant To Be**, **Details** and **Tools**, and turns on **Expose tools to MCP-compatible apps**.
 2. **Connect.**
@@ -64,11 +64,11 @@ The AI writes the versions and then waits. You tap in Jira. When you say so, it 
 
 ## Live in Jira, with Rovo
 
-"Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. We hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. We tapped one and sealed another answer, and Rovo wrote the code.
+"Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. I hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. I tapped one and sealed another answer, and Rovo wrote the code.
 
-On the right, Rovo reports that both answers passed. They did, and so did all five of the tests Rovo wrote for itself. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose. We cleared the answers and let Rovo build it a second time. Again its own tests passed, and again the app found 11.
+On the right, Rovo reports that both answers passed. They did, and so did all five of the tests Rovo wrote for itself. On the left, the app had already found 11 of 30 cases where the code does something else than the version I chose. I cleared the answers and let Rovo build it a second time. Again its own tests passed, and again the app found 11.
 
-![Rovo says both examples passed. Next to it, the app shows a sales lead who gets a different priority than the version we chose](docs/rovo-found.jpg)
+![Rovo says both examples passed. Next to it, the app shows a sales lead who gets a different priority than the version I chose](docs/rovo-found.jpg)
 
 ## Who it's for
 
@@ -95,14 +95,14 @@ Claude Sonnet 5.6 wrote real code from the app's own briefs, for 75 meanings of 
 
 The other 12 are shown as failing, never as done. For those, someone confirms the whole rule in plain words and the builder gets it. Then all 75 are right, which is no surprise, because nothing is left to guess.
 
-- **It would have caught a mistake that really shipped.** Someone asked date-fns, a package with about 128 million downloads a week, to add business days. Nobody said what happens when you start on a Saturday. The published version answered Tuesday for "one business day later", and [had to be corrected](https://github.com/date-fns/date-fns/issues/1584). We gave an AI only the original request. The first case it wrote was a Saturday, one of its versions was the published mistake, and another was the later correction. Of four such mistakes, the app would have shown two and missed two.
+- **It would have caught a mistake that really shipped.** Someone asked date-fns, a package with about 128 million downloads a week, to add business days. Nobody said what happens when you start on a Saturday. The published version answered Tuesday for "one business day later", and [had to be corrected](https://github.com/date-fns/date-fns/issues/1584). I gave an AI only the original request. The first case it wrote was a Saturday, one of its versions was the published mistake, and another was the later correction. Of four such mistakes, the app would have shown two and missed two.
 - **Passing isn’t enough.** 28 of 75 programs were wrong and had passed every answer, including the sealed one. The app found all 28.
 - **An AI’s own tests agree with its mistakes.** The same AI wrote 6 tests for each program. 30 programs were wrong, and **28 of those 30 passed all of their own tests**. The app found all 30.
-- **We tried hard to fool it.** 270 programs that only memorize the answers they were shown, and 830 right programs with one small mistake planted in them, such as `<` instead of `<=`. None got past the search, and no right program was ever failed.
+- **I tried hard to fool it.** 270 programs that only memorize the answers they were shown, and 830 right programs with one small mistake planted in them, such as `<` instead of `<=`. None got past the search, and no right program was ever failed.
 
 `npm run numbers` works all of this out again in a few seconds, without any AI. The programs, briefs and tests are in [`evidence/`](evidence/README.md).
 
-**Limits.** We chose the meanings, not real users. The app compares code with the version you tapped, so it can't help if none of the versions is what you meant and you don't say so. It suits requests that behave differently from case to case, such as rules, limits, refunds and permissions, and it says so when a ticket doesn't. It checks the rule, not a whole finished product.
+**Limits.** I chose the meanings, not real users. The app compares code with the version you tapped, so it can't help if none of the versions is what you meant and you don't say so. It suits requests that behave differently from case to case, such as rules, limits, refunds and permissions, and it says so when a ticket doesn't. It checks the rule, not a whole finished product.
 
 ## How it's built
 

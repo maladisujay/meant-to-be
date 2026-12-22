@@ -25,7 +25,7 @@ With another minute:
 - **Your own ticket.** Type its number, press **Ask Rovo to write them**, answer, then **Ask Rovo to build it**.
 - **What we meant.** Search for "refund" to see who decided it, when and why.
 
-**With your own AI.** Claude Code and other AIs can use the app through Atlassian MCP. [Four steps](README.md#use-it-from-claude-code-or-another-ai), and [what happened when we did it on a real library](evidence/real-project/README.md).
+**With your own AI.** Claude Code and other AIs can use the app through Atlassian MCP. [Four steps](README.md#use-it-from-claude-code-or-another-ai), and [what happened when I did it on a real library](evidence/real-project/README.md).
 
 **No Jira at hand?** Run `npm ci && npm run try` and open http://localhost:8790. It's the same app with the same samples, without Rovo and your own tickets.
 
@@ -67,6 +67,6 @@ With another minute:
 ## What it doesn't do
 
 - It checks the rule, not a whole finished product. The code is one small function.
-- We chose the 75 meanings ourselves, and an AI chose the cases for the 36 real tickets.
+- I chose the 75 meanings myself, and an AI chose the cases for the 36 real tickets.
 - For work inside a bigger project, it compares the results the AI reports. It doesn't run the project.
-- We used the MCP tools from Claude Code on one real project. We haven't tried them from Cursor.
+- I used the MCP tools from Claude Code on one real project. I haven't tried them from Cursor.

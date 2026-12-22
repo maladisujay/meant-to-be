@@ -12,9 +12,9 @@ There are five, and each one can be run again without an AI:
 
 ## Real tickets
 
-**Which tickets.** The 12 most-voted open suggestions in each of three public Atlassian projects (JRACLOUD, CONFCLOUD, JSDCLOUD) with a description of 100 to 1,500 characters. We fixed that rule before looking at any of them.
+**Which tickets.** The 12 most-voted open suggestions in each of three public Atlassian projects (JRACLOUD, CONFCLOUD, JSDCLOUD) with a description of 100 to 1,500 characters. I fixed that rule before looking at any of them.
 
-**What happened.** An AI with the same instructions as our Rovo agent wrote 111 versions, about three for each ticket, with about five everyday cases. The app accepted all 36 at the first try. Then three AIs that couldn't see each other, two Claude Sonnet and one Claude Opus, built every ticket from its text alone.
+**What happened.** An AI with the same instructions as my Rovo agent wrote 111 versions, about three for each ticket, with about five everyday cases. The app accepted all 36 at the first try. Then three AIs that couldn't see each other, two Claude Sonnet and one Claude Opus, built every ticket from its text alone.
 
 | Result | Count |
 | --- | --- |
@@ -36,7 +36,7 @@ Four public requests to npm packages, whose published answer had to be corrected
 | [Hide the seconds](https://github.com/sindresorhus/pretty-ms/issues/70), pretty-ms | 9.3.1 shows 45 seconds as "0ms". 10.0.0 shows "45s" | **No.** The versions argue about rounding instead |
 | [Keep the zeros](https://github.com/avoidwork/filesize.js/issues/117), filesize | 11.0.20 shows no zeros for 0 bytes. 11.0.21 does | **No.** Nobody thought of an empty file |
 
-**Limits.** We looked for packages whose mistake is known, so this isn't a rate. The AI may have met these packages while it was trained. date-fns has about 128 million downloads a week (npm, December 15 to 21, 2026), but we don't know how many people used these two functions. The filesize mistake had been right in earlier versions.
+**Limits.** I looked for packages whose mistake is known, so this isn't a rate. The AI may have met these packages while it was trained. date-fns has about 128 million downloads a week (npm, December 15 to 21, 2026), but I don't know how many people used these two functions. The filesize mistake had been right in earlier versions.
 
 ## The 75 meanings
 
@@ -49,7 +49,7 @@ Each request comes with 5 or 6 cases. A program is right here if it does what wa
 | | |
 | --- | --- |
 | Requests | 20, all made up except one from Atlassian's public tracker |
-| Meanings | 75. Each is one of the ways an AI said the request could be built. We chose them, not real users |
+| Meanings | 75. Each is one of the ways an AI said the request could be built. I chose them, not real users |
 | Programs written with the tapped answers | 75 |
 
 | Result | Count |
@@ -80,8 +80,8 @@ After a program passes every answer, the app runs it on more cases around the kn
 - The 12 that were still wrong after two new programs each were shown as failing. Then the person confirms the whole rule in plain words, and the builder gets it. It's no surprise that this works: the rule leaves nothing to guess.
 - 9 of the 75 differ only in cases with a zero in them. The app says so.
 - Finding these differences is no surprise: the meanings in this test are the versions themselves, so the app compares the code with the right thing. With real people it only works if the version they tapped is what they meant.
-- After these programs were written, we shortened the names of some inputs in the found cases. The `.txt` files show what Claude really read.
-- We also changed one person's name later. The files here say Raj where the app, the README and the film say Jay. Nothing else about those cases changed.
+- After these programs were written, I shortened the names of some inputs in the found cases. The `.txt` files show what Claude really read.
+- I also changed one person's name later. The files here say Raj where the app, the README and the film say Jay. Nothing else about those cases changed.
 
 ## The AI's own tests
 
