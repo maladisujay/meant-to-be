@@ -272,6 +272,7 @@ export function makeService({ store, jira, now, me, samples }) {
     );
     return old.map((x) => ({
       ...x,
+      by: x.id === 'agent ' + me.id ? 'Your AI' : x.by === 'An AI for A teammate' ? 'A teammate’s AI' : x.by,
       me: x.id === me.id,
       since: events
         .filter((e) => e.at > x.at)

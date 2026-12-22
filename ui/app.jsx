@@ -1044,7 +1044,10 @@ function Build({ T, act, busy, rovo, show }) {
             <p key={x.id}>
               <b>{x.me ? 'You' : x.by}</b> worked from an older answer.{' '}
               {x.since.length
-                ? `Since then, ${x.since.slice(-3).join(', then ')}.`
+                ? `Since then, ${x.since
+                    .slice(-3)
+                    .map((e) => e.replace(/^You /, 'you '))
+                    .join(', then ')}.`
                 : 'The answers were given again since then.'}
             </p>
           ))}

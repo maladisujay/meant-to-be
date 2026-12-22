@@ -39,9 +39,9 @@ The same taps keep working afterwards:
 
 "Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. We hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. We tapped one and sealed another answer, and Rovo wrote the code.
 
-On the right, Rovo reports that everything passed. It did: every answer was right, and all six of Rovo's own tests passed. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose.
+On the right, Rovo reports that both answers passed. They did, and so did all five of the tests Rovo wrote for itself. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose. We cleared the answers and let Rovo build it a second time. Again its own tests passed, and again the app found 11.
 
-![Rovo says its code passed. Next to it, the app shows a sales lead who gets a different priority than the version we chose](docs/rovo-found.jpg)
+![Rovo says both examples passed. Next to it, the app shows a sales lead who gets a different priority than the version we chose](docs/rovo-found.jpg)
 
 ## Who it's for
 

@@ -547,6 +547,7 @@ test('an AI that comes back for the brief is told what changed', async () => {
   assert.equal(a.changed_since_you_last_read_it, undefined);
   v = await s.open({ id: 'GYM-1' });
   v = await s.number({ id: v.id, rev: v.rev, from: v.rule.numbers[0].from, to: 24 });
+  assert.equal((await s.open({ id: 'GYM-1' })).outdated[0].by, 'Your AI');
   assert.match((await s.agentBrief({ key: 'GYM-1' })).changed_since_you_last_read_it.join(), /changed 48 to 24/);
   assert.ok(!JSON.stringify(await s.agentBrief({ key: 'GYM-1' })).includes(v.taps.find((p) => p.sealed).say + ' ('));
 });
