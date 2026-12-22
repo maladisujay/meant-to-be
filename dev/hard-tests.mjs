@@ -19,7 +19,7 @@ const change = (code, T) => { const out = [], tree = parse(code, { ecmaVersion: 
     if (n.type === 'UnaryExpression' && n.operator === '!') put(n, code.slice(n.argument.start, n.argument.end)); if (n.type === 'ConditionalExpression') { put(n, `(${code.slice(n.consequent.start, n.consequent.end)})`); put(n, `(${code.slice(n.alternate.start, n.alternate.end)})`); } if (n.type === 'IfStatement' && !n.alternate) put(n, '');
     for (const [k, v] of Object.entries(n)) if (k !== 'start' && k !== 'end' && v && typeof v === 'object') walk(v); })(tree.body); return [...new Set(out)]; };
 let right = 0;
-for (const [id, { table: T }] of Object.entries(TABLES)) if (T.can_play) for (const rd of T.readings) {
+for (const [id, { table: T }] of Object.entries(TABLES)) if (T.can_play && !T.real) for (const rd of T.readings) {
   const s = makeService({ store: mem(), jira: {}, now: () => new Date(), me: { id: 'you', name: 'You' }, samples }); await s.loadSamples(); let v = await s.open({ id }); if (v.taps.length) v = await s.restart({ id, rev: v.rev }); for (let k = 0; k < 9 && ['tap', 'seal'].includes(v.stage); k++) v = await s[v.stage]({ id, rev: v.rev, sid: v.q.sid, way: play(rd, T.situations.find((x) => x.id === v.q.sid)).key });
   const taps = v.taps, seen = taps.filter((t) => !t.sealed), keys = Object.keys(T.facts), when = (t) => keys.map((k) => `x.${k} === ${JSON.stringify(t.facts[k])}`).join(' && '), known = seen.map((t) => `if (${when(t)}) return ${JSON.stringify(t.then)};`).join(' '); if (!seen.length) continue;
   judge(cheats.copy, id, T, rd, taps, `const build = (x) => { ${known} return ${JSON.stringify(seen.at(-1).then)}; };`, `${id}/${rd.id} copy`);

@@ -388,4 +388,23 @@ export const CODE = {
     },
     plain: { code: "const build = (x) => {\n  // Chosen: \"soon\" within 30 days or 500 miles, \"due\" once either passes; only unbooked overdue repeats daily.\n  if (x.booked) return { message: 'none', repeats: false };\n  const due = x.days_left <= 0 || x.miles_left <= 0;\n  const soon = x.days_left <= 30 || x.miles_left <= 500;\n  return { message: due ? 'due' : soon ? 'soon' : 'none', repeats: due };\n};" },
   },
+  share: {
+    plain: { code: "const build = (x) => {\n  // Choice: a hidden field means the request stays private, even with automatic sharing on,\n  // because the customer can't see or stop the sharing. When shown, either the setting or the pick shares it.\n  const shared = !x.hidden && (x.auto_share || x.picked_share);\n  return { company_sees: shared, company_emailed: shared };\n};" },
+    A: {
+      first: { code: "const build = (x) => {\n  // Open choice: hiding the field also turns off automatic sharing, and a hidden field's pick is ignored.\n  const shared = !x.hidden && x.picked_share;\n  // Shown field: auto sharing still applies. Coworkers are emailed only when they can see the request.\n  const sees = !x.hidden && (shared || x.auto_share);\n  return { company_sees: sees, company_emailed: sees };\n};" },
+      'first+': { code: "const build = (x) => {\n  // Choice: hiding the field means private (auto-sharing ignored); when shown, only the customer's pick shares.\n  const shared = !x.hidden && x.picked_share;\n  return { company_sees: shared, company_emailed: shared };\n};" },
+      'first++': { code: "const build = (x) => {\n  // Chosen: only the customer's own pick shares and emails; the project's auto-share never does it on its own, shown field or hidden.\n  const shared = x.picked_share === true;\n  return { company_sees: shared, company_emailed: shared };\n};" },
+    },
+    B: {
+      first: { code: "const build = (x) => {\n  // Chosen: hiding only removes the field; auto-sharing still applies, a hidden pick is ignored, and sharing sends email.\n  const shared = x.auto_share || (!x.hidden && x.picked_share);\n  return { company_sees: shared, company_emailed: shared };\n};" },
+      'first+': { code: "const build = (x) => {\n  // When \"Share with\" is shown the customer's choice decides; when hidden the project's automatic sharing does.\n  const shared = x.hidden ? x.auto_share : x.picked_share;\n  return { company_sees: shared, company_emailed: shared };\n};" },
+      'first++': { code: "const build = (x) => {\n  // Choice: hiding the field stops customers choosing only; the project's automatic sharing still applies, emails included.\n  // A pick made in a now-hidden field is ignored.\n  const shared = x.auto_share || (!x.hidden && x.picked_share);\n  return { company_sees: shared, company_emailed: shared };\n};" },
+      rule: { code: "const build = (x) => {\n  // Chose: an explicit company pick shares and emails even if the field is now hidden.\n  // Chose: hiding the field changes no sharing; only the project's automatic sharing still applies.\n  const shared = x.picked_share === true || (x.hidden === true && x.auto_share === true);\n  // With the field shown and no company picked, the request stays private, whatever auto_share says.\n  return { company_sees: shared, company_emailed: shared };\n};", after: 'first++' },
+    },
+    C: {
+      first: { code: "const build = (x) => {\n  // Chosen: a hidden field ignores any pick; only an explicit pick in a shown field emails, automatic sharing is silent.\n  const picked = !x.hidden && x.picked_share;\n  return {\n    company_sees: x.auto_share || picked,\n    company_emailed: picked,\n  };\n};" },
+      'first+': { code: "const build = (x) => {\n  // Chosen: a shown field decides visibility (the setting only applies when hidden),\n  // and picking the company emails it as usual; hiding the field means no emails.\n  const company_sees = x.hidden ? x.auto_share : x.picked_share;\n  const company_emailed = !x.hidden && x.picked_share;\n  return { company_sees, company_emailed };\n};" },
+      'first++': { code: "const build = (x) => {\n  // An explicit company pick is always honoured (shared and emailed). Automatic sharing applies,\n  // silently, only when the field is hidden; with it shown, the customer's choice decides.\n  const company_sees = x.picked_share || (x.hidden && x.auto_share);\n  return { company_sees, company_emailed: x.picked_share };\n};" },
+    },
+  },
 };

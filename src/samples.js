@@ -14,7 +14,7 @@ export function make({ now }) {
   return [
     gym('booking', 'Front desk', 0), gym('painless', 'Marketing', 2), gym('classes', 'Front desk', 1),
     gym('basket', 'Gym shop', 2, { taps: tapAs('basket', 'C', ['s1', 's2'], GYM[2], ago(6), 's3'), version: 4 }),
-    gym('mentions', 'From Atlassian’s public tracker, CONFCLOUD-23015', 1), gym('checkin', 'Holiday cottage', 0),
+    gym('share', 'Real request, 1,013 votes on Atlassian’s public tracker', 1), gym('mentions', 'From Atlassian’s public tracker, CONFCLOUD-23015', 1), gym('checkin', 'Holiday cottage', 0),
     soft('lock', 'Sign-in', 0), soft('friday', 'Releases', 1), soft('review', 'Code review', 1), soft('stale', 'Bug triage', 2),
     biz('discount', 'Marketing', 1), biz('expenses', 'Finance', 0), biz('holiday', 'HR', 2), biz('invoice', 'Sales', 0), biz('delivery', 'Online shop', 1), biz('salesreport', 'Sales', 1),
     pro('fridge', 'Health clinic', 0), pro('reminder', 'Health clinic', 0), pro('tolerance', 'Factory', 1), pro('transfer', 'Bank', 2), pro('service', 'Car garage', 1), pro('late', 'Delivery company', 2),

@@ -3,7 +3,7 @@
 import { makeService } from '../src/service.js'; import * as samples from '../src/samples.js'; import { TABLES } from '../src/samples-data.js'; import { play, hunt } from '../src/core.js'; import { load } from '../src/run.js';
 const mem = () => { const m = new Map(), c = (x) => x && structuredClone(x); return { get: async (k) => c(m.get(k)), set: async (k, v) => void m.set(k, c(v)), del: async (k) => void m.delete(k), list: async (p) => [...m].filter(([k]) => k.startsWith(p)).map(([, v]) => c(v)) }; };
 const out = { meanings: 0, tried: [], alone: 0, first: 0, sealed: 0, beforeRule: 0, confirmed: 0, end: 0, foundIn: 0, questions: [], wrongButPassed: 0, zeroOnlyAtEnd: 0, stillWrong: [] };
-for (const [id, { table: T }] of Object.entries(TABLES)) if (T.can_play) for (const rd of T.readings) {
+for (const [id, { table: T }] of Object.entries(TABLES)) if (T.can_play && !T.real) for (const rd of T.readings) {
   const s = makeService({ store: mem(), jira: {}, now: () => new Date(), me: { id: 'you', name: 'You' }, samples }); await s.loadSamples(); let v = await s.open({ id }); if (v.taps.length) v = await s.restart({ id, rev: v.rev });
   const answer = async () => { for (let k = 0; k < 9 && ['tap', 'seal'].includes(v.stage); k++) v = await s[v.stage]({ id, rev: v.rev, sid: v.q.sid, way: play(rd, T.situations.find((x) => x.id === v.q.sid)).key }); };
   const look = (code) => { const p = load(code), h = hunt(T, rd, p.run, p.numbers); return { same: h.differ === 0, real: h.differ > 0 && !h.zero, tried: h.tried }; }, build = async () => { v = await s.sampleBuild({ id, rev: v.rev }); return look(v.builds.at(-1).code); };

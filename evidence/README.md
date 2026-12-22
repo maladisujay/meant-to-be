@@ -22,6 +22,8 @@ There are four, and each one can be run again without an AI:
 
 **Limits.** An AI chose the cases, and it looked for ones where builders might differ. The three builders are from one family of models, so they tend to guess alike. Only titles, votes and links are kept in `real-tickets/tickets.json`; the full texts are on Atlassian's tracker.
 
+JSDCLOUD-10908 is also a sample in the app. Its programs are in `real-sample/` and don't count in the 75 meanings below. In one version, the AI's third program broke an answer it had been shown, and the app caught it.
+
 ## The 75 meanings
 
 Claude Sonnet 5.6 wrote small JavaScript programs from this app's own briefs. The app's own check then ran them. Nothing in the programs was edited.

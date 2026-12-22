@@ -10,7 +10,7 @@ In [Atlassian's 2026 developer survey](https://www.atlassian.com/teams/software-
 
 We took 36 of the most-voted open requests from Atlassian's own public tracker, 12 each for Jira, Confluence and Jira Service Management. Three AIs that couldn't see each other built every one. **In 15 of the 36, the three builds did different things.**
 
-One of them has 1,013 votes: [hide the "Share with" field](https://jira.atlassian.com/browse/JSDCLOUD-10908). Hal sends a request about his salary. In two builds, only Hal can see it. In the third, so can everyone at his company. All three did what the ticket says, and it never mentions this.
+One of them has 1,013 votes: [hide the "Share with" field](https://jira.atlassian.com/browse/JSDCLOUD-10908). Hal sends a request about his salary. In two builds, only Hal can see it. In the third, so can everyone at his company. All three did what the ticket says, and it never mentions this. This ticket is one of the samples in the app, so you can play it yourself.
 
 ## How it works
 
@@ -73,7 +73,7 @@ For the AI’s own tests, the cheats and the planted mistakes, whether a program
 - **A Rovo agent** with six actions writes the versions, writes the code, finds unclear tickets and explains past decisions. **Atlassian MCP tools** offer the same actions to Claude Code and Cursor.
 - An agent hears the sealed result once per brief and never hears what the search found, so it can't work out the answer by trying again and again.
 - **Two people can answer at the same instant** without overwriting each other. When Jira is too busy to answer, the app waits, tries again and then says so.
-- 66 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
+- 67 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
 
 ## Earlier work
 

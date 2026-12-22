@@ -1,4 +1,4 @@
-// Written by Claude Sonnet 5.6 and saved, so the samples work without Rovo. Made by dev/make-samples.mjs, dev/add-samples.mjs and dev/add-hard.mjs.
+// Written by Claude Sonnet 5.6 and saved, so the samples work without Rovo. Made by dev/make-samples.mjs, dev/add-samples.mjs, dev/add-hard.mjs and dev/add-real.mjs.
 export const TABLES = {
  "booking": {
   "text": "Let guests cancel a booking.",
@@ -4986,6 +4986,186 @@ export const TABLES = {
    "results": {},
    "lines": [],
    "readings": []
+  }
+ },
+ "share": {
+  "text": "Hide the \"Share With\" Field at Customer Portal Fields\nHide the \"Share with\" field from the Portal. This is not necessarily Mandatory for users. It sends annoying emails to all organization member. Please add an option to hide it as this is confusing to the users.",
+  "table": {
+   "can_play": true,
+   "real": true,
+   "actor": "Customer",
+   "action": "Create request",
+   "facts": {
+    "hidden": "the Share with field is hidden",
+    "auto_share": "the project setting shares new requests with the company",
+    "picked_share": "the customer chose their company in Share with"
+   },
+   "results": {
+    "company_sees": "coworkers can see the request",
+    "company_emailed": "coworkers get an email"
+   },
+   "situations": [
+    {
+     "id": "s2",
+     "text": "Share with is hidden, automatic sharing is on, and Hal asks about his salary",
+     "facts": {
+      "hidden": true,
+      "auto_share": true,
+      "picked_share": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Share with is shown and Jan picks the company of 12 people",
+     "facts": {
+      "hidden": false,
+      "auto_share": false,
+      "picked_share": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Share with is shown and Kit leaves the request unshared",
+     "facts": {
+      "hidden": false,
+      "auto_share": false,
+      "picked_share": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Hidden means private",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "When Share with is hidden, the request is not shared."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Project setting still shares",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [
+        [
+         "hidden",
+         "=",
+         true
+        ],
+        [
+         "auto_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Hiding the field does not stop automatic sharing or its emails."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "Otherwise the request stays private."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Share quietly, no email",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [
+        [
+         "hidden",
+         "=",
+         true
+        ],
+        [
+         "auto_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": false
+       },
+       "say": "Visible to your company, no emails",
+       "means": "With the field hidden, automatic sharing gives access but sends no email."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "Otherwise the request stays private."
+      }
+     ]
+    }
+   ],
+   "lines": []
   }
  }
 };

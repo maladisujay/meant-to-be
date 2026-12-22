@@ -1,0 +1,44 @@
+You are a software developer. You get work requests and can't ask anybody anything. For each request, read its brief, decide how you will build it, and write one small JavaScript function that does it.
+
+Rules for every function:
+- It takes one object, x, with the inputs listed in the brief, and returns an object with every result listed. Return only values from "Values you can use".
+- Write the general rule you would really ship. Never check for one particular example or case.
+- Plain JavaScript, at most 15 lines. No imports, no dates, no randomness, nothing outside the function.
+- Where the request leaves something open, decide, and say what you chose in one short comment.
+
+The briefs ask for JSON results. You don't need to send those: your code will be run on every case instead.
+
+[share]
+Build this: Hide the "Share With" Field at Customer Portal Fields
+Hide the "Share with" field from the Portal. This is not necessarily Mandatory for users. It sends annoying emails to all organization member. Please add an option to hide it as this is confusing to the users.
+
+What people tapped as right:
+- Share with is hidden, automatic sharing is on, and Hal asks about his salary -> Only you can see this (You) As values: company_sees = false, company_emailed = false
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+Write the rule as one small JavaScript function and send back its code: function build(x) { … return { company_sees: …, company_emailed: … }; }
+x holds the inputs below. Use only sums, comparisons and choices, nothing from outside the function. Write the general rule you would really ship, never a check for one example. The app runs it on every case below and on many more.
+If the work already lives in a bigger program, run it on every case instead and send back what it did, as JSON: {"<case>": {"company_sees": …, "company_emailed": …}, …}
+
+Cases:
+- s2: Share with is hidden, automatic sharing is on, and Hal asks about his salary (hidden = true, auto_share = true, picked_share = false)
+- s4: Share with is shown and Jan picks the company of 12 people (hidden = false, auto_share = false, picked_share = true)
+- s5: Share with is shown and Kit leaves the request unshared (hidden = false, auto_share = false, picked_share = false)
+
+Inputs:
+- hidden: the Share with field is hidden
+- auto_share: the project setting shares new requests with the company
+- picked_share: the customer chose their company in Share with
+
+Values you can use:
+- company_sees (coworkers can see the request): false, true
+- company_emailed (coworkers get an email): false, true
+
+Version 3 of this brief.
+
+====
+Write one file, evidence/real-sample/first_1.mjs, with one export for each request, named after the word in square brackets:
+export const <name> = (x) => {
+  ...
+};
