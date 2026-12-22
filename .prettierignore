@@ -1,0 +1,8 @@
+node_modules
+static
+evidence
+dev/out
+src/samples-*.js
+package-lock.json
+*.md
+*.yml

@@ -1,116 +1,418 @@
 [
-{"id":"tolerance",
-"can_play":true,
-"actor":"Line worker",
-"action":"Measure part",
-"facts":{"off_mm":"how far the first measurement is from the right size, in mm; up to 0.5 is allowed","second_off_mm":"how far a second measurement of the same part is from the right size, in mm"},
-"situations":[
-{"id":"s1","text":"Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed.","facts":{"off_mm":0.8,"second_off_mm":0.3}},
-{"id":"s2","text":"Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed.","facts":{"off_mm":0.9,"second_off_mm":0.9}},
-{"id":"s3","text":"Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed.","facts":{"off_mm":0.2,"second_off_mm":0.2}},
-{"id":"s4","text":"Priya's part is exactly 0.5 mm off both times, right on the allowed limit.","facts":{"off_mm":0.5,"second_off_mm":0.5}},
-{"id":"s5","text":"Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed.","facts":{"off_mm":0.6,"second_off_mm":0.7}}
-],
-"results":{"line":"whether the line is running or stopped","restart_by":"who has to act before the line runs again: none, worker or supervisor"},
-"lines":[
-{"quote":"Stop the line when a part is out of tolerance.","check":{"if":[["off_mm",">",0.5],["second_off_mm",">",0.5]],"then":["line","=","stopped"]}}
-],
-"readings":[
-{"id":"A","name":"Stop at once, supervisor restarts","rules":[
-{"if":[["off_mm",">",0.5]],"then":{"line":"stopped","restart_by":"supervisor"},"say":"Line stopped. Call a supervisor.","means":"One bad measurement stops the line until a supervisor restarts it."},
-{"if":[],"then":{"line":"running","restart_by":"none"},"say":"Part passed. Line keeps running.","means":"Parts within 0.5 mm pass."}
-]},
-{"id":"B","name":"Stop, worker clears and restarts","rules":[
-{"if":[["off_mm",">",0.5]],"then":{"line":"stopped","restart_by":"worker"},"say":"Line stopped. Remove the part, then restart.","means":"One bad measurement stops the line, and the worker may restart it after removing the part."},
-{"if":[],"then":{"line":"running","restart_by":"none"},"say":"Part passed. Line keeps running.","means":"Parts within 0.5 mm pass."}
-]},
-{"id":"C","name":"Measure twice before stopping","rules":[
-{"if":[["off_mm",">",0.5],["second_off_mm",">",0.5]],"then":{"line":"stopped","restart_by":"supervisor"},"say":"Confirmed bad part. Line stopped.","means":"A part counts as bad only if a second measurement agrees, and a supervisor restarts the line."},
-{"if":[],"then":{"line":"running","restart_by":"none"},"say":"Part passed. Line keeps running.","means":"A part that measures within 0.5 mm on either try passes."}
-]}
-]},
-{"id":"transfer",
-"can_play":true,
-"actor":"Customer",
-"action":"Send money",
-"facts":{"amount":"dollars in this transfer","day_total":"dollars sent today, counting this transfer","new_payee":"true if the customer has never paid this person before"},
-"situations":[
-{"id":"s1","text":"Maya sends her builder $6,000 after sending him $7,000 earlier today.","facts":{"amount":6000,"day_total":13000,"new_payee":false}},
-{"id":"s2","text":"Tom sends $2,000 to a seller he has never paid before.","facts":{"amount":2000,"day_total":2000,"new_payee":true}},
-{"id":"s3","text":"Raj sends $15,000 to his landlord, whom he has paid many times.","facts":{"amount":15000,"day_total":15000,"new_payee":false}},
-{"id":"s4","text":"Priya sends her friend Alex $200 for dinner, as she often does.","facts":{"amount":200,"day_total":200,"new_payee":false}},
-{"id":"s5","text":"Sam sends $12,000 to a car dealer they have never paid before.","facts":{"amount":12000,"day_total":12000,"new_payee":true}}
-],
-"results":{"status":"whether the money is sent or held","checker":"who must check before held money goes: none, sender or staff"},
-"lines":[
-{"quote":"Hold large transfers for a check.","check":{"if":[["amount",">=",10000]],"then":["status","=","held"]}}
-],
-"readings":[
-{"id":"A","name":"Each big transfer, staff check","rules":[
-{"if":[["amount",">=",10000]],"then":{"status":"held","checker":"staff"},"say":"Held. Our staff will check it.","means":"Any single transfer of $10,000 or more waits for a staff member to approve it."},
-{"if":[],"then":{"status":"sent","checker":"none"},"say":"Money sent.","means":"Smaller transfers go at once."}
-]},
-{"id":"B","name":"Daily total counts","rules":[
-{"if":[["day_total",">=",10000]],"then":{"status":"held","checker":"staff"},"say":"Held. Today's total needs a staff check.","means":"A transfer waits for staff once the day's total reaches $10,000."},
-{"if":[],"then":{"status":"sent","checker":"none"},"say":"Money sent.","means":"Transfers go at once while the day's total is under $10,000."}
-]},
-{"id":"C","name":"Lower limit for new people","rules":[
-{"if":[["amount",">=",10000]],"then":{"status":"held","checker":"staff"},"say":"Held. Our staff will check it.","means":"Any transfer of $10,000 or more waits for staff."},
-{"if":[["new_payee","=",true],["amount",">=",1000]],"then":{"status":"held","checker":"staff"},"say":"Held. New person, so staff will check.","means":"For someone never paid before, $1,000 or more already counts as large."},
-{"if":[],"then":{"status":"sent","checker":"none"},"say":"Money sent.","means":"All other transfers go at once."}
-]},
-{"id":"D","name":"Sender confirms it themselves","rules":[
-{"if":[["amount",">=",10000]],"then":{"status":"held","checker":"sender"},"say":"Held. Enter the code we texted you.","means":"A transfer of $10,000 or more waits until the sender confirms it with a texted code."},
-{"if":[],"then":{"status":"sent","checker":"none"},"say":"Money sent.","means":"Smaller transfers go at once."}
-]}
-]},
-{"id":"service",
-"can_play":true,
-"actor":"Car app",
-"action":"Check service",
-"facts":{"days_left":"days until the service date; below zero means the date has passed","miles_left":"miles until the service mileage; below zero means it has been passed","booked":"true if the driver has already booked the service"},
-"situations":[
-{"id":"s1","text":"Maya's car is due in 20 days or 3,000 miles. Nothing is booked.","facts":{"days_left":20,"miles_left":3000,"booked":false}},
-{"id":"s2","text":"Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked.","facts":{"days_left":-5,"miles_left":2000,"booked":false}},
-{"id":"s3","text":"Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked.","facts":{"days_left":100,"miles_left":-200,"booked":false}},
-{"id":"s4","text":"Priya's car has 300 miles and 60 days left before its service. Nothing is booked.","facts":{"days_left":60,"miles_left":300,"booked":false}},
-{"id":"s5","text":"Sam's service date passed 2 days ago, but Sam has already booked the garage.","facts":{"days_left":-2,"miles_left":1500,"booked":true}},
-{"id":"s6","text":"Alex's car has 200 days and 5,000 miles left before its service.","facts":{"days_left":200,"miles_left":5000,"booked":false}}
-],
-"results":{"message":"what the driver is told: none, soon or due","repeats":"true if the reminder comes back every day"},
-"lines":[
-{"quote":"Tell drivers when their car is due a service.","check":{"if":[["days_left","<",0]],"then":["message","=","due"]}},
-{"quote":"Tell drivers when their car is due a service.","check":{"if":[["miles_left","<",0]],"then":["message","=","due"]}}
-],
-"readings":[
-{"id":"A","name":"Tell once, when it's due","rules":[
-{"if":[["days_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers are told once, when the service date arrives."},
-{"if":[["miles_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers are told once, when the service mileage is reached."},
-{"if":[],"then":{"message":"none","repeats":false},"say":"Nothing happens yet.","means":"Drivers hear nothing before the service is due."}
-]},
-{"id":"B","name":"Warn ahead of time","rules":[
-{"if":[["days_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers are told when the service date arrives."},
-{"if":[["miles_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers are told when the service mileage is reached."},
-{"if":[["days_left","<=",30]],"then":{"message":"soon","repeats":false},"say":"Service due in {days_left} days.","means":"Drivers are warned 30 days before the date."},
-{"if":[["miles_left","<=",500]],"then":{"message":"soon","repeats":false},"say":"Service due in {miles_left} miles.","means":"Drivers are warned 500 miles before the mileage."},
-{"if":[],"then":{"message":"none","repeats":false},"say":"Nothing happens yet.","means":"Drivers hear nothing while the service is far off."}
-]},
-{"id":"C","name":"Remind daily until booked","rules":[
-{"if":[["booked","=",false],["days_left","<=",0]],"then":{"message":"due","repeats":true},"say":"Service due. Reminding daily until booked.","means":"After the service date, drivers are reminded every day until they book."},
-{"if":[["booked","=",false],["miles_left","<=",0]],"then":{"message":"due","repeats":true},"say":"Service due. Reminding daily until booked.","means":"After the service mileage, drivers are reminded every day until they book."},
-{"if":[["days_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers who have booked are told only once."},
-{"if":[["miles_left","<=",0]],"then":{"message":"due","repeats":false},"say":"Your car is due a service.","means":"Drivers who have booked are told only once."},
-{"if":[],"then":{"message":"none","repeats":false},"say":"Nothing happens yet.","means":"Drivers hear nothing before the service is due."}
-]}
-]},
-{"id":"salesreport",
-"can_play":false,
-"why_not":"It only asks for a change of looks to a document.",
-"actor":"",
-"action":"",
-"facts":{},
-"situations":[],
-"results":{},
-"lines":[],
-"readings":[]}
+  {
+    "id": "tolerance",
+    "can_play": true,
+    "actor": "Line worker",
+    "action": "Measure part",
+    "facts": {
+      "off_mm": "how far the first measurement is from the right size, in mm; up to 0.5 is allowed",
+      "second_off_mm": "how far a second measurement of the same part is from the right size, in mm"
+    },
+    "situations": [
+      {
+        "id": "s1",
+        "text": "Maya's part measures 0.8 mm off, then only 0.3 mm on a second try. 0.5 is allowed.",
+        "facts": { "off_mm": 0.8, "second_off_mm": 0.3 }
+      },
+      {
+        "id": "s2",
+        "text": "Tom's part measures 0.9 mm off both times. Only 0.5 mm is allowed.",
+        "facts": { "off_mm": 0.9, "second_off_mm": 0.9 }
+      },
+      {
+        "id": "s3",
+        "text": "Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed.",
+        "facts": { "off_mm": 0.2, "second_off_mm": 0.2 }
+      },
+      {
+        "id": "s4",
+        "text": "Priya's part is exactly 0.5 mm off both times, right on the allowed limit.",
+        "facts": { "off_mm": 0.5, "second_off_mm": 0.5 }
+      },
+      {
+        "id": "s5",
+        "text": "Sam's part measures 0.6 mm off, then 0.7 mm. Only 0.5 mm is allowed.",
+        "facts": { "off_mm": 0.6, "second_off_mm": 0.7 }
+      }
+    ],
+    "results": {
+      "line": "whether the line is running or stopped",
+      "restart_by": "who has to act before the line runs again: none, worker or supervisor"
+    },
+    "lines": [
+      {
+        "quote": "Stop the line when a part is out of tolerance.",
+        "check": {
+          "if": [
+            ["off_mm", ">", 0.5],
+            ["second_off_mm", ">", 0.5]
+          ],
+          "then": ["line", "=", "stopped"]
+        }
+      }
+    ],
+    "readings": [
+      {
+        "id": "A",
+        "name": "Stop at once, supervisor restarts",
+        "rules": [
+          {
+            "if": [["off_mm", ">", 0.5]],
+            "then": { "line": "stopped", "restart_by": "supervisor" },
+            "say": "Line stopped. Call a supervisor.",
+            "means": "One bad measurement stops the line until a supervisor restarts it."
+          },
+          {
+            "if": [],
+            "then": { "line": "running", "restart_by": "none" },
+            "say": "Part passed. Line keeps running.",
+            "means": "Parts within 0.5 mm pass."
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "name": "Stop, worker clears and restarts",
+        "rules": [
+          {
+            "if": [["off_mm", ">", 0.5]],
+            "then": { "line": "stopped", "restart_by": "worker" },
+            "say": "Line stopped. Remove the part, then restart.",
+            "means": "One bad measurement stops the line, and the worker may restart it after removing the part."
+          },
+          {
+            "if": [],
+            "then": { "line": "running", "restart_by": "none" },
+            "say": "Part passed. Line keeps running.",
+            "means": "Parts within 0.5 mm pass."
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "name": "Measure twice before stopping",
+        "rules": [
+          {
+            "if": [
+              ["off_mm", ">", 0.5],
+              ["second_off_mm", ">", 0.5]
+            ],
+            "then": { "line": "stopped", "restart_by": "supervisor" },
+            "say": "Confirmed bad part. Line stopped.",
+            "means": "A part counts as bad only if a second measurement agrees, and a supervisor restarts the line."
+          },
+          {
+            "if": [],
+            "then": { "line": "running", "restart_by": "none" },
+            "say": "Part passed. Line keeps running.",
+            "means": "A part that measures within 0.5 mm on either try passes."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transfer",
+    "can_play": true,
+    "actor": "Customer",
+    "action": "Send money",
+    "facts": {
+      "amount": "dollars in this transfer",
+      "day_total": "dollars sent today, counting this transfer",
+      "new_payee": "true if the customer has never paid this person before"
+    },
+    "situations": [
+      {
+        "id": "s1",
+        "text": "Maya sends her builder $6,000 after sending him $7,000 earlier today.",
+        "facts": { "amount": 6000, "day_total": 13000, "new_payee": false }
+      },
+      {
+        "id": "s2",
+        "text": "Tom sends $2,000 to a seller he has never paid before.",
+        "facts": { "amount": 2000, "day_total": 2000, "new_payee": true }
+      },
+      {
+        "id": "s3",
+        "text": "Raj sends $15,000 to his landlord, whom he has paid many times.",
+        "facts": { "amount": 15000, "day_total": 15000, "new_payee": false }
+      },
+      {
+        "id": "s4",
+        "text": "Priya sends her friend Alex $200 for dinner, as she often does.",
+        "facts": { "amount": 200, "day_total": 200, "new_payee": false }
+      },
+      {
+        "id": "s5",
+        "text": "Sam sends $12,000 to a car dealer they have never paid before.",
+        "facts": { "amount": 12000, "day_total": 12000, "new_payee": true }
+      }
+    ],
+    "results": {
+      "status": "whether the money is sent or held",
+      "checker": "who must check before held money goes: none, sender or staff"
+    },
+    "lines": [
+      {
+        "quote": "Hold large transfers for a check.",
+        "check": { "if": [["amount", ">=", 10000]], "then": ["status", "=", "held"] }
+      }
+    ],
+    "readings": [
+      {
+        "id": "A",
+        "name": "Each big transfer, staff check",
+        "rules": [
+          {
+            "if": [["amount", ">=", 10000]],
+            "then": { "status": "held", "checker": "staff" },
+            "say": "Held. Our staff will check it.",
+            "means": "Any single transfer of $10,000 or more waits for a staff member to approve it."
+          },
+          {
+            "if": [],
+            "then": { "status": "sent", "checker": "none" },
+            "say": "Money sent.",
+            "means": "Smaller transfers go at once."
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "name": "Daily total counts",
+        "rules": [
+          {
+            "if": [["day_total", ">=", 10000]],
+            "then": { "status": "held", "checker": "staff" },
+            "say": "Held. Today's total needs a staff check.",
+            "means": "A transfer waits for staff once the day's total reaches $10,000."
+          },
+          {
+            "if": [],
+            "then": { "status": "sent", "checker": "none" },
+            "say": "Money sent.",
+            "means": "Transfers go at once while the day's total is under $10,000."
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "name": "Lower limit for new people",
+        "rules": [
+          {
+            "if": [["amount", ">=", 10000]],
+            "then": { "status": "held", "checker": "staff" },
+            "say": "Held. Our staff will check it.",
+            "means": "Any transfer of $10,000 or more waits for staff."
+          },
+          {
+            "if": [
+              ["new_payee", "=", true],
+              ["amount", ">=", 1000]
+            ],
+            "then": { "status": "held", "checker": "staff" },
+            "say": "Held. New person, so staff will check.",
+            "means": "For someone never paid before, $1,000 or more already counts as large."
+          },
+          {
+            "if": [],
+            "then": { "status": "sent", "checker": "none" },
+            "say": "Money sent.",
+            "means": "All other transfers go at once."
+          }
+        ]
+      },
+      {
+        "id": "D",
+        "name": "Sender confirms it themselves",
+        "rules": [
+          {
+            "if": [["amount", ">=", 10000]],
+            "then": { "status": "held", "checker": "sender" },
+            "say": "Held. Enter the code we texted you.",
+            "means": "A transfer of $10,000 or more waits until the sender confirms it with a texted code."
+          },
+          {
+            "if": [],
+            "then": { "status": "sent", "checker": "none" },
+            "say": "Money sent.",
+            "means": "Smaller transfers go at once."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "service",
+    "can_play": true,
+    "actor": "Car app",
+    "action": "Check service",
+    "facts": {
+      "days_left": "days until the service date; below zero means the date has passed",
+      "miles_left": "miles until the service mileage; below zero means it has been passed",
+      "booked": "true if the driver has already booked the service"
+    },
+    "situations": [
+      {
+        "id": "s1",
+        "text": "Maya's car is due in 20 days or 3,000 miles. Nothing is booked.",
+        "facts": { "days_left": 20, "miles_left": 3000, "booked": false }
+      },
+      {
+        "id": "s2",
+        "text": "Tom's service date passed 5 days ago, with 2,000 miles to spare. Nothing is booked.",
+        "facts": { "days_left": -5, "miles_left": 2000, "booked": false }
+      },
+      {
+        "id": "s3",
+        "text": "Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked.",
+        "facts": { "days_left": 100, "miles_left": -200, "booked": false }
+      },
+      {
+        "id": "s4",
+        "text": "Priya's car has 300 miles and 60 days left before its service. Nothing is booked.",
+        "facts": { "days_left": 60, "miles_left": 300, "booked": false }
+      },
+      {
+        "id": "s5",
+        "text": "Sam's service date passed 2 days ago, but Sam has already booked the garage.",
+        "facts": { "days_left": -2, "miles_left": 1500, "booked": true }
+      },
+      {
+        "id": "s6",
+        "text": "Alex's car has 200 days and 5,000 miles left before its service.",
+        "facts": { "days_left": 200, "miles_left": 5000, "booked": false }
+      }
+    ],
+    "results": {
+      "message": "what the driver is told: none, soon or due",
+      "repeats": "true if the reminder comes back every day"
+    },
+    "lines": [
+      {
+        "quote": "Tell drivers when their car is due a service.",
+        "check": { "if": [["days_left", "<", 0]], "then": ["message", "=", "due"] }
+      },
+      {
+        "quote": "Tell drivers when their car is due a service.",
+        "check": { "if": [["miles_left", "<", 0]], "then": ["message", "=", "due"] }
+      }
+    ],
+    "readings": [
+      {
+        "id": "A",
+        "name": "Tell once, when it's due",
+        "rules": [
+          {
+            "if": [["days_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers are told once, when the service date arrives."
+          },
+          {
+            "if": [["miles_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers are told once, when the service mileage is reached."
+          },
+          {
+            "if": [],
+            "then": { "message": "none", "repeats": false },
+            "say": "Nothing happens yet.",
+            "means": "Drivers hear nothing before the service is due."
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "name": "Warn ahead of time",
+        "rules": [
+          {
+            "if": [["days_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers are told when the service date arrives."
+          },
+          {
+            "if": [["miles_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers are told when the service mileage is reached."
+          },
+          {
+            "if": [["days_left", "<=", 30]],
+            "then": { "message": "soon", "repeats": false },
+            "say": "Service due in {days_left} days.",
+            "means": "Drivers are warned 30 days before the date."
+          },
+          {
+            "if": [["miles_left", "<=", 500]],
+            "then": { "message": "soon", "repeats": false },
+            "say": "Service due in {miles_left} miles.",
+            "means": "Drivers are warned 500 miles before the mileage."
+          },
+          {
+            "if": [],
+            "then": { "message": "none", "repeats": false },
+            "say": "Nothing happens yet.",
+            "means": "Drivers hear nothing while the service is far off."
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "name": "Remind daily until booked",
+        "rules": [
+          {
+            "if": [
+              ["booked", "=", false],
+              ["days_left", "<=", 0]
+            ],
+            "then": { "message": "due", "repeats": true },
+            "say": "Service due. Reminding daily until booked.",
+            "means": "After the service date, drivers are reminded every day until they book."
+          },
+          {
+            "if": [
+              ["booked", "=", false],
+              ["miles_left", "<=", 0]
+            ],
+            "then": { "message": "due", "repeats": true },
+            "say": "Service due. Reminding daily until booked.",
+            "means": "After the service mileage, drivers are reminded every day until they book."
+          },
+          {
+            "if": [["days_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers who have booked are told only once."
+          },
+          {
+            "if": [["miles_left", "<=", 0]],
+            "then": { "message": "due", "repeats": false },
+            "say": "Your car is due a service.",
+            "means": "Drivers who have booked are told only once."
+          },
+          {
+            "if": [],
+            "then": { "message": "none", "repeats": false },
+            "say": "Nothing happens yet.",
+            "means": "Drivers hear nothing before the service is due."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salesreport",
+    "can_play": false,
+    "why_not": "It only asks for a change of looks to a document.",
+    "actor": "",
+    "action": "",
+    "facts": {},
+    "situations": [],
+    "results": {},
+    "lines": [],
+    "readings": []
+  }
 ]
