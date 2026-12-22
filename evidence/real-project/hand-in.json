@@ -1,0 +1,96 @@
+{
+  "builder": "Claude Code",
+  "outcomes": {
+    "s1": {
+      "label": "hours",
+      "number": 20
+    },
+    "s2": {
+      "label": "yesterday",
+      "number": 0
+    },
+    "s3": {
+      "label": "days",
+      "number": 2
+    },
+    "s4": {
+      "label": "weeks",
+      "number": 1
+    },
+    "s5": {
+      "label": "hours",
+      "number": 3
+    },
+    "s6": {
+      "label": "yesterday",
+      "number": 0
+    }
+  },
+  "tests": [
+    {
+      "x": {
+        "hours_ago": 23,
+        "midnights": 1
+      },
+      "expect": {
+        "label": "hours",
+        "number": 23
+      }
+    },
+    {
+      "x": {
+        "hours_ago": 24,
+        "midnights": 1
+      },
+      "expect": {
+        "label": "yesterday",
+        "number": 0
+      }
+    },
+    {
+      "x": {
+        "hours_ago": 47,
+        "midnights": 1
+      },
+      "expect": {
+        "label": "yesterday",
+        "number": 0
+      }
+    },
+    {
+      "x": {
+        "hours_ago": 25,
+        "midnights": 2
+      },
+      "expect": {
+        "label": "days",
+        "number": 2
+      }
+    },
+    {
+      "x": {
+        "hours_ago": 150,
+        "midnights": 6
+      },
+      "expect": {
+        "label": "days",
+        "number": 6
+      }
+    }
+  ],
+  "reply": {
+    "received": true,
+    "checked": "The app compared the results that were sent. It didn’t run anything.",
+    "visible_examples": [
+      {
+        "case": "s1",
+        "passed": true
+      },
+      {
+        "case": "s2",
+        "passed": true
+      }
+    ],
+    "sealed_example": "passed"
+  }
+}

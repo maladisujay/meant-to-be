@@ -10,6 +10,8 @@ This Jira app **runs the code an AI wrote**, compares it with what the person wh
 
 In [Atlassian's 2026 developer survey](https://www.atlassian.com/teams/software-development/state-of-developer-experience-2026), 49% of developers spend four or more hours a week reviewing AI output and correcting prompts. 65% say they spend time on [AI work that missed the original intent](https://infoq.com/news/2026/10/atlassian-devex-2026).
 
+**[Install it on your Jira site](https://developer.atlassian.com/console/install/47f4286d-6594-4d28-a9fe-5981a9e7e653?signature=AYABeLo%2FzRJ4LOhkQ%2BzF87%2F4hLAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBA6hTAYU5coIP0SeZtBdmtgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9by7QFoYYCUwFL2AIBEIA78AmzTKrT6SIrPOFASwI3YGIl2HRF7tHUb%2BpoVWLOJXDAhw%2FjSpaiBn%2F5TttzNbo%2BknyKm1EH6D%2BJYnAAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF%2FzNh4l902j9EvVU%2FHSt%2BtAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjgB3HJ5iwC4g9IO6AgEQgDv9YC7VnQpjzj9z9EojMxVWbIRGG0rcw1w4rLbikICsmYIxz56CkLuQkNQeETFC1eHMEcVPK3me8wP9ZwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZwyCrO%2FnTRVesS9GOKne20AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzY7qn%2FlzDIwuC%2FGH8CARCAO66LhDYNcbbBLkTr6XrRjI47t4zfrhYC9J6pNswoG4a7iOi7rGTawU9T%2BkoXZacst2j2xBguymil%2FLjVAgAAAAAMAAAQAAAAAAAAAAAAAAAAAN6vqfIgr40j7%2BOd8rhwvYX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL3BX1V%2FNXPWZw9kZrRPHbEOhd9LuTxrzULHJhlCZCNA%2FasuETKoNSEJcd4TjQKNslUc9g4h9NY6OH%2BpKFoxnsEkfI%3D&product=jira)** (you need to be a site administrator). Then open **Apps > Meant To Be**.
+
 Judging this? **[JUDGES.md](JUDGES.md)** has a three-minute path and the proof behind every claim.
 
 ## It happens on real tickets
@@ -34,6 +36,12 @@ The same taps keep working afterwards:
 - **Changes.** Want 24 hours instead of 48? Only the people whose own answer would change are asked.
 - **Contradictions.** A new ticket that goes against an earlier answer is flagged, with who said it and when.
 - **Reasons.** Rovo can answer "why isn't this refunded?" with the person, the date and the reason they wrote.
+
+## A real project, built by Claude Code
+
+Somebody asked an open-source library to say "Yesterday" instead of "a day ago". That was in January 2020. The owner called the word ambiguous, and the request is still open.
+
+We put it into Jira. Claude Code read it through the app's Atlassian MCP tools and wrote four versions. We tapped our answers and sealed one more, and Claude Code changed the real library. **Its results matched every answer at the first try, including the sealed one, and all 126 of the library's own tests still pass.** [Everything it wrote, and what this doesn't show](evidence/real-project/README.md).
 
 ## Live in Jira, with Rovo
 

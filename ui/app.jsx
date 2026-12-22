@@ -321,8 +321,7 @@ function Memory({ home, show }) {
                       ? '. Changed since then, and this is the current answer'
                       : `. This is the current answer, after ${d.changed.by.name} asked for a change`
                     : ''}
-                  . Request: {d.request.split('\n')[0].slice(0, 80)}
-                  {/[.?!]$/.test(d.request.split('\n')[0].slice(0, 80)) ? '' : '.'}
+                  . Request: {stop(short(d.request.split('\n')[0]))}
                   {d.sealed ? ' Sealed: AI builders can’t see this one.' : ''}
                 </small>
               </button>
@@ -598,6 +597,7 @@ function Sure({ ask, sure, yes, go, busy }) {
   );
 }
 
+const short = (s, n = 80) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
 const stop = (s) => (/[.!?…]$/.test(s) ? s : `${s}.`);
 const Against = ({ a, all, show }) =>
   all ? (

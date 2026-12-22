@@ -1,0 +1,454 @@
+{
+  "can_play": true,
+  "actor": "a reader",
+  "action": "Look at the post",
+  "facts": {
+    "hours_ago": "hours since the post went up, from 2 to 240",
+    "midnights": "how many midnights have passed since the post went up"
+  },
+  "results": {
+    "label": "what the post's time says: hours, yesterday, days, weeks or lastweek",
+    "number": "the number shown in that text, 0 if it has none"
+  },
+  "situations": [
+    {
+      "id": "s1",
+      "text": "Lena posted on Monday at 2 pm. It is now Tuesday, 10 am, 20 hours later.",
+      "facts": {
+        "hours_ago": 20,
+        "midnights": 1
+      }
+    },
+    {
+      "id": "s2",
+      "text": "Ben posted on Monday at 1 am. It is now Tuesday, 5 pm, 40 hours later.",
+      "facts": {
+        "hours_ago": 40,
+        "midnights": 1
+      }
+    },
+    {
+      "id": "s3",
+      "text": "Aisha posted on Monday at 11 pm. It is now Wednesday, 5 am, 30 hours later.",
+      "facts": {
+        "hours_ago": 30,
+        "midnights": 2
+      }
+    },
+    {
+      "id": "s4",
+      "text": "Raj posted at noon, 8 days ago.",
+      "facts": {
+        "hours_ago": 192,
+        "midnights": 8
+      }
+    },
+    {
+      "id": "s5",
+      "text": "Maya posted on Monday at 11 pm. It is now Tuesday, 2 am, 3 hours later.",
+      "facts": {
+        "hours_ago": 3,
+        "midnights": 1
+      }
+    },
+    {
+      "id": "s6",
+      "text": "Tom posted on Monday at 9 am. It is now Tuesday, 11 am, 26 hours later.",
+      "facts": {
+        "hours_ago": 26,
+        "midnights": 1
+      }
+    }
+  ],
+  "lines": [
+    {
+      "quote": "Show \"Yesterday\" instead of \"a day ago\"",
+      "check": {
+        "if": [
+          [
+            "hours_ago",
+            ">=",
+            24
+          ],
+          [
+            "hours_ago",
+            "<",
+            36
+          ],
+          [
+            "midnights",
+            "=",
+            1
+          ]
+        ],
+        "then": [
+          "label",
+          "=",
+          "yesterday"
+        ]
+      }
+    }
+  ],
+  "readings": [
+    {
+      "id": "A",
+      "name": "Yesterday replaces 1 day ago",
+      "rules": [
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              24
+            ]
+          ],
+          "then": {
+            "label": "hours",
+            "number": "{hours_ago}"
+          },
+          "say": "{hours_ago} hours ago",
+          "means": "A post less than 24 hours old says how many hours ago it was, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              36
+            ]
+          ],
+          "then": {
+            "label": "yesterday",
+            "number": 0
+          },
+          "say": "Yesterday",
+          "means": "A post from 24 to under 36 hours old says Yesterday, whatever the date was."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              60
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 2
+          },
+          "say": "2 days ago",
+          "means": "A post from 36 to under 60 hours old says 2 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              84
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 3
+          },
+          "say": "3 days ago",
+          "means": "A post from 60 to under 84 hours old says 3 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              108
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 4
+          },
+          "say": "4 days ago",
+          "means": "A post from 84 to under 108 hours old says 4 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              132
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 5
+          },
+          "say": "5 days ago",
+          "means": "A post from 108 to under 132 hours old says 5 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              156
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 6
+          },
+          "say": "6 days ago",
+          "means": "A post from 132 to under 156 hours old says 6 days ago, as today."
+        },
+        {
+          "if": [],
+          "then": {
+            "label": "weeks",
+            "number": 1
+          },
+          "say": "1 week ago",
+          "means": "Older posts keep the text they have today, such as 1 week ago."
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Last week and last month too",
+      "rules": [
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              24
+            ]
+          ],
+          "then": {
+            "label": "hours",
+            "number": "{hours_ago}"
+          },
+          "say": "{hours_ago} hours ago",
+          "means": "A post less than 24 hours old says how many hours ago it was, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              36
+            ]
+          ],
+          "then": {
+            "label": "yesterday",
+            "number": 0
+          },
+          "say": "Yesterday",
+          "means": "A post from 24 to under 36 hours old says Yesterday, whatever the date was."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              60
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 2
+          },
+          "say": "2 days ago",
+          "means": "A post from 36 to under 60 hours old says 2 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              84
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 3
+          },
+          "say": "3 days ago",
+          "means": "A post from 60 to under 84 hours old says 3 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              108
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 4
+          },
+          "say": "4 days ago",
+          "means": "A post from 84 to under 108 hours old says 4 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              132
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 5
+          },
+          "say": "5 days ago",
+          "means": "A post from 108 to under 132 hours old says 5 days ago, as today."
+        },
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              156
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": 6
+          },
+          "say": "6 days ago",
+          "means": "A post from 132 to under 156 hours old says 6 days ago, as today."
+        },
+        {
+          "if": [],
+          "then": {
+            "label": "lastweek",
+            "number": 0
+          },
+          "say": "Last week",
+          "means": "Older posts say Last week, Last month or Last year where they said 1 week, 1 month or 1 year ago."
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "The day before, after 24 hours",
+      "rules": [
+        {
+          "if": [
+            [
+              "hours_ago",
+              "<",
+              24
+            ]
+          ],
+          "then": {
+            "label": "hours",
+            "number": "{hours_ago}"
+          },
+          "say": "{hours_ago} hours ago",
+          "means": "A post less than 24 hours old says how many hours ago it was, even if it was made the day before."
+        },
+        {
+          "if": [
+            [
+              "midnights",
+              "<=",
+              1
+            ]
+          ],
+          "then": {
+            "label": "yesterday",
+            "number": 0
+          },
+          "say": "Yesterday",
+          "means": "After that, a post says Yesterday only if it was made the day before, 1 midnight ago."
+        },
+        {
+          "if": [
+            [
+              "midnights",
+              "<",
+              7
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": "{midnights}"
+          },
+          "say": "{midnights} days ago",
+          "means": "Posts made fewer than 7 midnights ago say how many dates back they were made, such as 2 days ago."
+        },
+        {
+          "if": [],
+          "then": {
+            "label": "weeks",
+            "number": 1
+          },
+          "say": "1 week ago",
+          "means": "Older posts keep the text they have today, such as 1 week ago."
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "The day before, right from midnight",
+      "rules": [
+        {
+          "if": [
+            [
+              "midnights",
+              "=",
+              0
+            ]
+          ],
+          "then": {
+            "label": "hours",
+            "number": "{hours_ago}"
+          },
+          "say": "{hours_ago} hours ago",
+          "means": "A post made on the same date, 0 midnights ago, says how many hours ago it was."
+        },
+        {
+          "if": [
+            [
+              "midnights",
+              "=",
+              1
+            ]
+          ],
+          "then": {
+            "label": "yesterday",
+            "number": 0
+          },
+          "say": "Yesterday",
+          "means": "As soon as 1 midnight has passed, a post says Yesterday, even if it is only a few hours old."
+        },
+        {
+          "if": [
+            [
+              "midnights",
+              "<",
+              7
+            ]
+          ],
+          "then": {
+            "label": "days",
+            "number": "{midnights}"
+          },
+          "say": "{midnights} days ago",
+          "means": "Posts made fewer than 7 midnights ago say how many dates back they were made, such as 2 days ago."
+        },
+        {
+          "if": [],
+          "then": {
+            "label": "weeks",
+            "number": 1
+          },
+          "say": "1 week ago",
+          "means": "Older posts keep the text they have today, such as 1 week ago."
+        }
+      ]
+    }
+  ]
+}

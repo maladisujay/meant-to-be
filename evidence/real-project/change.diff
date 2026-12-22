@@ -1,0 +1,270 @@
+diff --git a/README.md b/README.md
+index 1a6f754..81854a7 100755
+--- a/README.md
++++ b/README.md
+@@ -239,6 +239,36 @@ timeAgo.format(Date.now() - 30 * 1000, 'round-minute')
+   * 2 minutes ago
+   * …
+ 
++### Round (minute, yesterday)
++
++`"round-minute-yesterday"` style is same as `"round-minute"` style but it counts days by calendar date, like social networks do, and outputs `"yesterday"` instead of `"1 day ago"`. During the first 24 hours, it still outputs hours.
++
++```js
++// If it's Tuesday, 5 pm:
++
++timeAgo.format(new Date(2026, 5, 1, 21), 'round-minute-yesterday')
++// Monday, 9 pm, 20 hours ago: "20 hours ago"
++
++timeAgo.format(new Date(2026, 5, 1, 1), 'round-minute-yesterday')
++// Monday, 1 am, 40 hours ago: "yesterday"
++
++timeAgo.format(new Date(2026, 4, 31, 23), 'round-minute-yesterday')
++// Sunday, 11 pm, 42 hours ago: "2 days ago"
++
++// The rest is same as "round-minute" style.
++```
++
++  * …
++  * 23 hours ago
++  * yesterday
++  * 2 days ago
++  * …
++  * 6 days ago
++  * 1 week ago
++  * …
++
++Calendar dates are the ones in the local time zone. Future dates are formatted same as in `"round-minute"` style.
++
+ ### Mini
+ 
+ `"mini"` style is same as `"round"` style but with labels that're as short as possible, without the `" ago"` part, and it [doesn't](https://github.com/catamphetamine/javascript-time-ago/issues/40) output "weeks".
+diff --git a/index.d.ts b/index.d.ts
+index 6acd138..19ec9d1 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -76,6 +76,7 @@ export type LocaleData = {
+ export type FormatStyleName =
+ 	'round' |
+ 	'round-minute' |
++	'round-minute-yesterday' |
+ 	'mini' |
+ 	'mini-now' |
+ 	'mini-minute' |
+diff --git a/source/style/getStyleByName.js b/source/style/getStyleByName.js
+index 04a10bb..22c40ac 100644
+--- a/source/style/getStyleByName.js
++++ b/source/style/getStyleByName.js
+@@ -1,5 +1,6 @@
+ import round from './round.js'
+ import roundMinute from './roundMinute.js'
++import roundMinuteYesterday from './roundMinuteYesterday.js'
+ // `approximate` style is deprecated.
+ import approximate from './approximate.js'
+ // `approximateTime` style is deprecated.
+@@ -22,6 +23,8 @@ export default function getStyleByName(style) {
+ 			return round
+ 		case 'round-minute':
+ 			return roundMinute
++		case 'round-minute-yesterday':
++			return roundMinuteYesterday
+ 		case 'approximate':
+ 			return approximate
+ 		// "time" style name is deprecated.
+diff --git a/source/style/roundMinuteYesterday.js b/source/style/roundMinuteYesterday.js
+new file mode 100644
+index 0000000..ea5db31
+--- /dev/null
++++ b/source/style/roundMinuteYesterday.js
+@@ -0,0 +1,92 @@
++import roundMinute from './roundMinute.js'
++import { getDate } from '../steps/index.js'
++import { day } from '../steps/units.js'
++import { getLocaleData } from '../LocaleDataStore.js'
++
++// just now
++// 1 minute ago
++// 2 minutes ago
++// …
++// 59 minutes ago
++// 1 hour ago
++// 2 hours ago
++// …
++// 24 hours ago
++// yesterday
++// 2 days ago
++// …
++// 6 days ago
++// 1 week ago
++// …
++// The rest is same as "round-minute" style.
++//
++// Days are counted by calendar date (in the local time zone)
++// rather than by the amount of hours passed: a date is only "yesterday"
++// when it was on the previous date, no matter if that was 25 or 47 hours ago.
++//
++// Future dates are formatted same as in "round-minute" style.
++
++// Returns the timestamp of the midnight at which the date of the `timestamp` starts.
++// `daysLater` moves it to one of the next midnights.
++function getMidnight(timestamp, daysLater = 0) {
++	const date = getDate(timestamp)
++	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysLater).getTime()
++}
++
++// Returns the time (in seconds) between a past date and the midnight `days` dates later.
++function getTimeToMidnight(timestamp, days) {
++	return (getMidnight(timestamp, days) - timestamp) / 1000
++}
++
++// "yesterday", "2 days ago", …, "6 days ago".
++const pastDay = {
++	minTime(timestamp, { future, getMinTimeForUnit }) {
++		const minTime = getMinTimeForUnit('day')
++		// A future date gets to the next step — "day" — at the same time, so it skips this one.
++		return future ? minTime : Math.max(minTime, getTimeToMidnight(timestamp, 1))
++	},
++	format(timestamp, locale, { now, formatAs }) {
++		// Rounding accounts for the days that aren't 24 hours long due to daylight saving time.
++		const daysAgo = Math.round((getMidnight(now) - getMidnight(timestamp)) / (day * 1000))
++		return daysAgo === 1 ? getLocaleData(locale).long.day.previous : formatAs('day', -daysAgo)
++	},
++	getTimeToNextUpdate(timestamp, { now }) {
++		return getMidnight(now, 1) - now
++	}
++}
++
++// Past dates move from "6 days ago" to "1 week ago" on the 7th date.
++// `getMinTimeForUnit('week', 'week')` is the time starting from which
++// the amount of weeks is no longer rounded to `0`.
++function getPastWeekMinTime(timestamp, getMinTimeForUnit) {
++	return Math.max(getMinTimeForUnit('week', 'week'), getTimeToMidnight(timestamp, 7))
++}
++
++// Is only used for future dates: a past date gets to the "week" step at the same time.
++const futureDay = {
++	formatAs: 'day',
++	minTime(timestamp, { future, getMinTimeForUnit }) {
++		return future ? getMinTimeForUnit('day', 'hour') : getPastWeekMinTime(timestamp, getMinTimeForUnit)
++	}
++}
++
++const week = {
++	formatAs: 'week',
++	minTime(timestamp, { future, getMinTimeForUnit }) {
++		return future ? getMinTimeForUnit('week') : getPastWeekMinTime(timestamp, getMinTimeForUnit)
++	}
++}
++
++export default {
++	...roundMinute,
++	steps: roundMinute.steps.reduce((steps, step) => {
++		switch (step.formatAs) {
++			case 'day':
++				return steps.concat(pastDay, futureDay)
++			case 'week':
++				return steps.concat(week)
++			default:
++				return steps.concat(step)
++		}
++	}, [])
++}
+diff --git a/source/style/roundMinuteYesterday.test.js b/source/style/roundMinuteYesterday.test.js
+new file mode 100644
+index 0000000..eea0532
+--- /dev/null
++++ b/source/style/roundMinuteYesterday.test.js
+@@ -0,0 +1,93 @@
++import { describe, it } from 'mocha'
++import { expect } from 'chai'
++
++import roundMinuteYesterday from './roundMinuteYesterday.js'
++import TimeAgo from '../TimeAgo.js'
++import { hour, day } from '../steps/index.js'
++
++describe('style/round-minute-yesterday', () => {
++	const timeAgo = new TimeAgo('en')
++
++	// June 1st, 2026 is Monday.
++	const june = (date, hours, minutes = 0) => new Date(2026, 5, date, hours, minutes).getTime()
++
++	const format = (date, now, options) => timeAgo.format(date, 'round-minute-yesterday', { now, ...options })
++
++	it('should output hours during the first 24 hours, even if the date was yesterday', () => {
++		// Monday, 2 pm → Tuesday, 10 am.
++		expect(format(june(1, 14), june(2, 10))).to.equal('20 hours ago')
++		// Monday, 11 pm → Tuesday, 2 am.
++		expect(format(june(1, 23), june(2, 2))).to.equal('3 hours ago')
++	})
++
++	it('should output "yesterday" after that if the date was yesterday', () => {
++		// Monday, 1 am → Tuesday, 5 pm (40 hours).
++		expect(format(june(1, 1), june(2, 17))).to.equal('yesterday')
++		// Monday, 9 am → Tuesday, 11 am (26 hours).
++		expect(format(june(1, 9), june(2, 11))).to.equal('yesterday')
++		// Monday, 00:00 → Tuesday, 23:59.
++		expect(format(june(1, 0), june(2, 23, 59))).to.equal('yesterday')
++	})
++
++	it('should count days by calendar date', () => {
++		// Monday, 11 pm → Wednesday, 5 am (30 hours).
++		expect(format(june(1, 23), june(3, 5))).to.equal('2 days ago')
++		// Monday, 4 am → Sunday, 8 pm.
++		expect(format(june(1, 4), june(7, 20))).to.equal('6 days ago')
++		// Monday, 11 pm → next Monday, 1 am.
++		expect(format(june(1, 23), june(8, 1))).to.equal('1 week ago')
++		expect(format(june(1, 12), june(9, 12))).to.equal('1 week ago')
++		expect(format(june(1, 12), june(15, 12))).to.equal('2 weeks ago')
++	})
++
++	it('should not output "yesterday" for the same date', () => {
++		// 23 hours and 40 minutes are rounded to 24 hours.
++		expect(format(june(1, 0, 10), june(1, 23, 50))).to.equal('24 hours ago')
++	})
++
++	it('should support "floor" rounding', () => {
++		expect(format(june(1, 14), june(2, 13, 59), { round: 'floor' })).to.equal('23 hours ago')
++		expect(format(june(1, 14), june(2, 14), { round: 'floor' })).to.equal('yesterday')
++		// Is never "0 weeks ago".
++		expect(format(june(1, 23), june(8, 1), { round: 'floor' })).to.equal('7 days ago')
++		expect(format(june(1, 23), june(8, 23), { round: 'floor' })).to.equal('1 week ago')
++	})
++
++	it('should be same as "round-minute" style for future dates and for non-day intervals', () => {
++		const now = june(10, 15)
++		for (const round of ['round', 'floor']) {
++			for (let hours = 0; hours < 1000; hours += 0.25) {
++				const date = now + hours * hour * 1000
++				expect(format(date, now, { round, getTimeToNextUpdate: true }))
++					.to.deep.equal(timeAgo.format(date, 'round-minute', { now, round, getTimeToNextUpdate: true }))
++			}
++		}
++		for (const interval of [0, 60, 59 * 60, 5 * hour, 40 * day, 800 * day]) {
++			const date = now - interval * 1000
++			expect(format(date, now)).to.equal(timeAgo.format(date, 'round-minute', { now }))
++		}
++	})
++
++	it('should refresh the label exactly when it changes', () => {
++		// "yesterday" → "2 days ago" at midnight.
++		expect(format(june(1, 1), june(2, 17), { getTimeToNextUpdate: true })).to.deep.equal(['yesterday', 7 * hour * 1000])
++
++		for (const round of ['round', 'floor']) {
++			const date = june(1, 17, 20)
++			let now = date
++			// Go through the first two weeks.
++			while (now < date + 14 * day * 1000) {
++				const [text, timeToNextUpdate] = format(date, now, { round, getTimeToNextUpdate: true })
++				expect(timeToNextUpdate).to.be.above(0)
++				expect(format(date, now + timeToNextUpdate - 1, { round })).to.equal(text)
++				expect(format(date, now + timeToNextUpdate, { round })).to.not.equal(text)
++				now += timeToNextUpdate
++			}
++		}
++	})
++
++	it('should support other languages and passing the style as an object', () => {
++		expect(new TimeAgo('ru').format(june(1, 1), roundMinuteYesterday, { now: june(2, 17) })).to.equal('вчера')
++		expect(new TimeAgo('ru').format(june(1, 23), roundMinuteYesterday, { now: june(3, 5) })).to.equal('2 дня назад')
++	})
++})
