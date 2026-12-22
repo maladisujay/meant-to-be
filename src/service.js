@@ -21,6 +21,7 @@ import {
 import { asTests } from './tests.js';
 import { load, Refused } from './run.js';
 import { Oops } from './oops.js';
+import { FORMAT } from './format.js';
 
 const PRE = 't:',
   cut = (s, n) =>
@@ -802,6 +803,7 @@ export function makeService({ store, jira, now, me, samples }) {
           .map((p) => `${p.text} -> ${p.say}${p.why ? ` (because: ${p.why})` : ''}`),
         names_already_used: known,
         said_on_other_requests: dec.slice(0, 20).map((p) => `${p.key}: ${p.text} -> ${p.say} (${p.by.name})`),
+        how_to_write_versions: FORMAT,
       };
     },
     async agentSave({ key, versions }) {
@@ -811,10 +813,14 @@ export function makeService({ store, jira, now, me, samples }) {
       try {
         T = typeof versions === 'string' ? JSON.parse(inside(versions, '{', '}')) : versions;
       } catch {
-        return { saved: false, fix: ['That isn’t valid JSON. Send one object and nothing else.'] };
+        return {
+          saved: false,
+          fix: ['That isn’t valid JSON. Send one object and nothing else.'],
+          how_to_write_versions: FORMAT,
+        };
       }
       const bad = shape(T);
-      if (bad.length) return { saved: false, fix: bad };
+      if (bad.length) return { saved: false, fix: bad, how_to_write_versions: FORMAT };
       T = onlyKnown(T);
       if (JSON.stringify(T).length > 60000)
         return { saved: false, fix: ['That’s too long. Use fewer situations and shorter texts.'] };
@@ -892,7 +898,12 @@ export function makeService({ store, jira, now, me, samples }) {
       };
     },
     async agentBrief({ key }) {
-      const t = await get(cut(key, 40).toUpperCase()),
+      const id = cut(key, 40).toUpperCase(),
+        none =
+          'No versions have been written yet. Call get-request, write them the way it describes, and send them with save-versions. Then a person taps the one they meant.';
+      // A ticket nobody has opened in the app yet isn't gone. It only has no versions.
+      if (!(await store.get(PRE + id)) && (await jira.visible([id])).has(id)) return { ready: false, why: none };
+      const t = await get(id),
         d = derive(t);
       if (t.newText && t.newText !== t.text)
         return {
@@ -903,7 +914,7 @@ export function makeService({ store, jira, now, me, samples }) {
         return {
           ready: false,
           why: {
-            versions: 'No versions have been written yet.',
+            versions: none,
             tap: 'Someone still has to tap the version they meant.',
             seal: 'One last yes or no is missing.',
             change: 'A change is waiting for an answer.',

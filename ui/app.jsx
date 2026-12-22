@@ -103,7 +103,7 @@ export function App({ call, rovo, issueKey, openIssue, inJira }) {
     <div className={'shell' + (issueKey ? ' panel' : inJira ? ' injira' : '')}>
       {!issueKey && (
         <header className="top">
-          {!inJira && <strong>To the Letter</strong>}
+          {!inJira && <strong>Meant To Be</strong>}
           <nav>
             <button
               aria-current={page.list || page.ticket ? 'page' : undefined}
@@ -515,7 +515,7 @@ function AskRovo({ rovo, say, children, quiet }) {
           : quiet && sent && !no
             ? 'Rovo answers on the right in a few seconds. If nothing starts, make the window wider and press the button again.'
             : no
-              ? `Rovo didn’t open here. Open Ask Rovo at the top, choose To the Letter, and send: ${say}`
+              ? `Rovo didn’t open here. Open Ask Rovo at the top, choose Meant To Be, and send: ${say}`
               : sent
                 ? 'Rovo starts on the right in a few seconds. Press Confirm when it asks, and the result appears here. If nothing starts, make the window wider and press the button again.'
                 : 'The result appears here when Rovo is done.'}
@@ -553,7 +553,7 @@ function Versions({ T, rovo }) {
         </AskRovo>
       ) : (
         <p className="note">
-          Rovo is switched off on this site, so nothing can write them here. The sample team on the To the Letter page
+          Rovo is switched off on this site, so nothing can write them here. The sample team on the Meant To Be page
           works without it.
         </p>
       )}

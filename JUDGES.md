@@ -2,7 +2,7 @@
 
 ## Three minutes
 
-Open **Apps > To the Letter** in Jira. If Jira asks to **allow access**, say yes: the app reads tickets and never changes them. The samples work without Rovo.
+Open **Apps > Meant To Be** in Jira. If Jira asks to **allow access**, say yes: the app reads tickets and never changes them. The samples work without Rovo.
 
 | Do this | What you'll see |
 | --- | --- |

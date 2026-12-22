@@ -59,7 +59,7 @@ function Start() {
   if (!ready) return null;
   const ask = ready.on
     ? (prompt) =>
-        askRovo(() => rovo.open({ type: 'forge', agentName: 'To the Letter', agentKey: 'letter-agent', prompt }))
+        askRovo(() => rovo.open({ type: 'forge', agentName: 'Meant To Be', agentKey: 'letter-agent', prompt }))
     : null;
   return (
     <App

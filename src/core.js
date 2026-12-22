@@ -31,6 +31,10 @@ export function play(reading, situation) {
   return { then, say: fill(r.say, v), means: fill(r.means, v), key: keyOf(then) };
 }
 
+const few = (e) => {
+  const all = [...new Set(e)];
+  return all.length > 8 ? [...all.slice(0, 8), `And ${all.length - 8} more like these.`] : all;
+};
 // Checks the shape of what an AI wrote before anything is saved. Returns plain sentences the AI can act on.
 export function shape(t) {
   const e = [],
@@ -39,8 +43,9 @@ export function shape(t) {
   if (!t || typeof t !== 'object') return ['Send one JSON object.'];
   if (t.can_play === false) return str(t.why_not, 300) ? [] : ['Say why_not in one sentence.'];
   if (!str(t.action, 40)) e.push('action must be 1 to 4 words.');
-  if (!t.facts || !Object.keys(t.facts).length) e.push('facts is missing.');
-  if (!t.results || !Object.keys(t.results).length) e.push('results is missing.');
+  for (const what of ['facts', 'results'])
+    if (!t[what] || typeof t[what] !== 'object' || Array.isArray(t[what]) || !Object.keys(t[what]).length)
+      e.push(`${what} must be an object, such as {"hours_before": "full hours until the booking starts"}.`);
   if (!Array.isArray(t.situations) || t.situations.length < 2 || t.situations.length > 8)
     e.push('Give 2 to 8 situations.');
   if (!Array.isArray(t.readings) || t.readings.length < 1 || t.readings.length > 5) e.push('Give 1 to 5 readings.');
@@ -48,18 +53,19 @@ export function shape(t) {
     ['facts', t.facts],
     ['results', t.results],
   ])
-    for (const k of Object.keys(o || {}))
+    for (const k of Object.keys(Array.isArray(o) ? {} : o || {}))
       if (!/^[A-Za-z_]\w{0,39}$/.test(k))
         e.push(`The name ${k.slice(0, 40)} in ${what} must be one short word, such as hours_before.`);
       else if (!str(o[k], 300)) e.push(`${k} in ${what} needs a short text that says what it means.`);
   if ([t.situations, t.readings].some((l) => Array.isArray(l) && l.some((x) => !x || typeof x !== 'object')))
     e.push('Every situation and every reading must be an object.');
-  if (e.length) return [...new Set(e)].slice(0, 8);
+  if (e.length) return few(e);
   const facts = Object.keys(t.facts),
     results = Object.keys(t.results),
     ids = new Set();
   for (const s of t.situations) {
-    if (!str(s.id, 12) || ids.has(s.id)) e.push('Every situation needs its own id.');
+    if (!str(s.id, 12) || ids.has(s.id))
+      e.push('Every situation needs its own "id" of at most 12 letters, such as s1.');
     ids.add(s.id);
     if (!str(s.text, 220)) e.push(`Situation ${s.id} needs a short text.`);
     for (const f of facts)
@@ -67,7 +73,7 @@ export function shape(t) {
   }
   const rid = new Set();
   for (const r of t.readings) {
-    if (!str(r.id, 12) || rid.has(r.id)) e.push('Every reading needs its own id.');
+    if (!str(r.id, 12) || rid.has(r.id)) e.push('Every reading needs its own "id" of at most 12 letters, such as A.');
     rid.add(r.id);
     if (!Array.isArray(r.rules) || !r.rules.length || r.rules.length > 12) {
       e.push(`Reading ${r.id} needs 1 to 12 rules.`);
@@ -82,18 +88,21 @@ export function shape(t) {
         !Array.isArray(x.if) ||
         x.if.some((c) => !Array.isArray(c) || c.length !== 3 || !facts.includes(c[0]) || !OPS.has(c[1]) || !plain(c[2]))
       )
-        e.push(`Reading ${r.id} has a condition that can't be read. Use [fact, sign, value].`);
+        e.push(
+          `Reading ${r.id} has a condition that can't be read. Every rule needs "if" with a list of [fact, sign, value], such as "if": [["${facts[0]}", "<", 24]].`,
+        );
       if (
         !x.then ||
         results.some((k) => !own(x.then, k) || !plain(x.then[k])) ||
         Object.keys(x.then).some((k) => !results.includes(k))
       )
-        e.push(`Every rule in reading ${r.id} must set exactly these results: ${results.join(', ')}.`);
+        e.push(`Every rule in reading ${r.id} must set exactly these results in "then": ${results.join(', ')}.`);
       if (!str(x.say, 140) || !str(x.means, 320)) e.push(`Every rule in reading ${r.id} needs say and means.`);
     }
-    if (r.rules.at(-1)?.if?.length) e.push(`The last rule of reading ${r.id} must have an empty if.`);
+    if (!Array.isArray(r.rules.at(-1)?.if) || r.rules.at(-1).if.length)
+      e.push(`The last rule of reading ${r.id} must have "if": [], so it fits every other case.`);
   }
-  return [...new Set(e)].slice(0, 8);
+  return few(e);
 }
 
 // A reading that breaks a line of the request, or can't answer a case, is thrown out.

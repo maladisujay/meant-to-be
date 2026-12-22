@@ -8,17 +8,17 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: To the Letter
+      title: Meant To Be
   jira:issuePanel:
     - key: ticket-panel
       resource: main
       resolver:
         function: resolver
-      title: To the Letter
+      title: Meant To Be
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   rovo:agent:
     - key: letter-agent
-      name: To the Letter
+      name: Meant To Be
       description: Finds unclear tickets, writes the different ways a request could be built, writes the code from what people tapped, and says who decided what.
       prompt: |
         You help people and AI builders agree on what a Jira request means. You have four jobs. Do only the one you're asked for.
@@ -77,7 +77,7 @@ modules:
         - list-open-tickets
   rovo:mcp:
     - key: letter-mcp
-      name: To the Letter
+      name: Meant To Be
       tools:
         - list-open-tickets
         - get-request
@@ -101,7 +101,7 @@ modules:
       name: Get request
       function: agent-request
       actionVerb: GET
-      description: Returns the text of a Jira ticket, what people have tapped on it so far, and the names already used on other requests.
+      description: Returns the text of a Jira ticket, what people have tapped on it so far, the names already used on other requests, and how to write versions for save-versions.
       inputs:
         key:
           title: Ticket key
@@ -123,7 +123,7 @@ modules:
           title: Versions
           type: string
           required: true
-          description: The versions as one JSON object, written as text
+          description: The versions as one JSON object, written as text. get-request explains the format and gives a full example in how_to_write_versions.
     - key: get-brief
       name: Get brief
       function: agent-brief

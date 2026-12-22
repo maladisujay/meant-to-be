@@ -840,3 +840,52 @@ test('an agent hands in code, and only a person hears that more was found', asyn
   assert.match(bad.fix, /process/);
   assert.equal((await s.agentHandIn({ key: 'GYM-1', version: v.version })).received, false);
 });
+test('any AI gets the format with the ticket, and the example in it really works', async () => {
+  const tickets = { 'GYM-1': { key: 'GYM-1', text: 'Let guests cancel a booking.', by: bo } },
+    s = make({
+      jira: { issue: async (k) => tickets[k] || null, visible: async (k) => new Set(k.filter((x) => tickets[x])) },
+    });
+  const early = await s.agentBrief({ key: 'GYM-1' });
+  assert.equal(early.ready, false);
+  assert.match(early.why, /No versions have been written yet. Call get-request/);
+  await assert.rejects(() => s.agentBrief({ key: 'GYM-9' }), Oops);
+  const got = await s.agentRequest({ key: 'GYM-1' }),
+    { example, rules } = got.how_to_write_versions;
+  assert.deepEqual(shape(example), []);
+  assert.ok(rules.length > 5);
+  const v = await s.agentSave({ key: 'GYM-1', versions: JSON.stringify(example) });
+  assert.equal(v.saved, true);
+  assert.deepEqual(v.thrown_out, []);
+  assert.match((await s.agentBrief({ key: 'GYM-1' })).why, /tap the version/);
+});
+test('what Claude Code really sent first is turned down with words that say how to fix it', async () => {
+  const { FORMAT } = await import('./format.js'),
+    bad = (change) => {
+      const t = structuredClone(FORMAT.example);
+      change(t);
+      return shape(t).join(' ');
+    };
+  assert.match(
+    bad((t) => (t.facts = ['hours_before', 'paid'])),
+    /facts must be an object, such as/,
+  );
+  assert.match(
+    bad((t) => (t.readings[0].id = 'swap_one_phrase')),
+    /at most 12 letters/,
+  );
+  const when = bad((t) =>
+    t.readings[1].rules.forEach((r) => {
+      r.when = r.if;
+      delete r.if;
+    }),
+  );
+  assert.match(when, /Every rule needs "if" with a list of \[fact, sign, value\]/);
+  assert.match(when, /must have "if": \[\]/);
+  assert.match(
+    bad((t) => {
+      t.situations = Array.from({ length: 8 }, () => ({}));
+      t.readings = Array.from({ length: 5 }, (_, i) => ({ id: 'r' + i, rules: [] }));
+    }),
+    /And \d+ more like these/,
+  );
+});

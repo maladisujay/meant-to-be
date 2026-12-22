@@ -1,4 +1,4 @@
-# To the Letter
+# Meant To Be
 
 **Claude's code passed every check, and all six of its own tests. Then this app found Raj.**
 
@@ -49,7 +49,7 @@ Software teams where one person asks and someone else, more and more often an AI
 
 ## Try it
 
-Open **Apps > To the Letter** in Jira, press **Load the sample teams** and pick "Let guests cancel a booking". [JUDGES.md](JUDGES.md) walks you through it. In the samples, Claude wrote the code beforehand and the app runs it each time, so they work without Rovo.
+Open **Apps > Meant To Be** in Jira, press **Load the sample teams** and pick "Let guests cancel a booking". [JUDGES.md](JUDGES.md) walks you through it. In the samples, Claude wrote the code beforehand and the app runs it each time, so they work without Rovo.
 
 For your own ticket, type its number, press **Ask Rovo to write them**, answer, and press **Ask Rovo to build it**.
 
