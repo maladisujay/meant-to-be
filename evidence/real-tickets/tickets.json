@@ -1,0 +1,5687 @@
+{
+ "JRACLOUD-4812": {
+  "title": "Default values of system fields",
+  "votes": 2800,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-4812",
+  "table": {
+   "facts": {
+    "description": "what the Description box holds: empty, untouched or edited"
+   },
+   "results": {
+    "description_after": "new_template, kept or both"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya typed 3 lines over the Task template, then switches the type to Bug.",
+     "facts": {
+      "description": "edited"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo left the Task template untouched and switches the type to Bug.",
+     "facts": {
+      "description": "untouched"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya cleared the box completely, then switches the type to Story.",
+     "facts": {
+      "description": "empty"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam added just 1 word to the template, then switches to Bug.",
+     "facts": {
+      "description": "edited"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor wrote 20 lines of steps, then changes Task to Bug.",
+     "facts": {
+      "description": "edited"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Swap only untouched text",
+     "rules": [
+      {
+       "if": [
+        [
+         "description",
+         "=",
+         "edited"
+        ]
+       ],
+       "then": {
+        "description_after": "kept"
+       },
+       "say": "Your text stays",
+       "means": "Changing the type replaces the Description only if nobody has typed in it."
+      },
+      {
+       "if": [],
+       "then": {
+        "description_after": "new_template"
+       },
+       "say": "New template appears",
+       "means": "An empty or untouched Description takes the new type's default."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Always load the new template",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "description_after": "new_template"
+       },
+       "say": "New template replaces the box",
+       "means": "Changing the type always replaces the Description with the new type's default."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Fill only an empty box",
+     "rules": [
+      {
+       "if": [
+        [
+         "description",
+         "=",
+         "empty"
+        ]
+       ],
+       "then": {
+        "description_after": "new_template"
+       },
+       "say": "Template fills the empty box",
+       "means": "A default is only put into an empty Description."
+      },
+      {
+       "if": [],
+       "then": {
+        "description_after": "kept"
+       },
+       "say": "Box stays as it was",
+       "means": "Changing the type never touches a Description that already has text."
+      }
+     ]
+    },
+    {
+     "id": "D",
+     "name": "Add template below typed text",
+     "rules": [
+      {
+       "if": [
+        [
+         "description",
+         "=",
+         "edited"
+        ]
+       ],
+       "then": {
+        "description_after": "both"
+       },
+       "say": "Template added under your text",
+       "means": "If someone has typed, the new default is added below their text."
+      },
+      {
+       "if": [],
+       "then": {
+        "description_after": "new_template"
+       },
+       "say": "New template appears",
+       "means": "An empty or untouched Description takes the new type's default."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-85694": {
+  "title": "Ability to customize the fields shown on cards in team-managed projects (backlog + board)",
+  "votes": 2456,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-85694",
+  "table": {
+   "facts": {
+    "admin_picked": "whether the admin chose this field for cards",
+    "own_choice": "what this person set for themselves: show, hide or none"
+   },
+   "results": {
+    "field_on_card": "whether this person sees the field"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Admin adds Labels to cards. Maya had hidden Labels for herself.",
+     "facts": {
+      "admin_picked": true,
+      "own_choice": "hide"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Admin leaves Assignee off. Leo had turned Assignee on for himself.",
+     "facts": {
+      "admin_picked": false,
+      "own_choice": "show"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Admin removes Epic. Priya had turned Epic on for herself.",
+     "facts": {
+      "admin_picked": false,
+      "own_choice": "show"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Admin adds Due date. Sam, 1 day on the team, never changed settings.",
+     "facts": {
+      "admin_picked": true,
+      "own_choice": "none"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Admin leaves Labels off. Noor never changed settings.",
+     "facts": {
+      "admin_picked": false,
+      "own_choice": "none"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Admin decides for everyone",
+     "rules": [
+      {
+       "if": [
+        [
+         "admin_picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "field_on_card": true
+       },
+       "say": "You see the field",
+       "means": "Fields the admin picks show on everyone's cards, whatever their own settings."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_on_card": false
+       },
+       "say": "Field is not shown",
+       "means": "Fields the admin does not pick show on nobody's cards."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Admin default, personal choice wins",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_choice",
+         "=",
+         "hide"
+        ]
+       ],
+       "then": {
+        "field_on_card": false
+       },
+       "say": "Stays hidden for you",
+       "means": "A person's own hide setting overrides the admin."
+      },
+      {
+       "if": [
+        [
+         "own_choice",
+         "=",
+         "show"
+        ]
+       ],
+       "then": {
+        "field_on_card": true
+       },
+       "say": "Stays shown for you",
+       "means": "A person's own show setting overrides the admin."
+      },
+      {
+       "if": [
+        [
+         "admin_picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "field_on_card": true
+       },
+       "say": "You see the field",
+       "means": "Without a personal setting, the admin's choice applies."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_on_card": false
+       },
+       "say": "Field is not shown",
+       "means": "Without a personal setting, unpicked fields are hidden."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "People may only hide fields",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_choice",
+         "=",
+         "hide"
+        ]
+       ],
+       "then": {
+        "field_on_card": false
+       },
+       "say": "Stays hidden for you",
+       "means": "Each person may hide a field the admin picked."
+      },
+      {
+       "if": [
+        [
+         "admin_picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "field_on_card": true
+       },
+       "say": "You see the field",
+       "means": "Picked fields show unless a person hides them."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_on_card": false
+       },
+       "say": "Only the admin adds fields",
+       "means": "People cannot show a field the admin did not pick."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-91595": {
+  "title": "Milestones for Basic Roadmaps",
+  "votes": 2422,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-91595",
+  "table": {
+   "facts": {
+    "days_moved": "how many days the date is dragged"
+   },
+   "results": {
+    "saved": "at_once or after_yes",
+    "others_told": "whether people watching the roadmap get a message"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya drags the Launch milestone 30 days later.",
+     "facts": {
+      "days_moved": 30
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo drags the Beta milestone 8 days later.",
+     "facts": {
+      "days_moved": 8
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya drags the Demo milestone 14 days earlier.",
+     "facts": {
+      "days_moved": 14
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam nudges the Audit milestone 1 day while scrolling.",
+     "facts": {
+      "days_moved": 1
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor drags the Release milestone 6 days later.",
+     "facts": {
+      "days_moved": 6
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Save quietly on drop",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "saved": "at_once",
+        "others_told": false
+       },
+       "say": "Date moved",
+       "means": "Dropping a milestone saves the new date at once and messages nobody."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Ask before every move",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "saved": "after_yes",
+        "others_told": false
+       },
+       "say": "Move date by {days_moved} days?",
+       "means": "A dragged milestone is saved only after the person confirms."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Save, tell others big moves",
+     "rules": [
+      {
+       "if": [
+        [
+         "days_moved",
+         ">",
+         7
+        ]
+       ],
+       "then": {
+        "saved": "at_once",
+        "others_told": true
+       },
+       "say": "Moved, and watchers are told",
+       "means": "A move of more than 7 days saves at once and notifies people watching the roadmap."
+      },
+      {
+       "if": [],
+       "then": {
+        "saved": "at_once",
+        "others_told": false
+       },
+       "say": "Date moved",
+       "means": "A move of 7 days or less saves without a message."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-85680": {
+  "title": "Ability to have issues from other projects on a team-managed project/board",
+  "votes": 1893,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-85680",
+  "table": {
+   "facts": {
+    "can_open": "whether the viewer may open the other project",
+    "can_edit": "whether the viewer may change tickets there"
+   },
+   "results": {
+    "card": "full, locked or hidden",
+    "can_move": "whether the viewer can move it on this board"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya views the board, which now shows 4 HR tickets she cannot open.",
+     "facts": {
+      "can_open": false,
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo can edit the Design project and drags its ticket to Done.",
+     "facts": {
+      "can_open": true,
+      "can_edit": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya sees 1 Legal ticket on the board but has no Legal access.",
+     "facts": {
+      "can_open": false,
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam can read the Ops project but not change its 2 tickets.",
+     "facts": {
+      "can_open": true,
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor edits the Web project and opens its ticket from this board.",
+     "facts": {
+      "can_open": true,
+      "can_edit": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Follow each project's permissions",
+     "rules": [
+      {
+       "if": [
+        [
+         "can_edit",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "card": "full",
+        "can_move": true
+       },
+       "say": "Open and move it",
+       "means": "People can move another project's ticket here if they may change it there."
+      },
+      {
+       "if": [
+        [
+         "can_open",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "card": "full",
+        "can_move": false
+       },
+       "say": "Read only",
+       "means": "People who may only read a ticket can see it but not move it."
+      },
+      {
+       "if": [],
+       "then": {
+        "card": "hidden",
+        "can_move": false
+       },
+       "say": "Not on your board",
+       "means": "Tickets a person may not open are left off their board."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Show locked placeholder cards",
+     "rules": [
+      {
+       "if": [
+        [
+         "can_edit",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "card": "full",
+        "can_move": true
+       },
+       "say": "Open and move it",
+       "means": "People can move another project's ticket here if they may change it there."
+      },
+      {
+       "if": [
+        [
+         "can_open",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "card": "full",
+        "can_move": false
+       },
+       "say": "Read only",
+       "means": "People who may only read a ticket can see it but not move it."
+      },
+      {
+       "if": [],
+       "then": {
+        "card": "locked",
+        "can_move": false
+       },
+       "say": "A ticket you cannot open",
+       "means": "Tickets a person may not open appear as blank locked cards."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Other projects are view only",
+     "rules": [
+      {
+       "if": [
+        [
+         "can_open",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "card": "full",
+        "can_move": false
+       },
+       "say": "Change it in its project",
+       "means": "Tickets from other projects can be seen here but not moved."
+      },
+      {
+       "if": [],
+       "then": {
+        "card": "hidden",
+        "can_move": false
+       },
+       "say": "Not on your board",
+       "means": "Tickets a person may not open are left off their board."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-91572": {
+  "title": "Option to drill down to the Subtask level in the Timeline (Formerly Roadmap)",
+  "votes": 1845,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-91572",
+  "table": {
+   "facts": {
+    "days_past_story": "days the subtask would end after its story ends"
+   },
+   "results": {
+    "subtask_moves": "whether the subtask gets the new date",
+    "story_extends": "whether the story's end date moves later"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya drags a subtask to end 5 days after its story ends.",
+     "facts": {
+      "days_past_story": 5
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo drags a subtask to end 1 day after its story ends.",
+     "facts": {
+      "days_past_story": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya drags a subtask to end 14 days after its story ends.",
+     "facts": {
+      "days_past_story": 14
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam drags a subtask to end exactly when its story ends.",
+     "facts": {
+      "days_past_story": 0
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor drags a subtask to end 3 days past its story.",
+     "facts": {
+      "days_past_story": 3
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Only the subtask moves",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "subtask_moves": true,
+        "story_extends": false
+       },
+       "say": "Subtask moved, story unchanged",
+       "means": "A subtask may end after its story, and the story's dates do not change."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Story stretches to fit",
+     "rules": [
+      {
+       "if": [
+        [
+         "days_past_story",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "subtask_moves": true,
+        "story_extends": true
+       },
+       "say": "Story extended by {days_past_story} days",
+       "means": "A subtask moved past its story's end pushes the story's end to match."
+      },
+      {
+       "if": [],
+       "then": {
+        "subtask_moves": true,
+        "story_extends": false
+       },
+       "say": "Subtask moved",
+       "means": "A move inside the story's dates changes only the subtask."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Stop at the story's end",
+     "rules": [
+      {
+       "if": [
+        [
+         "days_past_story",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "subtask_moves": false,
+        "story_extends": false
+       },
+       "say": "Cannot go past the story",
+       "means": "A subtask cannot be moved to end after its story."
+      },
+      {
+       "if": [],
+       "then": {
+        "subtask_moves": true,
+        "story_extends": false
+       },
+       "say": "Subtask moved",
+       "means": "A move inside the story's dates is saved."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-96247": {
+  "title": "Allow status field to be moved/placed anywhere on the screen",
+  "votes": 1810,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-96247",
+  "table": {
+   "facts": {
+    "admin_spot": "where the admin put status: top or bottom",
+    "own_spot": "the person's own pick: comments or none",
+    "own_allowed": "whether the admin lets people pick"
+   },
+   "results": {
+    "status_spot": "top, bottom or comments"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Admin puts status at top, no personal picks. Maya wants it by comments.",
+     "facts": {
+      "admin_spot": "top",
+      "own_spot": "comments",
+      "own_allowed": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Admin allows personal picks. Leo moves status beside the 40 comments.",
+     "facts": {
+      "admin_spot": "top",
+      "own_spot": "comments",
+      "own_allowed": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Admin puts status at bottom, no personal picks. Priya picks comments.",
+     "facts": {
+      "admin_spot": "bottom",
+      "own_spot": "comments",
+      "own_allowed": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam picks nothing on a screen where admin put status at bottom.",
+     "facts": {
+      "admin_spot": "bottom",
+      "own_spot": "none",
+      "own_allowed": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor picks nothing, and the admin keeps status at top.",
+     "facts": {
+      "admin_spot": "top",
+      "own_spot": "none",
+      "own_allowed": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Admin places it for all",
+     "rules": [
+      {
+       "if": [
+        [
+         "admin_spot",
+         "=",
+         "top"
+        ]
+       ],
+       "then": {
+        "status_spot": "top"
+       },
+       "say": "Status is at the top",
+       "means": "Only the admin chooses where status sits, and everyone sees it there."
+      },
+      {
+       "if": [],
+       "then": {
+        "status_spot": "bottom"
+       },
+       "say": "Status is at the bottom",
+       "means": "Only the admin chooses where status sits, and everyone sees it there."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Each person places it",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_spot",
+         "=",
+         "comments"
+        ]
+       ],
+       "then": {
+        "status_spot": "comments"
+       },
+       "say": "Status is by the comments",
+       "means": "Each person's own pick always overrides the admin's."
+      },
+      {
+       "if": [
+        [
+         "admin_spot",
+         "=",
+         "top"
+        ]
+       ],
+       "then": {
+        "status_spot": "top"
+       },
+       "say": "Status is at the top",
+       "means": "Without a personal pick, the admin's place applies."
+      },
+      {
+       "if": [],
+       "then": {
+        "status_spot": "bottom"
+       },
+       "say": "Status is at the bottom",
+       "means": "Without a personal pick, the admin's place applies."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Personal only if admin allows",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_spot",
+         "=",
+         "comments"
+        ],
+        [
+         "own_allowed",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "status_spot": "comments"
+       },
+       "say": "Status is by the comments",
+       "means": "A personal pick applies only when the admin allows it."
+      },
+      {
+       "if": [
+        [
+         "admin_spot",
+         "=",
+         "top"
+        ]
+       ],
+       "then": {
+        "status_spot": "top"
+       },
+       "say": "Status is at the top",
+       "means": "Otherwise the admin's place applies."
+      },
+      {
+       "if": [],
+       "then": {
+        "status_spot": "bottom"
+       },
+       "say": "Status is at the bottom",
+       "means": "Otherwise the admin's place applies."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-72631": {
+  "title": "Provide users with a plain text markdown editor",
+  "votes": 1801,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-72631",
+  "table": {
+   "facts": {
+    "extras": "pieces plain markdown cannot write, such as coloured words"
+   },
+   "results": {
+    "switches": "yes, after_yes or no",
+    "formatting": "kept or removed"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya's description has 3 coloured warnings and she switches to text.",
+     "facts": {
+      "extras": 3
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo's ticket has 1 coloured word and he switches to text.",
+     "facts": {
+      "extras": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya's ticket has 12 coloured panels and merged table cells.",
+     "facts": {
+      "extras": 12
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam's ticket has only headings and lists, nothing special.",
+     "facts": {
+      "extras": 0
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor opens a teammate's note with 2 coloured boxes and switches.",
+     "facts": {
+      "extras": 2
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Keep extras as special codes",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "switches": "yes",
+        "formatting": "kept"
+       },
+       "say": "Text view, nothing lost",
+       "means": "Formatting that markdown cannot write is kept as protected codes in the text."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Warn, then remove extras",
+     "rules": [
+      {
+       "if": [
+        [
+         "extras",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "switches": "after_yes",
+        "formatting": "removed"
+       },
+       "say": "{extras} items will be lost. Continue?",
+       "means": "The person must agree to lose unsupported formatting before switching."
+      },
+      {
+       "if": [],
+       "then": {
+        "switches": "yes",
+        "formatting": "kept"
+       },
+       "say": "Text view opens",
+       "means": "Content that markdown can write switches at once."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Block switch to protect formatting",
+     "rules": [
+      {
+       "if": [
+        [
+         "extras",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "switches": "no",
+        "formatting": "kept"
+       },
+       "say": "Cannot switch this text",
+       "means": "Content with unsupported formatting can only be edited in the visual editor."
+      },
+      {
+       "if": [],
+       "then": {
+        "switches": "yes",
+        "formatting": "kept"
+       },
+       "say": "Text view opens",
+       "means": "Content that markdown can write switches at once."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-3156": {
+  "title": "Required: Project Group Administrator",
+  "votes": 1777,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-3156",
+  "table": {
+   "facts": {
+    "other_projects": "how many other projects use the same setting"
+   },
+   "results": {
+    "change": "saved, own_copy, needs_admin or blocked"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya edits a workflow that 4 other projects also use.",
+     "facts": {
+      "other_projects": 4
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo edits a screen shared with 1 other project.",
+     "facts": {
+      "other_projects": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya changes a field list shared with 30 other projects.",
+     "facts": {
+      "other_projects": 30
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam edits a workflow only Sam's project uses.",
+     "facts": {
+      "other_projects": 0
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor adds a status to a workflow 2 other projects use.",
+     "facts": {
+      "other_projects": 2
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Block shared settings",
+     "rules": [
+      {
+       "if": [
+        [
+         "other_projects",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "change": "blocked"
+       },
+       "say": "Shared: you cannot change it",
+       "means": "Project managers cannot change settings that other projects use."
+      },
+      {
+       "if": [],
+       "then": {
+        "change": "saved"
+       },
+       "say": "Change saved",
+       "means": "Project managers can change settings used only by their project."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Make the project its own copy",
+     "rules": [
+      {
+       "if": [
+        [
+         "other_projects",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "change": "own_copy"
+       },
+       "say": "Saved in your own copy",
+       "means": "Changing a shared setting makes a separate copy for that project only."
+      },
+      {
+       "if": [],
+       "then": {
+        "change": "saved"
+       },
+       "say": "Change saved",
+       "means": "Project managers can change settings used only by their project."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Jira admin approves shared changes",
+     "rules": [
+      {
+       "if": [
+        [
+         "other_projects",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "change": "needs_admin"
+       },
+       "say": "Sent to the Jira admin",
+       "means": "A change to a shared setting waits for a Jira administrator's approval."
+      },
+      {
+       "if": [],
+       "then": {
+        "change": "saved"
+       },
+       "say": "Change saved",
+       "means": "Project managers can change settings used only by their project."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-37520": {
+  "title": "Add cloning as a bulk operation",
+  "votes": 1756,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-37520",
+  "table": {
+   "facts": {
+    "problem_tickets": "selected tickets missing something the new project requires"
+   },
+   "results": {
+    "good_copied": "whether the problem-free tickets get copied",
+    "problem_copied": "whether problem tickets get copied with blanks"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya clones 50 tickets; 3 lack a field the new project requires.",
+     "facts": {
+      "problem_tickets": 3
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo clones 200 tickets; just 1 lacks a required field.",
+     "facts": {
+      "problem_tickets": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya clones 80 tickets; 40 lack a required field.",
+     "facts": {
+      "problem_tickets": 40
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam clones 20 tickets and all fit the new project.",
+     "facts": {
+      "problem_tickets": 0
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor clones 10 tickets; 2 lack a required field.",
+     "facts": {
+      "problem_tickets": 2
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Copy good ones, skip rest",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "good_copied": true,
+        "problem_copied": false
+       },
+       "say": "Good tickets copied, others skipped",
+       "means": "Tickets that fit are copied, and ones missing required information are skipped and listed."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "All or nothing",
+     "rules": [
+      {
+       "if": [
+        [
+         "problem_tickets",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "good_copied": false,
+        "problem_copied": false
+       },
+       "say": "Nothing copied: fix {problem_tickets} first",
+       "means": "If any ticket is missing required information, no ticket is copied."
+      },
+      {
+       "if": [],
+       "then": {
+        "good_copied": true,
+        "problem_copied": false
+       },
+       "say": "All tickets copied",
+       "means": "When every ticket fits, all are copied."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Copy all, leave blanks",
+     "rules": [
+      {
+       "if": [
+        [
+         "problem_tickets",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "good_copied": true,
+        "problem_copied": true
+       },
+       "say": "All copied; fill in blanks",
+       "means": "Every ticket is copied, with missing required information left blank to fill in later."
+      },
+      {
+       "if": [],
+       "then": {
+        "good_copied": true,
+        "problem_copied": false
+       },
+       "say": "All tickets copied",
+       "means": "When every ticket fits, all are copied."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-85686": {
+  "title": "Allow multiple boards in team-managed projects",
+  "votes": 1733,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-85686",
+  "table": {
+   "facts": {
+    "role": "admin, member or viewer"
+   },
+   "results": {
+    "board": "shared, private or none"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya, a member, creates a second board for 5 design tickets.",
+     "facts": {
+      "role": "member"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo, a member for 1 day, creates a QA board.",
+     "facts": {
+      "role": "member"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya, a member of a 30-person team, makes her own board.",
+     "facts": {
+      "role": "member"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam, the project admin, creates a third board.",
+     "facts": {
+      "role": "admin"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor, who can only view, tries to create 1 board.",
+     "facts": {
+      "role": "viewer"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Only admins create boards",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "admin"
+        ]
+       ],
+       "then": {
+        "board": "shared"
+       },
+       "say": "Board created for the team",
+       "means": "Only project admins can create more boards."
+      },
+      {
+       "if": [],
+       "then": {
+        "board": "none"
+       },
+       "say": "Ask a project admin",
+       "means": "Members and viewers cannot create boards."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Members create team boards",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "viewer"
+        ]
+       ],
+       "then": {
+        "board": "none"
+       },
+       "say": "Viewers cannot create boards",
+       "means": "Viewers cannot create boards."
+      },
+      {
+       "if": [],
+       "then": {
+        "board": "shared"
+       },
+       "say": "Board created for the team",
+       "means": "Any member can create a board the whole team sees."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Members get private boards",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "admin"
+        ]
+       ],
+       "then": {
+        "board": "shared"
+       },
+       "say": "Board created for the team",
+       "means": "Boards made by admins are seen by the whole team."
+      },
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "member"
+        ]
+       ],
+       "then": {
+        "board": "private"
+       },
+       "say": "Board only you see",
+       "means": "Boards made by members are private to them."
+      },
+      {
+       "if": [],
+       "then": {
+        "board": "none"
+       },
+       "say": "Viewers cannot create boards",
+       "means": "Viewers cannot create boards."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-7266": {
+  "title": "Provide ability to customise email templates that are used for notifications and subscriptions",
+  "votes": 1600,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-7266",
+  "table": {
+   "facts": {
+    "broken_fields": "fill-in spots in the template that do not work",
+    "test_sent": "whether a test email was sent"
+   },
+   "results": {
+    "emails_use": "new_template or old_template"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya saves a template with 2 broken fill-ins, used for 500 people.",
+     "facts": {
+      "broken_fields": 2,
+      "test_sent": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo saves a working template without sending a test.",
+     "facts": {
+      "broken_fields": 0,
+      "test_sent": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya sends a test, misses 1 broken fill-in, then saves.",
+     "facts": {
+      "broken_fields": 1,
+      "test_sent": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam fixes one typo and saves, sending no test.",
+     "facts": {
+      "broken_fields": 0,
+      "test_sent": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor tests a working template for 20 people, then saves.",
+     "facts": {
+      "broken_fields": 0,
+      "test_sent": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Live as soon as saved",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "emails_use": "new_template"
+       },
+       "say": "Next emails use this template",
+       "means": "A saved template is used for the very next email."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Refuse templates with errors",
+     "rules": [
+      {
+       "if": [
+        [
+         "broken_fields",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "emails_use": "old_template"
+       },
+       "say": "Fix {broken_fields} fill-ins first",
+       "means": "A template with broken fill-ins cannot replace the current one."
+      },
+      {
+       "if": [],
+       "then": {
+        "emails_use": "new_template"
+       },
+       "say": "Next emails use this template",
+       "means": "A template without errors is used at once."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Test email required first",
+     "rules": [
+      {
+       "if": [
+        [
+         "test_sent",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "emails_use": "old_template"
+       },
+       "say": "Saved as draft: send a test",
+       "means": "A template goes live only after a test email has been sent."
+      },
+      {
+       "if": [],
+       "then": {
+        "emails_use": "new_template"
+       },
+       "say": "Next emails use this template",
+       "means": "A tested template is used once saved."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JRACLOUD-92565": {
+  "title": "Ability to create components to team-managed projects",
+  "votes": 1593,
+  "link": "https://jira.atlassian.com/browse/JRACLOUD-92565",
+  "table": {
+   "facts": {
+    "has_lead": "whether the chosen component has a person in charge",
+    "picked": "whether the creator chose who does the work"
+   },
+   "results": {
+    "goes_to": "picked_person, component_lead or nobody",
+    "lead_told": "whether the person in charge gets a message about it"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Maya files 1 Payments bug, picks nobody; Ana is in charge of Payments.",
+     "facts": {
+      "has_lead": true,
+      "picked": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Leo files a Search bug, picks Kim; Raj is in charge of Search.",
+     "facts": {
+      "has_lead": true,
+      "picked": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Priya files 6 Login bugs, picks nobody; Omar is in charge of Login.",
+     "facts": {
+      "has_lead": true,
+      "picked": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sam files a Docs task, picks nobody; nobody is in charge of Docs.",
+     "facts": {
+      "has_lead": false,
+      "picked": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Noor files a Mobile bug, picks nobody; Eli is in charge of Mobile.",
+     "facts": {
+      "has_lead": true,
+      "picked": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Components are only labels",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "goes_to": "picked_person",
+        "lead_told": false
+       },
+       "say": "Given to the person you picked",
+       "means": "Adding a component never changes who does the work or who is told."
+      },
+      {
+       "if": [],
+       "then": {
+        "goes_to": "nobody",
+        "lead_told": false
+       },
+       "say": "No one assigned yet",
+       "means": "A component only labels a ticket."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Person in charge gets it",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "goes_to": "picked_person",
+        "lead_told": false
+       },
+       "say": "Given to the person you picked",
+       "means": "A chosen person is never replaced by the component's lead."
+      },
+      {
+       "if": [
+        [
+         "has_lead",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "goes_to": "component_lead",
+        "lead_told": true
+       },
+       "say": "Given to the person in charge",
+       "means": "An unassigned ticket goes to the component's lead."
+      },
+      {
+       "if": [],
+       "then": {
+        "goes_to": "nobody",
+        "lead_told": false
+       },
+       "say": "No one assigned yet",
+       "means": "Without a lead, the ticket stays unassigned."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Tell the lead, assign nobody",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "goes_to": "picked_person",
+        "lead_told": false
+       },
+       "say": "Given to the person you picked",
+       "means": "A chosen person gets the ticket."
+      },
+      {
+       "if": [
+        [
+         "has_lead",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "goes_to": "nobody",
+        "lead_told": true
+       },
+       "say": "Person in charge is told",
+       "means": "The component's lead is told about unassigned tickets and decides who takes them."
+      },
+      {
+       "if": [],
+       "then": {
+        "goes_to": "nobody",
+        "lead_told": false
+       },
+       "say": "No one assigned yet",
+       "means": "Without a lead, the ticket stays unassigned."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-46077": {
+  "title": "Ability to adjust font size",
+  "votes": 1279,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-46077",
+  "table": {
+   "facts": {
+    "asked_size": "the text size the writer types, in points"
+   },
+   "results": {
+    "size_used": "the text gets the size the writer asked for"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Priya types size 96 for a welcome banner",
+     "facts": {
+      "asked_size": 96
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Tom types size 9 for a long footnote",
+     "facts": {
+      "asked_size": 9
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Maya types size 40 for a key warning",
+     "facts": {
+      "asked_size": 40
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Leo types size 6 for legal small print",
+     "facts": {
+      "asked_size": 6
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ana types size 18 for an introduction",
+     "facts": {
+      "asked_size": 18
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Any size you type",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "size_used": true
+       },
+       "say": "Size {asked_size} applied",
+       "means": "Writers can give text any size they type."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Anything from 8 to 72",
+     "rules": [
+      {
+       "if": [
+        [
+         "asked_size",
+         "<",
+         8
+        ]
+       ],
+       "then": {
+        "size_used": false
+       },
+       "say": "Choose a size from 8 to 72",
+       "means": "Sizes under 8 points are refused."
+      },
+      {
+       "if": [
+        [
+         "asked_size",
+         ">",
+         72
+        ]
+       ],
+       "then": {
+        "size_used": false
+       },
+       "say": "Choose a size from 8 to 72",
+       "means": "Sizes over 72 points are refused."
+      },
+      {
+       "if": [],
+       "then": {
+        "size_used": true
+       },
+       "say": "Size {asked_size} applied",
+       "means": "Sizes from 8 to 72 points are allowed."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Readable range, 10 to 32",
+     "rules": [
+      {
+       "if": [
+        [
+         "asked_size",
+         "<",
+         10
+        ]
+       ],
+       "then": {
+        "size_used": false
+       },
+       "say": "Choose a size from 10 to 32",
+       "means": "Sizes under 10 points are refused so pages stay readable."
+      },
+      {
+       "if": [
+        [
+         "asked_size",
+         ">",
+         32
+        ]
+       ],
+       "then": {
+        "size_used": false
+       },
+       "say": "Choose a size from 10 to 32",
+       "means": "Sizes over 32 points are refused so pages stay consistent."
+      },
+      {
+       "if": [],
+       "then": {
+        "size_used": true
+       },
+       "say": "Size {asked_size} applied",
+       "means": "Sizes from 10 to 32 points are allowed."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-78513": {
+  "title": "Nest Expand or other Bodied Macros in another Macro",
+  "votes": 1227,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-78513",
+  "table": {
+   "facts": {
+    "depth": "how many boxes the new box would sit inside"
+   },
+   "results": {
+    "inserted": "the new box goes inside"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Sara puts an Expand inside a panel that is already inside another Expand, 2 deep",
+     "facts": {
+      "depth": 2
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Omar adds a fourth level of Expand for an FAQ, 3 deep",
+     "facts": {
+      "depth": 3
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Lin builds a troubleshooting tree and adds a box 4 deep",
+     "facts": {
+      "depth": 4
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Raj puts 1 Expand inside an info panel",
+     "facts": {
+      "depth": 1
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Nia pastes a manual that puts a box 6 deep",
+     "facts": {
+      "depth": 6
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Nest as deep as you like",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "inserted": true
+       },
+       "say": "Added inside",
+       "means": "Boxes can be nested inside each other with no limit."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "One box inside another only",
+     "rules": [
+      {
+       "if": [
+        [
+         "depth",
+         ">",
+         1
+        ]
+       ],
+       "then": {
+        "inserted": false
+       },
+       "say": "Only one box inside another",
+       "means": "A box inside a box cannot hold a further box."
+      },
+      {
+       "if": [],
+       "then": {
+        "inserted": true
+       },
+       "say": "Added inside",
+       "means": "One box can be placed inside another."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Up to three deep",
+     "rules": [
+      {
+       "if": [
+        [
+         "depth",
+         ">",
+         3
+        ]
+       ],
+       "then": {
+        "inserted": false
+       },
+       "say": "Three levels is the limit",
+       "means": "Boxes can be nested at most three deep."
+      },
+      {
+       "if": [],
+       "then": {
+        "inserted": true
+       },
+       "say": "Added inside",
+       "means": "Boxes can be nested up to three deep."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-5095": {
+  "title": "Page edit permissions should be inherited by pages, like view permissions are",
+  "votes": 975,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-5095",
+  "table": {
+   "facts": {
+    "inherit_on": "the top page passes its edit limit down",
+    "own_list": "the lower page has its own list of editors",
+    "on_top_list": "the person is on the top page's editor list",
+    "on_own_list": "the person is on the lower page's own list"
+   },
+   "results": {
+    "can_edit": "the person can edit the lower page"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Raj is 1 of 5 top-page editors but not on the lower page's own list",
+     "facts": {
+      "inherit_on": true,
+      "own_list": true,
+      "on_top_list": true,
+      "on_own_list": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Mia is on a lower page's list of 2, but not the top page's list",
+     "facts": {
+      "inherit_on": true,
+      "own_list": true,
+      "on_top_list": false,
+      "on_own_list": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ken, a contractor, was added to 1 lower page only, not the top page",
+     "facts": {
+      "inherit_on": true,
+      "own_list": true,
+      "on_top_list": false,
+      "on_own_list": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Ola is not on the top list and opens 1 of 40 unlisted lower pages",
+     "facts": {
+      "inherit_on": true,
+      "own_list": false,
+      "on_top_list": false,
+      "on_own_list": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ben opens a lower page where the top limit was not passed down, 0 lists",
+     "facts": {
+      "inherit_on": false,
+      "own_list": false,
+      "on_top_list": false,
+      "on_own_list": false
+     }
+    },
+    {
+     "id": "s6",
+     "text": "Eva is on both lists for a page 3 levels down",
+     "facts": {
+      "inherit_on": true,
+      "own_list": true,
+      "on_top_list": true,
+      "on_own_list": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Must be on every list",
+     "rules": [
+      {
+       "if": [
+        [
+         "inherit_on",
+         "=",
+         true
+        ],
+        [
+         "on_top_list",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by a page above",
+       "means": "People left off a higher page's list cannot edit anything below it."
+      },
+      {
+       "if": [
+        [
+         "own_list",
+         "=",
+         true
+        ],
+        [
+         "on_own_list",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by this page's list",
+       "means": "A lower page's own list still keeps others out."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "Someone on every list that applies can edit."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Page's own list wins",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_list",
+         "=",
+         true
+        ],
+        [
+         "on_own_list",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "A page's own editor list replaces the one from above."
+      },
+      {
+       "if": [
+        [
+         "own_list",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by this page's list",
+       "means": "A page's own editor list replaces the one from above."
+      },
+      {
+       "if": [
+        [
+         "inherit_on",
+         "=",
+         true
+        ],
+        [
+         "on_top_list",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by a page above",
+       "means": "Pages with no list of their own follow the page above."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "Pages with no list of their own follow the page above."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Either list lets you in",
+     "rules": [
+      {
+       "if": [
+        [
+         "own_list",
+         "=",
+         true
+        ],
+        [
+         "on_own_list",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "Being on the page's own list is enough to edit it."
+      },
+      {
+       "if": [
+        [
+         "inherit_on",
+         "=",
+         true
+        ],
+        [
+         "on_top_list",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "Editors of a higher page can edit every page below it."
+      },
+      {
+       "if": [
+        [
+         "inherit_on",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by a page above",
+       "means": "People on neither list cannot edit."
+      },
+      {
+       "if": [
+        [
+         "own_list",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_edit": false
+       },
+       "say": "Locked by this page's list",
+       "means": "People on neither list cannot edit."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_edit": true
+       },
+       "say": "You can edit",
+       "means": "Pages with no limit stay open to edit."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-71300": {
+  "title": "Ability to disable the personal spaces creation automatically",
+  "votes": 948,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-71300",
+  "table": {
+   "facts": {
+    "has_space": "the person already has a personal space",
+    "space_empty": "that space exists and holds nothing anyone wrote",
+    "invited_before": "the person was invited before the switch was turned off"
+   },
+   "results": {
+    "space_after": "the person ends up with a personal space without asking"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Noor was invited 1 day before the switch and has not signed in yet",
+     "facts": {
+      "has_space": false,
+      "space_empty": false,
+      "invited_before": true
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Sam has an automatic space with 0 pages written",
+     "facts": {
+      "has_space": true,
+      "space_empty": true,
+      "invited_before": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ken, invited 3 weeks before the switch, first signs in next week",
+     "facts": {
+      "has_space": false,
+      "space_empty": false,
+      "invited_before": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Mia's personal space holds 12 pages of her notes",
+     "facts": {
+      "has_space": true,
+      "space_empty": false,
+      "invited_before": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ola is invited 2 days after the switch is turned off",
+     "facts": {
+      "has_space": false,
+      "space_empty": false,
+      "invited_before": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Only new invitations change",
+     "rules": [
+      {
+       "if": [
+        [
+         "has_space",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "space_after": true
+       },
+       "say": "Your space stays",
+       "means": "Existing personal spaces are left as they are."
+      },
+      {
+       "if": [
+        [
+         "invited_before",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "space_after": true
+       },
+       "say": "A space is made for you",
+       "means": "People invited before the switch still get their automatic space."
+      },
+      {
+       "if": [],
+       "then": {
+        "space_after": false
+       },
+       "say": "No space made automatically",
+       "means": "People invited after the switch get no automatic space."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "No more automatic spaces",
+     "rules": [
+      {
+       "if": [
+        [
+         "has_space",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "space_after": true
+       },
+       "say": "Your space stays",
+       "means": "Existing personal spaces are left as they are."
+      },
+      {
+       "if": [],
+       "then": {
+        "space_after": false
+       },
+       "say": "No space made automatically",
+       "means": "Once off, nobody new gets an automatic space, even if already invited."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Also clear out empty spaces",
+     "rules": [
+      {
+       "if": [
+        [
+         "has_space",
+         "=",
+         true
+        ],
+        [
+         "space_empty",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "space_after": false
+       },
+       "say": "Your empty space is removed",
+       "means": "Turning the switch off also removes empty personal spaces."
+      },
+      {
+       "if": [
+        [
+         "has_space",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "space_after": true
+       },
+       "say": "Your space stays",
+       "means": "Personal spaces with writing in them are kept."
+      },
+      {
+       "if": [],
+       "then": {
+        "space_after": false
+       },
+       "say": "No space made automatically",
+       "means": "Once off, nobody new gets an automatic space."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-3191": {
+  "title": "Easily create a copy of an entire space",
+  "votes": 882,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-3191",
+  "table": {
+   "facts": {
+    "is_copier": "the person is the one making the copy",
+    "had_access": "the person could read this page in the original"
+   },
+   "results": {
+    "can_read_copy": "the person can read this page in the new copy"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Raj, 1 of 8 teammates who could read the original plan, opens the copy",
+     "facts": {
+      "is_copier": false,
+      "had_access": true
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Dana copies a space holding 1 HR page hidden from Dana",
+     "facts": {
+      "is_copier": true,
+      "had_access": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Lee, 1 of 20 editors of the original, looks in the new copy",
+     "facts": {
+      "is_copier": false,
+      "had_access": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Kim was never allowed to read this page, 1 of 50",
+     "facts": {
+      "is_copier": false,
+      "had_access": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Dana opens the copy of a page Dana wrote 2 months ago",
+     "facts": {
+      "is_copier": true,
+      "had_access": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Same access as the original",
+     "rules": [
+      {
+       "if": [
+        [
+         "had_access",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_read_copy": true
+       },
+       "say": "Page opens as before",
+       "means": "The copy keeps exactly the same access as the original."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_read_copy": false
+       },
+       "say": "You cannot see this page",
+       "means": "Anyone kept out of the original is kept out of the copy."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Private until the copier shares",
+     "rules": [
+      {
+       "if": [
+        [
+         "is_copier",
+         "=",
+         true
+        ],
+        [
+         "had_access",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_read_copy": true
+       },
+       "say": "Only you can see it",
+       "means": "The new copy is visible only to the person who made it."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_read_copy": false
+       },
+       "say": "Not shared with you yet",
+       "means": "Others see the copy only after it is shared with them."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Copier can read everything",
+     "rules": [
+      {
+       "if": [
+        [
+         "is_copier",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_read_copy": true
+       },
+       "say": "You own the whole copy",
+       "means": "The person making the copy can read every page in it."
+      },
+      {
+       "if": [
+        [
+         "had_access",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_read_copy": true
+       },
+       "say": "Page opens as before",
+       "means": "Everyone else keeps the access they had."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_read_copy": false
+       },
+       "say": "You cannot see this page",
+       "means": "Others kept out of the original stay out."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-36137": {
+  "title": "Allow customized CSS in Confluence Cloud",
+  "votes": 878,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-36137",
+  "table": {
+   "facts": {
+    "role": "site_admin, space_admin or writer",
+    "target": "where the style applies: site, space or page"
+   },
+   "results": {
+    "saved": "the custom style takes effect"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Ana, admin of 1 space, underlines all links in that space",
+     "facts": {
+      "role": "space_admin",
+      "target": "space"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Ben, a writer, restyles links on 1 page Ben wrote",
+     "facts": {
+      "role": "writer",
+      "target": "page"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Cal, a space admin, restyles 1 page in that space",
+     "facts": {
+      "role": "space_admin",
+      "target": "page"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Dee, a site admin, changes link style for all 30 spaces",
+     "facts": {
+      "role": "site_admin",
+      "target": "site"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Eve, a writer, tries to restyle a space with 200 pages",
+     "facts": {
+      "role": "writer",
+      "target": "space"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Site admins only",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "site_admin"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved",
+       "means": "Only site admins can add custom styles."
+      },
+      {
+       "if": [],
+       "then": {
+        "saved": false
+       },
+       "say": "Ask a site admin",
+       "means": "Space admins and writers cannot add custom styles."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Space admins style their space",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "site_admin"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved",
+       "means": "Site admins can style anything."
+      },
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "space_admin"
+        ],
+        [
+         "target",
+         "!=",
+         "site"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved",
+       "means": "Space admins can style their own space and its pages."
+      },
+      {
+       "if": [],
+       "then": {
+        "saved": false
+       },
+       "say": "Ask an admin",
+       "means": "Writers cannot add custom styles."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Writers style their pages too",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "site_admin"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved",
+       "means": "Site admins can style anything."
+      },
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "space_admin"
+        ],
+        [
+         "target",
+         "!=",
+         "site"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved",
+       "means": "Space admins can style their own space and its pages."
+      },
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "writer"
+        ],
+        [
+         "target",
+         "=",
+         "page"
+        ]
+       ],
+       "then": {
+        "saved": true
+       },
+       "say": "Styles saved for this page",
+       "means": "Writers can style their own pages."
+      },
+      {
+       "if": [],
+       "then": {
+        "saved": false
+       },
+       "say": "Ask an admin",
+       "means": "Nobody can style an area wider than they manage."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-67862": {
+  "title": "Bring back the option to add macros within a numbered or bulleted list",
+  "votes": 834,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-67862",
+  "table": {
+   "facts": {
+    "macro": "what is added: info_panel, table, code, expand or chart",
+    "level": "how deep the list step is, 1 is the main list"
+   },
+   "results": {
+    "added": "it goes inside the step and numbering carries on"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Jo adds a chart under step 3 of a 7-step list",
+     "facts": {
+      "macro": "chart",
+      "level": 1
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Kai adds a code block under a step 3 levels deep",
+     "facts": {
+      "macro": "code",
+      "level": 3
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Lu adds an Expand under step 5 of 8",
+     "facts": {
+      "macro": "expand",
+      "level": 1
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Mo adds an info panel under sub-step 2b, 2 levels deep",
+     "facts": {
+      "macro": "info_panel",
+      "level": 2
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Nia adds an info panel under step 2 of 6",
+     "facts": {
+      "macro": "info_panel",
+      "level": 1
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Any macro, any depth",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "added": true
+       },
+       "say": "Added, numbering continues",
+       "means": "Any macro can go inside any list step."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Panels, tables and code only",
+     "rules": [
+      {
+       "if": [
+        [
+         "macro",
+         "=",
+         "info_panel"
+        ]
+       ],
+       "then": {
+        "added": true
+       },
+       "say": "Added, numbering continues",
+       "means": "Info panels can go inside list steps."
+      },
+      {
+       "if": [
+        [
+         "macro",
+         "=",
+         "table"
+        ]
+       ],
+       "then": {
+        "added": true
+       },
+       "say": "Added, numbering continues",
+       "means": "Tables can go inside list steps."
+      },
+      {
+       "if": [
+        [
+         "macro",
+         "=",
+         "code"
+        ]
+       ],
+       "then": {
+        "added": true
+       },
+       "say": "Added, numbering continues",
+       "means": "Code blocks can go inside list steps."
+      },
+      {
+       "if": [],
+       "then": {
+        "added": false
+       },
+       "say": "This macro cannot go in lists",
+       "means": "Other macros cannot go inside list steps."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Main list steps only",
+     "rules": [
+      {
+       "if": [
+        [
+         "level",
+         ">",
+         1
+        ]
+       ],
+       "then": {
+        "added": false
+       },
+       "say": "Only main steps can hold macros",
+       "means": "Macros cannot go inside indented sub-steps."
+      },
+      {
+       "if": [],
+       "then": {
+        "added": true
+       },
+       "say": "Added, numbering continues",
+       "means": "Any macro can go inside a main list step."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-77328": {
+  "title": "Allow Manipulation of Confluence Databases using the REST API",
+  "votes": 782,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-77328",
+  "table": {
+   "facts": {
+    "rows_sent": "how many rows are sent at once",
+    "bad_rows": "how many of them have a mistake"
+   },
+   "results": {
+    "good_rows_saved": "the rows without mistakes are saved"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Priya's script sends 200 orders and 3 have a broken date",
+     "facts": {
+      "rows_sent": 200,
+      "bad_rows": 3
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Tom's script sends 100 contacts and 12 are missing a required name",
+     "facts": {
+      "rows_sent": 100,
+      "bad_rows": 12
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ana's script sends 50 tasks and 1 has a wrong value",
+     "facts": {
+      "rows_sent": 50,
+      "bad_rows": 1
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Leo's script sends 500 assets and 10 have mistakes",
+     "facts": {
+      "rows_sent": 500,
+      "bad_rows": 10
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Maya's script sends 40 clean rows with 0 mistakes",
+     "facts": {
+      "rows_sent": 40,
+      "bad_rows": 0
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "All rows or none",
+     "rules": [
+      {
+       "if": [
+        [
+         "bad_rows",
+         ">",
+         0
+        ]
+       ],
+       "then": {
+        "good_rows_saved": false
+       },
+       "say": "Nothing saved: {bad_rows} rows are wrong",
+       "means": "One wrong row stops the whole batch from being saved."
+      },
+      {
+       "if": [],
+       "then": {
+        "good_rows_saved": true
+       },
+       "say": "All {rows_sent} rows saved",
+       "means": "A batch with no mistakes is saved in full."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Save good rows, report bad",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "good_rows_saved": true
+       },
+       "say": "Good rows saved, {bad_rows} rejected",
+       "means": "Correct rows are saved and wrong rows are listed back."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Stop after ten mistakes",
+     "rules": [
+      {
+       "if": [
+        [
+         "bad_rows",
+         ">",
+         10
+        ]
+       ],
+       "then": {
+        "good_rows_saved": false
+       },
+       "say": "Nothing saved: too many mistakes",
+       "means": "A batch with more than ten wrong rows is refused whole."
+      },
+      {
+       "if": [],
+       "then": {
+        "good_rows_saved": true
+       },
+       "say": "Good rows saved, {bad_rows} rejected",
+       "means": "With ten or fewer wrong rows, the correct ones are saved."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-1732": {
+  "title": "Numbered Headings",
+  "votes": 681,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-1732",
+  "table": {
+   "facts": {
+    "plain_level": "size of an unnumbered heading placed between numbered ones, 0 means none"
+   },
+   "results": {
+    "carries_on": "the next numbered heading continues counting instead of restarting at 1"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Raj puts a plain size 2 heading, Notes, after section 3",
+     "facts": {
+      "plain_level": 2
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Mia puts a plain size 1 heading, Part Two, after section 4",
+     "facts": {
+      "plain_level": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ken splits a 12-section manual with 1 large plain title",
+     "facts": {
+      "plain_level": 1
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Ola puts a small size 3 plain heading inside section 2",
+     "facts": {
+      "plain_level": 3
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ben writes 5 numbered headings with only ordinary text between them",
+     "facts": {
+      "plain_level": 0
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "One count for whole page",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "carries_on": true
+       },
+       "say": "Numbering continues",
+       "means": "Plain headings never restart the numbering."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Largest headings restart it",
+     "rules": [
+      {
+       "if": [
+        [
+         "plain_level",
+         "=",
+         1
+        ]
+       ],
+       "then": {
+        "carries_on": false
+       },
+       "say": "Numbering starts again at 1",
+       "means": "A plain size 1 heading restarts the numbering."
+      },
+      {
+       "if": [],
+       "then": {
+        "carries_on": true
+       },
+       "say": "Numbering continues",
+       "means": "Smaller plain headings do not restart the numbering."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Same level or larger restarts",
+     "rules": [
+      {
+       "if": [
+        [
+         "plain_level",
+         "=",
+         0
+        ]
+       ],
+       "then": {
+        "carries_on": true
+       },
+       "say": "Numbering continues",
+       "means": "Ordinary text does not restart the numbering."
+      },
+      {
+       "if": [
+        [
+         "plain_level",
+         "<=",
+         2
+        ]
+       ],
+       "then": {
+        "carries_on": false
+       },
+       "say": "Numbering starts again at 1",
+       "means": "A plain heading of size 1 or 2 restarts the numbering."
+      },
+      {
+       "if": [],
+       "then": {
+        "carries_on": true
+       },
+       "say": "Numbering continues",
+       "means": "Small plain headings do not restart the numbering."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-7089": {
+  "title": "create the ability to 'add' page permissions for users and groups",
+  "votes": 677,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-7089",
+  "table": {
+   "facts": {
+    "adder": "who adds: editor or space_admin",
+    "sub_page": "the page opened sits under the shared page"
+   },
+   "results": {
+    "can_view": "the added outsider can read the page they open"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Tara, an editor, adds 1 outside engineer to a spec page",
+     "facts": {
+      "adder": "editor",
+      "sub_page": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "A space admin shared a spec; Raj opens 1 of its 6 sub-pages",
+     "facts": {
+      "adder": "space_admin",
+      "sub_page": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "An editor shared a plan; Lee opens a page 2 levels below",
+     "facts": {
+      "adder": "editor",
+      "sub_page": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Omar, an editor, adds 4 sales colleagues to a roadmap page",
+     "facts": {
+      "adder": "editor",
+      "sub_page": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Sara, the space admin, adds Kim to 1 specification page",
+     "facts": {
+      "adder": "space_admin",
+      "sub_page": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Editors share just this page",
+     "rules": [
+      {
+       "if": [
+        [
+         "sub_page",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_view": false
+       },
+       "say": "Not shared with you",
+       "means": "Adding someone opens that page only, not the pages under it."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_view": true
+       },
+       "say": "Page shared with you",
+       "means": "Any page editor can add outsiders to a page."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Only space admins can add",
+     "rules": [
+      {
+       "if": [
+        [
+         "sub_page",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_view": false
+       },
+       "say": "Not shared with you",
+       "means": "Adding someone opens that page only."
+      },
+      {
+       "if": [
+        [
+         "adder",
+         "=",
+         "space_admin"
+        ]
+       ],
+       "then": {
+        "can_view": true
+       },
+       "say": "Page shared with you",
+       "means": "Space admins can add outsiders to a page."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_view": false
+       },
+       "say": "Needs a space admin",
+       "means": "Editors cannot let outsiders into a restricted space."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Sharing includes pages underneath",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "can_view": true
+       },
+       "say": "Shared with you",
+       "means": "Adding someone to a page also opens every page under it."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-4538": {
+  "title": "Creating a Space Template ",
+  "votes": 656,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-4538",
+  "table": {
+   "facts": {
+    "checked": "a gallery reviewer has approved it",
+    "has_text": "the pages hold real writing, not only titles"
+   },
+   "results": {
+    "listed": "other people can find it in the gallery",
+    "text_copied": "the writing on the pages goes to people who use it"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Zed posts a space with 30 pages of real meeting notes, not yet reviewed",
+     "facts": {
+      "checked": false,
+      "has_text": true
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Amy posts 5 empty titled pages, nobody has reviewed them",
+     "facts": {
+      "checked": false,
+      "has_text": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Raj's 12-page project space with real client names passed review",
+     "facts": {
+      "checked": true,
+      "has_text": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Lin posts 1 page listing team salaries, unreviewed",
+     "facts": {
+      "checked": false,
+      "has_text": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ola's 8 empty page outlines passed review",
+     "facts": {
+      "checked": true,
+      "has_text": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Listed at once, everything included",
+     "rules": [
+      {
+       "if": [
+        [
+         "has_text",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "listed": true,
+        "text_copied": true
+       },
+       "say": "Live in the gallery with its text",
+       "means": "Shared spaces appear at once with everything written in them."
+      },
+      {
+       "if": [],
+       "then": {
+        "listed": true,
+        "text_copied": false
+       },
+       "say": "Live in the gallery",
+       "means": "Shared outlines appear at once."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Layout only, never the writing",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "listed": true,
+        "text_copied": false
+       },
+       "say": "Live: page layout only",
+       "means": "A template carries the page structure but none of the writing."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Reviewed before it is listed",
+     "rules": [
+      {
+       "if": [
+        [
+         "checked",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "listed": false,
+        "text_copied": false
+       },
+       "say": "Waiting for review",
+       "means": "Nothing appears in the gallery until a reviewer approves it."
+      },
+      {
+       "if": [
+        [
+         "has_text",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "listed": true,
+        "text_copied": true
+       },
+       "say": "Approved and listed with its text",
+       "means": "Approved templates include their writing."
+      },
+      {
+       "if": [],
+       "then": {
+        "listed": true,
+        "text_copied": false
+       },
+       "say": "Approved and listed",
+       "means": "Approved outlines appear in the gallery."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "CONFCLOUD-30449": {
+  "title": "Hide page author/owner and page history from certain users",
+  "votes": 652,
+  "link": "https://jira.atlassian.com/browse/CONFCLOUD-30449",
+  "table": {
+   "facts": {
+    "who": "staff, contractor, customer or anonymous",
+    "can_edit": "the visitor is allowed to edit this page"
+   },
+   "results": {
+    "sees_history": "the visitor sees past versions, authors and dates"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Sam, a contractor hired for 3 months, edits a product page",
+     "facts": {
+      "who": "contractor",
+      "can_edit": true
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Noor from staff can only read 1 customer wiki page",
+     "facts": {
+      "who": "staff",
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ivo, a contractor with read access only, checks 1 guide",
+     "facts": {
+      "who": "contractor",
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Kim, a logged-in customer, opens a page changed 4 times",
+     "facts": {
+      "who": "customer",
+      "can_edit": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Someone not logged in reads 1 public product page",
+     "facts": {
+      "who": "anonymous",
+      "can_edit": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Company staff only",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "staff"
+        ]
+       ],
+       "then": {
+        "sees_history": true
+       },
+       "say": "History shown",
+       "means": "Only company staff see history, authors and dates."
+      },
+      {
+       "if": [],
+       "then": {
+        "sees_history": false
+       },
+       "say": "History is hidden",
+       "means": "Everyone outside the company staff sees no history."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Only people who can edit",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "customer"
+        ]
+       ],
+       "then": {
+        "sees_history": false
+       },
+       "say": "History is hidden",
+       "means": "Customers never see history."
+      },
+      {
+       "if": [
+        [
+         "can_edit",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "sees_history": true
+       },
+       "say": "History shown",
+       "means": "Anyone trusted to edit a page can see its history."
+      },
+      {
+       "if": [],
+       "then": {
+        "sees_history": false
+       },
+       "say": "History is hidden",
+       "means": "People who can only read see no history."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "All except customers and public",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "customer"
+        ]
+       ],
+       "then": {
+        "sees_history": false
+       },
+       "say": "History is hidden",
+       "means": "Customers see no history."
+      },
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "anonymous"
+        ]
+       ],
+       "then": {
+        "sees_history": false
+       },
+       "say": "History is hidden",
+       "means": "Visitors who are not logged in see no history."
+      },
+      {
+       "if": [],
+       "then": {
+        "sees_history": true
+       },
+       "say": "History shown",
+       "means": "Staff and contractors see history, even if they only read."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-4328": {
+  "title": "Add fields (view only) in Customer Portal",
+  "votes": 1729,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-4328",
+  "table": {
+   "facts": {
+    "admin_listed": "the admin put this field on the portal list",
+    "agent_ticked": "the agent ticked show to customer on this ticket"
+   },
+   "results": {
+    "customer_sees": "the customer can read the value"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Priya fills Serial number on Tom's ticket; the field is not listed and she ticks nothing",
+     "facts": {
+      "admin_listed": false,
+      "agent_ticked": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Priya fills listed field Delivery date on Ana's ticket but ticks nothing",
+     "facts": {
+      "admin_listed": true,
+      "agent_ticked": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Ben ticks show on unlisted field Root cause for customer Lena, 2 days after she asked",
+     "facts": {
+      "admin_listed": false,
+      "agent_ticked": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Ben fills listed field Repair cost, ticks show, and customer Omar opens the ticket",
+     "facts": {
+      "admin_listed": true,
+      "agent_ticked": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Mia enters 3 hours in unlisted field Time spent on Raj's ticket, without ticking",
+     "facts": {
+      "admin_listed": false,
+      "agent_ticked": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Admin's list decides",
+     "rules": [
+      {
+       "if": [
+        [
+         "admin_listed",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "customer_sees": true
+       },
+       "say": "The value shows on your request",
+       "means": "Customers see the value of every field the admin has listed for the portal."
+      },
+      {
+       "if": [],
+       "then": {
+        "customer_sees": false
+       },
+       "say": "This field is not shown",
+       "means": "Fields the admin has not listed stay hidden from customers."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Every filled field shows",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "customer_sees": true
+       },
+       "say": "The value shows on your request",
+       "means": "Customers can read every field an agent fills in on their request."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Agent shares ticket by ticket",
+     "rules": [
+      {
+       "if": [
+        [
+         "agent_ticked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "customer_sees": true
+       },
+       "say": "Your agent shared this value",
+       "means": "A customer sees a field only when the agent ticks to share it on that ticket."
+      },
+      {
+       "if": [],
+       "then": {
+        "customer_sees": false
+       },
+       "say": "This field is not shown",
+       "means": "Anything the agent has not ticked stays hidden from the customer."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-4698": {
+  "title": "Provide an outgoing email logs ",
+  "votes": 1523,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-4698",
+  "table": {
+   "facts": {
+    "failed": "the email did not get through",
+    "kind": "what the email is for: approval or update",
+    "tries": "how many times it has been tried"
+   },
+   "results": {
+    "sent_again": "the email is sent again by itself",
+    "admin_alerted": "an admin is told about it"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "The approval email to manager Dana fails on the 1st try",
+     "facts": {
+      "failed": true,
+      "kind": "approval",
+      "tries": 1
+     }
+    },
+    {
+     "id": "s2",
+     "text": "A status update to customer Luis fails on the 1st try",
+     "facts": {
+      "failed": true,
+      "kind": "update",
+      "tries": 1
+     }
+    },
+    {
+     "id": "s3",
+     "text": "The approval email to Mei has now failed 3 times",
+     "facts": {
+      "failed": true,
+      "kind": "approval",
+      "tries": 3
+     }
+    },
+    {
+     "id": "s4",
+     "text": "A status update to Sam has now failed 3 times",
+     "facts": {
+      "failed": true,
+      "kind": "update",
+      "tries": 3
+     }
+    },
+    {
+     "id": "s5",
+     "text": "The approval email to Nora arrives on the 1st try",
+     "facts": {
+      "failed": false,
+      "kind": "approval",
+      "tries": 1
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Record it, nothing more",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "sent_again": false,
+        "admin_alerted": false
+       },
+       "say": "The result appears in the email log",
+       "means": "The log records each email's result, and people check the log themselves."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Retry, then tell an admin",
+     "rules": [
+      {
+       "if": [
+        [
+         "failed",
+         "=",
+         true
+        ],
+        [
+         "tries",
+         "<",
+         3
+        ]
+       ],
+       "then": {
+        "sent_again": true,
+        "admin_alerted": false
+       },
+       "say": "Failed, trying again",
+       "means": "A failed email is retried until it has been tried 3 times."
+      },
+      {
+       "if": [
+        [
+         "failed",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "sent_again": false,
+        "admin_alerted": true
+       },
+       "say": "Failed 3 times, admin told",
+       "means": "After 3 failed tries, an admin is alerted."
+      },
+      {
+       "if": [],
+       "then": {
+        "sent_again": false,
+        "admin_alerted": false
+       },
+       "say": "Delivered",
+       "means": "A delivered email needs no action."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Alert only for approvals",
+     "rules": [
+      {
+       "if": [
+        [
+         "failed",
+         "=",
+         true
+        ],
+        [
+         "kind",
+         "=",
+         "approval"
+        ]
+       ],
+       "then": {
+        "sent_again": false,
+        "admin_alerted": true
+       },
+       "say": "Approval email failed, admin told",
+       "means": "A failed approval email alerts an admin at once."
+      },
+      {
+       "if": [],
+       "then": {
+        "sent_again": false,
+        "admin_alerted": false
+       },
+       "say": "The result appears in the email log",
+       "means": "All other email results are only recorded in the log."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-4642": {
+  "title": "Ability To Add Custom Field Values to Customer Notifications",
+  "votes": 1304,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-4642",
+  "table": {
+   "facts": {
+    "portal_shows": "the customer can see this field on the portal",
+    "admin_approved": "the admin marked the field as safe for customers"
+   },
+   "results": {
+    "value_in_email": "the field's value is written in the customer's email"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Ava's email template includes Internal cost 500, which customer Joe cannot see on the portal",
+     "facts": {
+      "portal_shows": false,
+      "admin_approved": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "The admin approves hidden field Visit date, 12 May, for Kim's email",
+     "facts": {
+      "portal_shows": false,
+      "admin_approved": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Leo's email includes Laptop model, visible on the portal but never marked safe",
+     "facts": {
+      "portal_shows": true,
+      "admin_approved": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Sara's email includes Order number 8812, visible on the portal and marked safe",
+     "facts": {
+      "portal_shows": true,
+      "admin_approved": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ken's email template includes hidden field Risk score 9, never marked safe",
+     "facts": {
+      "portal_shows": false,
+      "admin_approved": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Any field in template",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "value_in_email": true
+       },
+       "say": "The value is in your email",
+       "means": "Any field the admin puts in an email template is sent to the customer."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Only fields customers already see",
+     "rules": [
+      {
+       "if": [
+        [
+         "portal_shows",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "value_in_email": true
+       },
+       "say": "The value is in your email",
+       "means": "Emails include only fields the customer can already see on the portal."
+      },
+      {
+       "if": [],
+       "then": {
+        "value_in_email": false
+       },
+       "say": "The value is left out",
+       "means": "Fields hidden on the portal are left out of emails."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Only fields marked safe",
+     "rules": [
+      {
+       "if": [
+        [
+         "admin_approved",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "value_in_email": true
+       },
+       "say": "The value is in your email",
+       "means": "A field is emailed only after an admin marks it safe for customers."
+      },
+      {
+       "if": [],
+       "then": {
+        "value_in_email": false
+       },
+       "say": "The value is left out",
+       "means": "Fields not marked safe are left out of emails."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-4685": {
+  "title": "Merge issue feature needed",
+  "votes": 1235,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-4685",
+  "table": {
+   "facts": {
+    "same_person": "both tickets came from the same human",
+    "same_company": "both senders belong to the same company",
+    "agent_ticked": "the agent ticked add this sender"
+   },
+   "results": {
+    "sender_added": "the duplicate's sender can see the kept ticket"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Agent Zoe merges Raj's 2 tickets, sent from 2 email addresses, without ticking add",
+     "facts": {
+      "same_person": true,
+      "same_company": true,
+      "agent_ticked": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Zoe merges coworker Ana's ticket into Ben's about the same printer, without ticking",
+     "facts": {
+      "same_person": false,
+      "same_company": true,
+      "agent_ticked": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Zoe merges outsider Carl's ticket into Dee's about 1 outage, without ticking",
+     "facts": {
+      "same_person": false,
+      "same_company": false,
+      "agent_ticked": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Zoe merges outsider Eve's ticket into Finn's and ticks add",
+     "facts": {
+      "same_person": false,
+      "same_company": false,
+      "agent_ticked": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Zoe merges Gia's 2 tickets and ticks add",
+     "facts": {
+      "same_person": true,
+      "same_company": true,
+      "agent_ticked": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Every sender joins",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "sender_added": true
+       },
+       "say": "You can follow the merged ticket",
+       "means": "Whoever sent the duplicate is added to the ticket that is kept."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Only same company joins",
+     "rules": [
+      {
+       "if": [
+        [
+         "same_company",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "sender_added": true
+       },
+       "say": "You can follow the merged ticket",
+       "means": "The duplicate's sender is added automatically when both belong to the same company."
+      },
+      {
+       "if": [],
+       "then": {
+        "sender_added": false
+       },
+       "say": "Your ticket was closed as duplicate",
+       "means": "Senders from another company are not given access to the kept ticket."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Agent chooses each time",
+     "rules": [
+      {
+       "if": [
+        [
+         "agent_ticked",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "sender_added": true
+       },
+       "say": "You can follow the merged ticket",
+       "means": "The sender is added only when the agent ticks to add them."
+      },
+      {
+       "if": [],
+       "then": {
+        "sender_added": false
+       },
+       "say": "Your ticket was closed as duplicate",
+       "means": "Without the agent's tick, the sender gets no access to the kept ticket."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-12765": {
+  "title": "Canned Responses - Resolution/Transition Screen",
+  "votes": 1180,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-12765",
+  "table": {
+   "facts": {
+    "filled_by": "who already filled the field: nobody, customer or agent",
+    "agent_says_yes": "the agent would confirm replacing it if asked"
+   },
+   "results": {
+    "field_changed": "the canned response writes its value into the field"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Nina's canned reply sets Priority Low, but customer Al already chose High; Nina would not confirm",
+     "facts": {
+      "filled_by": "customer",
+      "agent_says_yes": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Omar's canned reply replaces the agent's Resolution note on Bea's ticket; Omar would confirm",
+     "facts": {
+      "filled_by": "agent",
+      "agent_says_yes": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Pia's canned reply replaces customer Cal's Category; Pia would confirm",
+     "facts": {
+      "filled_by": "customer",
+      "agent_says_yes": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Quinn's canned reply meets an agent's earlier Priority 2; Quinn would not confirm",
+     "facts": {
+      "filled_by": "agent",
+      "agent_says_yes": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Ravi's canned reply fills the empty Resolution field on Dev's ticket",
+     "facts": {
+      "filled_by": "nobody",
+      "agent_says_yes": true
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Fill empty fields only",
+     "rules": [
+      {
+       "if": [
+        [
+         "filled_by",
+         "=",
+         "nobody"
+        ]
+       ],
+       "then": {
+        "field_changed": true
+       },
+       "say": "Field filled in",
+       "means": "A canned response fills only fields that are still empty."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_changed": false
+       },
+       "say": "Your earlier value stays",
+       "means": "A field that already has a value is never replaced."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Always replace",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "field_changed": true
+       },
+       "say": "Field filled in",
+       "means": "A canned response writes its values even over existing ones."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Ask before replacing",
+     "rules": [
+      {
+       "if": [
+        [
+         "filled_by",
+         "=",
+         "nobody"
+        ]
+       ],
+       "then": {
+        "field_changed": true
+       },
+       "say": "Field filled in",
+       "means": "Empty fields are filled without asking."
+      },
+      {
+       "if": [
+        [
+         "agent_says_yes",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "field_changed": true
+       },
+       "say": "Replaced after you confirmed",
+       "means": "An existing value is replaced only after the agent confirms."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_changed": false
+       },
+       "say": "Your earlier value stays",
+       "means": "Without confirmation, the existing value stays."
+      }
+     ]
+    },
+    {
+     "id": "D",
+     "name": "Protect the customer's answers",
+     "rules": [
+      {
+       "if": [
+        [
+         "filled_by",
+         "=",
+         "customer"
+        ]
+       ],
+       "then": {
+        "field_changed": false
+       },
+       "say": "The customer's value stays",
+       "means": "A canned response never replaces what the customer filled in."
+      },
+      {
+       "if": [],
+       "then": {
+        "field_changed": true
+       },
+       "say": "Field filled in",
+       "means": "Empty fields and agent-filled fields are written by the canned response."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-1422": {
+  "title": "Sub-tasks as an applicable issue type for Request Types",
+  "votes": 1143,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-1422",
+  "table": {
+   "facts": {
+    "tagged": "the sub-task has a request type",
+    "change": "what changed: status, reply or note (internal)",
+    "person": "their part in the main request: reporter or participant",
+    "on_subtask": "this person was also added to the sub-task"
+   },
+   "results": {
+    "emailed": "this person gets an email"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "A tagged sub-task moves to Done; participant Hana follows the main request only",
+     "facts": {
+      "tagged": true,
+      "change": "status",
+      "person": "participant",
+      "on_subtask": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "An agent replies on a tagged sub-task; participant Ivan was added to it",
+     "facts": {
+      "tagged": true,
+      "change": "reply",
+      "person": "participant",
+      "on_subtask": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "A tagged sub-task moves to In progress; reporter Jo opened the main request",
+     "facts": {
+      "tagged": true,
+      "change": "status",
+      "person": "reporter",
+      "on_subtask": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "An agent writes an internal note on a tagged sub-task of Kai's request",
+     "facts": {
+      "tagged": true,
+      "change": "note",
+      "person": "reporter",
+      "on_subtask": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "An agent replies on a tagged sub-task; participant Lou was never added to it",
+     "facts": {
+      "tagged": true,
+      "change": "reply",
+      "person": "participant",
+      "on_subtask": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Everyone on main request",
+     "rules": [
+      {
+       "if": [
+        [
+         "tagged",
+         "=",
+         true
+        ],
+        [
+         "change",
+         "!=",
+         "note"
+        ]
+       ],
+       "then": {
+        "emailed": true
+       },
+       "say": "Email: your sub-task was updated",
+       "means": "The reporter and all participants of the main request are emailed about tagged sub-tasks."
+      },
+      {
+       "if": [],
+       "then": {
+        "emailed": false
+       },
+       "say": "No email",
+       "means": "Internal notes and untagged sub-tasks send nothing."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Only the reporter",
+     "rules": [
+      {
+       "if": [
+        [
+         "tagged",
+         "=",
+         true
+        ],
+        [
+         "change",
+         "!=",
+         "note"
+        ],
+        [
+         "person",
+         "=",
+         "reporter"
+        ]
+       ],
+       "then": {
+        "emailed": true
+       },
+       "say": "Email: your sub-task was updated",
+       "means": "Only the reporter of the main request is emailed about tagged sub-tasks."
+      },
+      {
+       "if": [],
+       "then": {
+        "emailed": false
+       },
+       "say": "No email",
+       "means": "Nobody else is emailed about sub-tasks."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Reporter and sub-task followers",
+     "rules": [
+      {
+       "if": [
+        [
+         "tagged",
+         "=",
+         true
+        ],
+        [
+         "change",
+         "!=",
+         "note"
+        ],
+        [
+         "person",
+         "=",
+         "reporter"
+        ]
+       ],
+       "then": {
+        "emailed": true
+       },
+       "say": "Email: your sub-task was updated",
+       "means": "The reporter is always emailed about tagged sub-tasks."
+      },
+      {
+       "if": [
+        [
+         "tagged",
+         "=",
+         true
+        ],
+        [
+         "change",
+         "!=",
+         "note"
+        ],
+        [
+         "on_subtask",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "emailed": true
+       },
+       "say": "Email: your sub-task was updated",
+       "means": "A participant is emailed only if also added to the sub-task."
+      },
+      {
+       "if": [],
+       "then": {
+        "emailed": false
+       },
+       "say": "No email",
+       "means": "Everyone else gets no sub-task email."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-1476": {
+  "title": "Unable to @mention Customer or Request Participant",
+  "votes": 1137,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-1476",
+  "table": {
+   "facts": {
+    "internal": "the comment is an internal note",
+    "role": "the mentioned customer is: reporter, participant or outsider to this request"
+   },
+   "results": {
+    "can_pick": "their name can be chosen after typing @",
+    "can_read": "they can read this comment"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Agent Amy types an internal note and tries to @mention reporter Ben",
+     "facts": {
+      "internal": true,
+      "role": "reporter"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Amy writes a public reply and tries to @mention Cleo, a customer not on the request",
+     "facts": {
+      "internal": false,
+      "role": "outsider"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Amy types an internal note and tries to @mention participant Dot",
+     "facts": {
+      "internal": true,
+      "role": "participant"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Amy writes a public reply and @mentions reporter Eli",
+     "facts": {
+      "internal": false,
+      "role": "reporter"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Amy writes a public reply and @mentions participant Fay",
+     "facts": {
+      "internal": false,
+      "role": "participant"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "No customers in internal notes",
+     "rules": [
+      {
+       "if": [
+        [
+         "internal",
+         "=",
+         false
+        ],
+        [
+         "role",
+         "!=",
+         "outsider"
+        ]
+       ],
+       "then": {
+        "can_pick": true,
+        "can_read": true
+       },
+       "say": "They will see your reply",
+       "means": "Customers on the request can be mentioned in public replies."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_pick": false,
+        "can_read": false
+       },
+       "say": "Name is not in the list",
+       "means": "Internal notes and outsiders offer no customer names."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Mention allowed, note stays private",
+     "rules": [
+      {
+       "if": [
+        [
+         "role",
+         "=",
+         "outsider"
+        ]
+       ],
+       "then": {
+        "can_pick": false,
+        "can_read": false
+       },
+       "say": "Name is not in the list",
+       "means": "Customers not on the request cannot be mentioned."
+      },
+      {
+       "if": [
+        [
+         "internal",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "can_pick": true,
+        "can_read": false
+       },
+       "say": "Mentioned, but they cannot see this",
+       "means": "A customer mentioned in an internal note still cannot read it."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_pick": true,
+        "can_read": true
+       },
+       "say": "They will see your reply",
+       "means": "Customers on the request can be mentioned in public replies."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Public mention adds outsiders",
+     "rules": [
+      {
+       "if": [
+        [
+         "internal",
+         "=",
+         false
+        ]
+       ],
+       "then": {
+        "can_pick": true,
+        "can_read": true
+       },
+       "say": "They will see your reply",
+       "means": "Mentioning any customer in a public reply adds them to the request."
+      },
+      {
+       "if": [],
+       "then": {
+        "can_pick": false,
+        "can_read": false
+       },
+       "say": "Name is not in the list",
+       "means": "Internal notes offer no customer names."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-1914": {
+  "title": "As a user, I would like to add Customer Request Type,  Affected Services  field into Dashboard Gadget",
+  "votes": 1053,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-1914",
+  "table": {
+   "facts": {
+    "services": "how many affected services the ticket lists"
+   },
+   "results": {
+    "times_counted": "how many times the ticket adds to the chart",
+    "row": "where it appears: service, several or none"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Manager Uma's chart includes ticket 12, which lists 2 services: Email and VPN",
+     "facts": {
+      "services": 2
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Uma's chart includes ticket 15, which lists no affected service",
+     "facts": {
+      "services": 0
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Uma's chart includes ticket 20, which lists 3 services",
+     "facts": {
+      "services": 3
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Vic's chart includes ticket 21, which lists 1 service: Payroll",
+     "facts": {
+      "services": 1
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Vic's chart includes Wes's ticket 30, which lists 2 services",
+     "facts": {
+      "services": 2
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Count under every service",
+     "rules": [
+      {
+       "if": [
+        [
+         "services",
+         ">=",
+         3
+        ]
+       ],
+       "then": {
+        "times_counted": 3,
+        "row": "service"
+       },
+       "say": "Counted under 3 services",
+       "means": "A ticket with 3 services is counted once under each."
+      },
+      {
+       "if": [
+        [
+         "services",
+         "=",
+         2
+        ]
+       ],
+       "then": {
+        "times_counted": 2,
+        "row": "service"
+       },
+       "say": "Counted under 2 services",
+       "means": "A ticket with 2 services is counted once under each."
+      },
+      {
+       "if": [
+        [
+         "services",
+         "=",
+         1
+        ]
+       ],
+       "then": {
+        "times_counted": 1,
+        "row": "service"
+       },
+       "say": "Counted under its service",
+       "means": "A ticket with one service is counted under it."
+      },
+      {
+       "if": [],
+       "then": {
+        "times_counted": 1,
+        "row": "none"
+       },
+       "say": "Counted under None",
+       "means": "Tickets without a service are counted under None."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Several get their own row",
+     "rules": [
+      {
+       "if": [
+        [
+         "services",
+         ">=",
+         2
+        ]
+       ],
+       "then": {
+        "times_counted": 1,
+        "row": "several"
+       },
+       "say": "Counted once under Several",
+       "means": "A ticket with more than one service is counted once, in a Several row."
+      },
+      {
+       "if": [
+        [
+         "services",
+         "=",
+         1
+        ]
+       ],
+       "then": {
+        "times_counted": 1,
+        "row": "service"
+       },
+       "say": "Counted under its service",
+       "means": "A ticket with one service is counted under it."
+      },
+      {
+       "if": [],
+       "then": {
+        "times_counted": 1,
+        "row": "none"
+       },
+       "say": "Counted under None",
+       "means": "Tickets without a service are counted under None."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Only first service counts",
+     "rules": [
+      {
+       "if": [
+        [
+         "services",
+         ">=",
+         1
+        ]
+       ],
+       "then": {
+        "times_counted": 1,
+        "row": "service"
+       },
+       "say": "Counted under its first service",
+       "means": "Each ticket is counted once, under the first service listed."
+      },
+      {
+       "if": [],
+       "then": {
+        "times_counted": 0,
+        "row": "none"
+       },
+       "say": "Not in the chart",
+       "means": "Tickets without a service are left out of the chart."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-10908": {
+  "title": "Hide the \"Share With\" Field at Customer Portal Fields",
+  "votes": 1013,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-10908",
+  "table": {
+   "facts": {
+    "hidden": "the Share with field is hidden",
+    "auto_share": "the project setting shares new requests with the company",
+    "picked_share": "the customer chose their company in Share with"
+   },
+   "results": {
+    "company_sees": "coworkers can see the request",
+    "company_emailed": "coworkers get an email"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Share with is hidden, automatic sharing is on, and Gus sends a request; 40 coworkers exist",
+     "facts": {
+      "hidden": true,
+      "auto_share": true,
+      "picked_share": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Share with is hidden, automatic sharing is on, and Hal asks about his salary",
+     "facts": {
+      "hidden": true,
+      "auto_share": true,
+      "picked_share": false
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Share with is hidden, automatic sharing is on, and Ida sends a request; 1 coworker exists",
+     "facts": {
+      "hidden": true,
+      "auto_share": true,
+      "picked_share": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Share with is shown and Jan picks the company of 12 people",
+     "facts": {
+      "hidden": false,
+      "auto_share": false,
+      "picked_share": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Share with is shown and Kit leaves the request unshared",
+     "facts": {
+      "hidden": false,
+      "auto_share": false,
+      "picked_share": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Hidden means private",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "When Share with is hidden, the request is not shared."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Project setting still shares",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [
+        [
+         "hidden",
+         "=",
+         true
+        ],
+        [
+         "auto_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Hiding the field does not stop automatic sharing or its emails."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "Otherwise the request stays private."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Share quietly, no email",
+     "rules": [
+      {
+       "if": [
+        [
+         "picked_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": true
+       },
+       "say": "Shared with your company",
+       "means": "Choosing the company shares the request and emails them."
+      },
+      {
+       "if": [
+        [
+         "hidden",
+         "=",
+         true
+        ],
+        [
+         "auto_share",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "company_sees": true,
+        "company_emailed": false
+       },
+       "say": "Visible to your company, no emails",
+       "means": "With the field hidden, automatic sharing gives access but sends no email."
+      },
+      {
+       "if": [],
+       "then": {
+        "company_sees": false,
+        "company_emailed": false
+       },
+       "say": "Only you can see this",
+       "means": "Otherwise the request stays private."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-1511": {
+  "title": "Allow adding Request Participant field into Request Form in Customer Portal",
+  "votes": 962,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-1511",
+  "table": {
+   "facts": {
+    "who": "the person added is: colleague (same company), outsider (existing customer elsewhere) or new (no account)"
+   },
+   "results": {
+    "added": "the person can see the request",
+    "account_made": "a new account is created for them"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Mara adds pat@othermail.com, who has no account, while creating her request",
+     "facts": {
+      "who": "new"
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Mara adds Noel, a customer from another company, by full email address",
+     "facts": {
+      "who": "outsider"
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Mara adds Oona, a colleague at her company, while creating the request",
+     "facts": {
+      "who": "colleague"
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Raul adds 1 address with a typing mistake, so it matches no account",
+     "facts": {
+      "who": "new"
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Raul adds Sia, who belongs to a different company and has 2 old requests",
+     "facts": {
+      "who": "outsider"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Own company only",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "colleague"
+        ]
+       ],
+       "then": {
+        "added": true,
+        "account_made": false
+       },
+       "say": "Added to your request",
+       "means": "Customers can add only people from their own company."
+      },
+      {
+       "if": [],
+       "then": {
+        "added": false,
+        "account_made": false
+       },
+       "say": "You cannot add this person",
+       "means": "People outside the company cannot be added."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Any existing customer",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "!=",
+         "new"
+        ]
+       ],
+       "then": {
+        "added": true,
+        "account_made": false
+       },
+       "say": "Added to your request",
+       "means": "Customers can add anyone who already has an account by full email."
+      },
+      {
+       "if": [],
+       "then": {
+        "added": false,
+        "account_made": false
+       },
+       "say": "No account found for that address",
+       "means": "People without an account cannot be added."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Any email, invite newcomers",
+     "rules": [
+      {
+       "if": [
+        [
+         "who",
+         "=",
+         "new"
+        ]
+       ],
+       "then": {
+        "added": true,
+        "account_made": true
+       },
+       "say": "Invitation sent and added",
+       "means": "Adding an unknown email creates an account and invites that person."
+      },
+      {
+       "if": [],
+       "then": {
+        "added": true,
+        "account_made": false
+       },
+       "say": "Added to your request",
+       "means": "Anyone with an account can be added."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-328": {
+  "title": "Allow Assignee to be Shown on Customer Portal",
+  "votes": 906,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-328",
+  "table": {
+   "facts": {
+    "replied": "the assigned agent has replied to the customer",
+    "agent_hides": "the agent chose to keep their name private"
+   },
+   "results": {
+    "customer_sees": "what the customer sees of the agent: full, first or nothing"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Tara is assigned Uri's ticket 5 minutes ago, has not replied, and keeps default privacy",
+     "facts": {
+      "replied": false,
+      "agent_hides": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Vera chose to hide their name and has replied to customer Will",
+     "facts": {
+      "replied": true,
+      "agent_hides": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Xan has replied once to customer Yara and keeps default privacy",
+     "facts": {
+      "replied": true,
+      "agent_hides": false
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Zed, who hides their name, is assigned Abe's ticket and has not replied",
+     "facts": {
+      "replied": false,
+      "agent_hides": true
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Bo takes over Cy's 3-day-old ticket and has not replied yet",
+     "facts": {
+      "replied": false,
+      "agent_hides": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Full name at once",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "customer_sees": "full"
+       },
+       "say": "Your agent's full name shows",
+       "means": "The customer sees the assignee's full name as soon as the ticket is assigned."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Name after first reply",
+     "rules": [
+      {
+       "if": [
+        [
+         "replied",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "customer_sees": "full"
+       },
+       "say": "Your agent's full name shows",
+       "means": "The assignee's name appears once that agent has replied."
+      },
+      {
+       "if": [],
+       "then": {
+        "customer_sees": "nothing"
+       },
+       "say": "No agent name yet",
+       "means": "Before the first reply, no assignee is shown."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "First name only",
+     "rules": [
+      {
+       "if": [],
+       "then": {
+        "customer_sees": "first"
+       },
+       "say": "Your agent's first name shows",
+       "means": "Customers see only the assignee's first name."
+      }
+     ]
+    },
+    {
+     "id": "D",
+     "name": "Agent may hide",
+     "rules": [
+      {
+       "if": [
+        [
+         "agent_hides",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "customer_sees": "nothing"
+       },
+       "say": "No agent name shown",
+       "means": "An agent can keep their name hidden from customers."
+      },
+      {
+       "if": [],
+       "then": {
+        "customer_sees": "full"
+       },
+       "say": "Your agent's full name shows",
+       "means": "Otherwise the customer sees the assignee's full name."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "JSDCLOUD-5746": {
+  "title": "Change the customer e-mail address ",
+  "votes": 803,
+  "link": "https://jira.atlassian.com/browse/JSDCLOUD-5746",
+  "table": {
+   "facts": {
+    "confirmed": "the customer clicked a confirm link at the new address",
+    "address_taken": "the new address already belongs to another account"
+   },
+   "results": {
+    "emails_go_to": "where ticket emails go: new or old address",
+    "accounts_joined": "the two accounts and their tickets become one"
+   },
+   "situations": [
+    {
+     "id": "s1",
+     "text": "Admin changes Dee's address; Dee has 4 open tickets and has not clicked confirm",
+     "facts": {
+      "confirmed": false,
+      "address_taken": false
+     }
+    },
+    {
+     "id": "s2",
+     "text": "Admin gives Eli an address that already has its own account with 2 tickets",
+     "facts": {
+      "confirmed": false,
+      "address_taken": true
+     }
+    },
+    {
+     "id": "s3",
+     "text": "Fen confirms a new address that already has another account",
+     "facts": {
+      "confirmed": true,
+      "address_taken": true
+     }
+    },
+    {
+     "id": "s4",
+     "text": "Admin changes Gil's address, and Gil clicks the confirm link 1 hour later",
+     "facts": {
+      "confirmed": true,
+      "address_taken": false
+     }
+    },
+    {
+     "id": "s5",
+     "text": "Admin mistypes Hope's new address by 1 letter, so nobody confirms it",
+     "facts": {
+      "confirmed": false,
+      "address_taken": false
+     }
+    }
+   ],
+   "readings": [
+    {
+     "id": "A",
+     "name": "Changes at once",
+     "rules": [
+      {
+       "if": [
+        [
+         "address_taken",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "emails_go_to": "old",
+        "accounts_joined": false
+       },
+       "say": "That address is already in use",
+       "means": "An address that another account uses is refused."
+      },
+      {
+       "if": [],
+       "then": {
+        "emails_go_to": "new",
+        "accounts_joined": false
+       },
+       "say": "Address changed",
+       "means": "The admin's change takes effect immediately and tickets stay with the customer."
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Customer confirms first",
+     "rules": [
+      {
+       "if": [
+        [
+         "address_taken",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "emails_go_to": "old",
+        "accounts_joined": false
+       },
+       "say": "That address is already in use",
+       "means": "An address that another account uses is refused."
+      },
+      {
+       "if": [
+        [
+         "confirmed",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "emails_go_to": "new",
+        "accounts_joined": false
+       },
+       "say": "New address confirmed",
+       "means": "The change takes effect once the customer confirms the new address."
+      },
+      {
+       "if": [],
+       "then": {
+        "emails_go_to": "old",
+        "accounts_joined": false
+       },
+       "say": "Waiting for the customer to confirm",
+       "means": "Until confirmed, emails keep going to the old address."
+      }
+     ]
+    },
+    {
+     "id": "C",
+     "name": "Change now, join duplicates",
+     "rules": [
+      {
+       "if": [
+        [
+         "address_taken",
+         "=",
+         true
+        ]
+       ],
+       "then": {
+        "emails_go_to": "new",
+        "accounts_joined": true
+       },
+       "say": "Accounts joined under new address",
+       "means": "If the new address has an account, both accounts and their tickets are joined."
+      },
+      {
+       "if": [],
+       "then": {
+        "emails_go_to": "new",
+        "accounts_joined": false
+       },
+       "say": "Address changed",
+       "means": "The admin's change takes effect immediately."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

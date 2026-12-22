@@ -1,8 +1,32 @@
-# The test behind the numbers
+# The tests behind the numbers
+
+There are four, and each one can be run again without an AI:
+
+| Test | Command |
+| --- | --- |
+| Real tickets | `node dev/real-tickets-score.mjs show` |
+| 75 meanings, played through the whole app | `node dev/hunt-test.mjs` |
+| The AI's own tests | `node dev/own-tests.mjs evidence/code` |
+| Cheats and planted mistakes | `node dev/hard-tests.mjs` |
+
+## Real tickets
+
+**Which tickets.** The 12 most-voted open suggestions in each of three public Atlassian projects (JRACLOUD, CONFCLOUD, JSDCLOUD) with a description of 100 to 1,500 characters. We fixed that rule before looking at any of them.
+
+**What happened.** An AI with the same instructions as our Rovo agent wrote 111 versions, about three for each ticket, with about five everyday cases. The app accepted all 36 at the first try. Then three AIs that couldn't see each other, two Claude Sonnet and one Claude Opus, built every ticket from its text alone.
+
+| Result | Count |
+| --- | --- |
+| Tickets where the three builds did different things in at least one case | 15 of 36 |
+| Cases where they did | 32 of 181 |
+
+**Limits.** An AI chose the cases, and it looked for ones where builders might differ. The three builders are from one family of models, so they tend to guess alike. Only titles, votes and links are kept in `real-tickets/tickets.json`; the full texts are on Atlassian's tracker.
+
+## The 75 meanings
 
 Claude Sonnet 5.6 wrote small JavaScript programs from this app's own briefs. The app's own check then ran them. Nothing in the programs was edited.
 
-## The first test: the listed cases
+### The first test: the listed cases
 
 Each request comes with 5 or 6 cases. A program is right here if it does what was meant in all of them.
 
@@ -24,7 +48,7 @@ Each request comes with 5 or 6 cases. A program is right here if it does what wa
 
 Counted case by case, in the 335 cases nobody had tapped: 67% right from the request alone, 80% with the tapped answers. In the 215 of those where the versions differ: 51% and 72%.
 
-## The stricter test: every case the app can try
+### The stricter test: every case the app can try
 
 After a program passes every answer, the app runs it on more cases around the known ones: 10 to 1,450 of them, usually about 90. Here a program is right only if it does what was meant in all of them. Differences that only show up in cases with a zero in them, such as "no refund" for someone who paid nothing, are listed separately and count as right.
 
@@ -34,12 +58,36 @@ After a program passes every answer, the app runs it on more cases around the kn
 | First program with the tapped answers | 31 of 75 | |
 | After a second try for the ones the sealed answer caught | 45 of 75 | 28 of 75 |
 | After the app asked about the cases it found | 63 of 75 | 0 of 75 |
+| After someone confirmed the whole rule for the 12 that still failed | 75 of 75 | 0 of 75 |
 
 - The app had something to ask for 28 of the 75 meanings: once for 18, twice for 4 and three times for 6.
-- The 12 that are still wrong are shown as failing. We stopped after two new programs for each.
-- 9 of the 63 differ only in cases with a zero in them. The app says so.
+- The 12 that were still wrong after two new programs each were shown as failing. Then the person confirms the whole rule in plain words, and the builder gets it. It's no surprise that this works: the rule leaves nothing to guess.
+- 9 of the 75 differ only in cases with a zero in them. The app says so.
 - Finding these differences is no surprise: the meanings in this test are the versions themselves, so the app compares the code with the right thing. With real people it only works if the version they tapped is what they meant.
 - After these programs were written, we shortened the names of some inputs in the found cases. The `.txt` files show what Claude really read.
+
+## The AI's own tests
+
+The same AI got its brief and its own program back and wrote the 6 tests it would ship with it. For the 22 programs built a second time, these are the tests of the second one. A program counts as wrong if it differs from what was meant in any of 3,000 random cases without a zero in them, so this doesn't rely on the app's own search.
+
+| Result | Count |
+| --- | --- |
+| Wrong programs | 30 of 75 |
+| Wrong programs that passed all 6 of their own tests | 28 of 30 |
+| Wrong programs with a test that expects the mistake | 22 of 30 |
+| Wrong programs the app found | 30 of 30 |
+
+The AI couldn't have known better: the request leaves the answer open. That is why its tests can't find this.
+
+## Cheats and planted mistakes
+
+| Wrong programs | Made | Passed the visible answers | Passed the sealed one too | Passed the search |
+| --- | --- | --- | --- | --- |
+| Repeat the answers they were shown, and the last one for everything else | 69 | 69 | 36 | 0 |
+| Repeat the answers they were shown, and hide another version behind them | 201 | 201 | 78 | 0 |
+| Right programs with one small mistake planted in them | 830 | 377 | 291 | 0 |
+
+Programs that turned out to do what was meant, or that only differ in cases with a zero, aren't counted. No AI is involved, so everyone gets the same numbers. The first run let 4 planted mistakes through, all of them about having exactly one day left. The search now always tries a one, and these are the numbers after that.
 
 ## Run it again
 
