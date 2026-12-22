@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild ui/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=static/main/main.js",
     "dev": "esbuild dev/main.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dev/out/main.js",
-    "test": "node --test src/*.test.js"
+    "test": "node --test --test-randomize src/*.test.js"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

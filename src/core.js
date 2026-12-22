@@ -23,7 +23,9 @@ export function shape(t) {
   if (!t.results || !Object.keys(t.results).length) e.push('results is missing.');
   if (!Array.isArray(t.situations) || t.situations.length < 2 || t.situations.length > 8) e.push('Give 2 to 8 situations.');
   if (!Array.isArray(t.readings) || t.readings.length < 1 || t.readings.length > 5) e.push('Give 1 to 5 readings.');
-  if (e.length) return e;
+  for (const [what, o] of [['facts', t.facts], ['results', t.results]]) for (const k of Object.keys(o || {})) if (!/^[A-Za-z_]\w{0,39}$/.test(k)) e.push(`The name ${k.slice(0, 40)} in ${what} must be one short word, such as hours_before.`); else if (!str(o[k], 300)) e.push(`${k} in ${what} needs a short text that says what it means.`);
+  if ([t.situations, t.readings].some((l) => Array.isArray(l) && l.some((x) => !x || typeof x !== 'object'))) e.push('Every situation and every reading must be an object.');
+  if (e.length) return [...new Set(e)].slice(0, 8);
   const facts = Object.keys(t.facts), results = Object.keys(t.results), ids = new Set();
   for (const s of t.situations) {
     if (!str(s.id, 12) || ids.has(s.id)) e.push('Every situation needs its own id.'); ids.add(s.id);
@@ -35,6 +37,7 @@ export function shape(t) {
     if (!str(r.id, 12) || rid.has(r.id)) e.push('Every reading needs its own id.'); rid.add(r.id);
     if (!Array.isArray(r.rules) || !r.rules.length || r.rules.length > 12) { e.push(`Reading ${r.id} needs 1 to 12 rules.`); continue; }
     for (const x of r.rules) {
+      if (!x || typeof x !== 'object') { e.push(`Reading ${r.id} has an empty rule.`); continue; }
       if (!Array.isArray(x.if) || x.if.some((c) => !Array.isArray(c) || c.length !== 3 || !facts.includes(c[0]) || !OPS.has(c[1]) || !plain(c[2]))) e.push(`Reading ${r.id} has a condition that can't be read. Use [fact, sign, value].`);
       if (!x.then || results.some((k) => !own(x.then, k) || !plain(x.then[k])) || Object.keys(x.then).some((k) => !results.includes(k))) e.push(`Every rule in reading ${r.id} must set exactly these results: ${results.join(', ')}.`);
       if (!str(x.say, 140) || !str(x.means, 320)) e.push(`Every rule in reading ${r.id} needs say and means.`);
@@ -80,14 +83,17 @@ export function toSeal(t, all, done, chosen) {
   return best;
 }
 
+// A whole number or one with a decimal point, on its own.
+export const NUMBER = /(?<![\d.])\d+(?:\.\d+)?(?![\d]|\.\d)/g;
 // Numbers in the rules that the request never mentions are the AI's guess, so people can change them.
 export function guesses(reading, text, numbers = {}) {
   const ns = [...new Set(reading.rules.flatMap((x) => x.if).filter((c) => typeof c[2] === 'number').map((c) => c[2]))];
-  return ns.filter((n) => !new RegExp(`(^|\\D)${n}(\\D|$)`).test(text) && reading.rules.some((x) => new RegExp(`\\b${n}\\b`).test(x.means))).map((n) => ({ from: n, now: numbers[n] ?? n, set: own(numbers, String(n)) }));
+  const says = (s, n) => (String(s).match(NUMBER) || []).includes(String(n));
+  return ns.filter((n) => !says(text, n) && reading.rules.some((x) => says(x.means, n))).map((n) => ({ from: n, now: numbers[n] ?? n, set: own(numbers, String(n)) }));
 }
 export function withNumbers(reading, numbers = {}) {
   if (!Object.keys(numbers).length) return reading;
-  const say = (s) => String(s).replace(/\b\d+\b/g, (n) => numbers[n] ?? n);
+  const say = (s) => String(s).replace(NUMBER, (n) => numbers[n] ?? n);
   return { ...reading, rules: reading.rules.map((x) => ({ ...x, if: x.if.map(([f, o, v]) => [f, o, typeof v === 'number' && own(numbers, String(v)) ? numbers[v] : v]), means: say(x.means), say: say(x.say) })) };
 }
 
@@ -104,7 +110,7 @@ export function describe(t, readings, s, then) {
 // Plays finished work against the taps. A case nobody tapped is never judged.
 export function check(taps, outcomes) {
   const rows = taps.map((p) => ({ tap: p.id, sid: p.sid, sealed: !!p.sealed, ok: p.then ? [p.then, ...(p.also || [])].some((x) => same(x, outcomes?.[p.sid])) : null, got: outcomes?.[p.sid] ?? null }));
-  return { rows, pass: rows.length > 0 && rows.every((r) => r.ok !== false), failedSealed: rows.some((r) => r.sealed && r.ok === false), failedOpen: rows.some((r) => !r.sealed && r.ok === false) };
+  return { rows, pass: rows.some((r) => r.ok) && rows.every((r) => r.ok !== false), nothing: rows.every((r) => r.ok === null), failedSealed: rows.some((r) => r.sealed && r.ok === false), failedOpen: rows.some((r) => !r.sealed && r.ok === false) };
 }
 
 // Everything a version might do when some details of the case are unknown.
@@ -131,22 +137,24 @@ export function clashes(t, reading, decisions) {
 // Looks for a case where finished code and the version people chose part ways. It starts from the cases people know, then changes one thing at a time, then two,
 // around every limit in the rule and every number in the code. It returns the difference closest to a case people know, and one with a zero in it only when there is no other:
 // for someone who paid nothing, a full refund and no refund are the same thing.
-export function hunt(t, reading, run, inCode = [], skip = () => false, most = 1500) {
-  const base = t.situations.filter((s) => !/^(own|hunt)\d/.test(s.id)), keys = Object.keys(t.facts), conds = reading.rules.flatMap((x) => x.if), seen = new Set(), out = { tried: 0, differ: 0, found: null, zero: false };
+export function hunt(t, reading, run, inCode = [], skip = () => false, most = 1500, clock = Date.now) {
+  const base = t.situations.filter((s) => !/^(own|hunt)\d/.test(s.id)), keys = Object.keys(t.facts), conds = reading.rules.flatMap((x) => x.if), seen = new Set(), out = { tried: 0, differ: 0, skipped: 0, found: null, zero: false }, end = clock() + 5000, full = () => out.tried >= most || (out.tried % 20 === 0 && clock() > end);
   const pool = Object.fromEntries(keys.map((k) => {
     const vals = base.map((s) => s.facts[k]), lims = conds.filter((c) => c[0] === k).map((c) => c[2]); if (typeof vals[0] === 'boolean') return [k, [true, false]]; if (typeof vals[0] !== 'number') return [k, [...new Set([...vals, ...lims])]];
     const all = [...vals, ...lims], whole = all.every(Number.isInteger), least = Math.min(...all), low = least > 0 ? (whole ? 1 : least / 2) : least, high = Math.max(...all) * 2; // a count can always be one, even when nobody gave that example
     return [k, [...new Set([...vals, ...lims, ...[...lims, ...inCode].flatMap((n) => [n - 1, n + 1, n]), ...(whole && least > 1 ? [1] : [])])].filter((n) => n >= low && n <= Math.max(high, low + 1) && (!whole || Number.isInteger(n)))];
   }));
   const look = (s, facts, changed) => {
-    const id = JSON.stringify(keys.map((k) => facts[k])); if (seen.has(id) || out.tried >= most) return; seen.add(id); out.tried++;
+    const id = JSON.stringify(keys.map((k) => facts[k])); if (seen.has(id)) return; seen.add(id); out.tried++;
     const want = play(reading, { facts }); let got; try { got = run(facts); } catch { got = {}; } if (!want || same(want.then, got)) return;
-    const rule = reading.rules.findIndex((x) => fits(x.if, facts)); if (skip({ like: s.id, changed, facts, rule, got })) return; out.differ++;
+    const rule = reading.rules.findIndex((x) => fits(x.if, facts)); if (skip({ like: s.id, changed, facts, rule, got })) { out.skipped++; return; } out.differ++;
     const zero = Object.values(facts).includes(0); if (out.found && (zero || !out.zero)) return; out.zero = zero; out.found = { like: s.id, changed, facts, rule, then: want.then, say: want.say, got };
   };
-  for (const s of base) look(s, { ...s.facts }, []);
-  for (const s of base) for (const k of keys) for (const v of pool[k]) if (v !== s.facts[k]) look(s, { ...s.facts, [k]: v }, [k]);
-  for (const s of base) for (const [i, k] of keys.entries()) for (const j of keys.slice(i + 1)) for (const v of pool[k]) for (const w of pool[j]) if (v !== s.facts[k] && w !== s.facts[j]) look(s, { ...s.facts, [k]: v, [j]: w }, [k, j]);
+  (() => {
+    for (const s of base) look(s, { ...s.facts }, []);
+    for (const s of base) for (const k of keys) for (const v of pool[k]) { if (full()) return; if (v !== s.facts[k]) look(s, { ...s.facts, [k]: v }, [k]); }
+    for (const s of base) for (const [i, k] of keys.entries()) for (const j of keys.slice(i + 1)) for (const v of pool[k]) for (const w of pool[j]) { if (full()) return; if (v !== s.facts[k] && w !== s.facts[j]) look(s, { ...s.facts, [k]: v, [j]: w }, [k, j]); }
+  })();
   out.every = keys.every((k) => typeof base[0].facts[k] !== 'number') && out.tried === keys.reduce((n, k) => n * pool[k].length, 1); // there were so few cases that it tried all of them
   return out;
 }

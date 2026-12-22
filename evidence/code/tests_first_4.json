@@ -1,0 +1,50 @@
+{
+"review": [
+{"x": {"hours_waiting": 80, "work_hours": 24, "quiet_hours": 5, "weekend": false}, "expect": {"nudge": "reviewer and lead"}},
+{"x": {"hours_waiting": 3, "work_hours": 3, "quiet_hours": 3, "weekend": false}, "expect": {"nudge": "nobody"}},
+{"x": {"hours_waiting": 24, "work_hours": 8, "quiet_hours": 24, "weekend": false}, "expect": {"nudge": "reviewer"}},
+{"x": {"hours_waiting": 70, "work_hours": 23, "quiet_hours": 70, "weekend": false}, "expect": {"nudge": "reviewer"}},
+{"x": {"hours_waiting": 25, "work_hours": 1, "quiet_hours": 25, "weekend": true}, "expect": {"nudge": "nobody"}},
+{"x": {"hours_waiting": 100, "work_hours": 30, "quiet_hours": 100, "weekend": true}, "expect": {"nudge": "nobody"}}
+],
+"stale": [
+{"x": {"months_open": 24, "months_quiet": 14, "serious": true, "assigned": false, "warned": false}, "expect": {"bug": "closed"}},
+{"x": {"months_open": 8, "months_quiet": 7, "serious": false, "assigned": false, "warned": false}, "expect": {"bug": "open"}},
+{"x": {"months_open": 20, "months_quiet": 11, "serious": false, "assigned": false, "warned": false}, "expect": {"bug": "open"}},
+{"x": {"months_open": 20, "months_quiet": 12, "serious": false, "assigned": false, "warned": false}, "expect": {"bug": "closed"}},
+{"x": {"months_open": 18, "months_quiet": 15, "serious": false, "assigned": true, "warned": false}, "expect": {"bug": "warned"}},
+{"x": {"months_open": 18, "months_quiet": 15, "serious": false, "assigned": true, "warned": true}, "expect": {"bug": "closed"}}
+],
+"holiday": [
+{"x": {"days_unused": 12, "asked": false}, "expect": {"carried": "nothing", "left_in_july": "nothing"}},
+{"x": {"days_unused": 4, "asked": true}, "expect": {"carried": "all", "left_in_july": "nothing"}},
+{"x": {"days_unused": 5, "asked": true}, "expect": {"carried": "all", "left_in_july": "nothing"}},
+{"x": {"days_unused": 6, "asked": true}, "expect": {"carried": "5 days", "left_in_july": "nothing"}},
+{"x": {"days_unused": 3, "asked": false}, "expect": {"carried": "nothing", "left_in_july": "nothing"}},
+{"x": {"days_unused": 0, "asked": true}, "expect": {"carried": "nothing", "left_in_july": "nothing"}}
+],
+"late": [
+{"x": {"minutes_late": 90, "asked": false}, "expect": {"money_back": "everything"}},
+{"x": {"minutes_late": 10, "asked": true}, "expect": {"money_back": "nothing"}},
+{"x": {"minutes_late": 15, "asked": false}, "expect": {"money_back": "nothing"}},
+{"x": {"minutes_late": 16, "asked": false}, "expect": {"money_back": "delivery fee"}},
+{"x": {"minutes_late": 60, "asked": false}, "expect": {"money_back": "everything"}},
+{"x": {"minutes_late": -15, "asked": true}, "expect": {"money_back": "nothing"}}
+],
+"reminder": [
+{"x": {"hours_until": 40, "texts_sent": 0}, "expect": {"text": "confirm request"}},
+{"x": {"hours_until": 144, "texts_sent": 0}, "expect": {"text": "none"}},
+{"x": {"hours_until": 20, "texts_sent": 1}, "expect": {"text": "reminder"}},
+{"x": {"hours_until": 1, "texts_sent": 0}, "expect": {"text": "reminder"}},
+{"x": {"hours_until": 20, "texts_sent": 2}, "expect": {"text": "none"}},
+{"x": {"hours_until": -3, "texts_sent": 0}, "expect": {"text": "none"}}
+],
+"transfer": [
+{"x": {"amount": 6000, "day_total": 13000, "new_payee": false}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 2000, "day_total": 2000, "new_payee": true}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 15000, "day_total": 15000, "new_payee": false}, "expect": {"status": "held", "checker": "sender"}},
+{"x": {"amount": 9999, "day_total": 9999, "new_payee": false}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 10000, "day_total": 10000, "new_payee": false}, "expect": {"status": "held", "checker": "sender"}},
+{"x": {"amount": 12000, "day_total": 12000, "new_payee": true}, "expect": {"status": "held", "checker": "staff"}}
+]
+}

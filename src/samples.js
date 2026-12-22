@@ -1,12 +1,14 @@
 // Made-up teams, so anyone can try the whole app in a minute without Rovo. One gym, plus a team for each kind of work.
 import { TABLES } from './samples-data.js';
 import { CODE } from './samples-code.js';
+import { TESTS } from './samples-tests.js';
 import { play } from './core.js';
 const who = (...names) => names.map((name) => ({ id: 'sample-' + name.toLowerCase(), name }));
 const GYM = who('Grace', 'Omar', 'Lena'), SOFTWARE = who('Noor', 'Ben', 'Ines'), BUSINESS = who('Ruth', 'Mei', 'Carl'), SPECIAL = who('Amira', 'Jon', 'Vera');
 const base = (team, people, id, label, author, extra = {}) => ({ id, team, label, author: people[author], people, text: TABLES[id].text, table: TABLES[id].table, taps: [], numbers: {}, version: 1, builds: [], ...extra });
 const tapAs = (id, reading, sids, who, when, sealedSid) => [...sids, ...(sealedSid ? [sealedSid] : [])].map((sid) => { const t = TABLES[id].table, s = t.situations.find((x) => x.id === sid), x = play(t.readings.find((r) => r.id === reading), s); return { id: `${id}-${sid}`, sid, text: s.text, facts: s.facts, then: x.then, say: x.say, by: who, at: when, ...(sid === sealedSid ? { sealed: true } : {}) }; });
 export const builds = CODE;
+export const tests = (id, reading, kind) => { const T = TABLES[id].table, named = (o, l) => Object.fromEntries(Object.keys(o).map((k, i) => [k, l[i]])); return TESTS[id]?.[reading]?.[kind]?.map(([x, y]) => ({ x: named(T.facts, x), expect: named(T.results, y) })) || null; };
 export function make({ now }) {
   const ago = (d) => new Date(now().getTime() - d * 864e5).toISOString(), gym = (...a) => base('gym', GYM, ...a), soft = (...a) => base('software', SOFTWARE, ...a), biz = (...a) => base('business', BUSINESS, ...a), pro = (...a) => base('specialist', SPECIAL, ...a);
   return [

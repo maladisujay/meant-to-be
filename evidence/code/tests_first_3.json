@@ -1,0 +1,50 @@
+{
+"booking": [
+{"x": {"hours_before": 2, "paid": 80}, "expect": {"cancelled": true, "refund": "none"}},
+{"x": {"hours_before": 30, "paid": 80}, "expect": {"cancelled": true, "refund": "all"}},
+{"x": {"hours_before": 24, "paid": 60}, "expect": {"cancelled": true, "refund": "all"}},
+{"x": {"hours_before": 23, "paid": 60}, "expect": {"cancelled": true, "refund": "none"}},
+{"x": {"hours_before": 3, "paid": 0}, "expect": {"cancelled": true, "refund": "none"}},
+{"x": {"hours_before": 120, "paid": 0}, "expect": {"cancelled": true, "refund": "none"}}
+],
+"lock": [
+{"x": {"wrong_recent": 12, "wrong_row": 12, "known_device": false}, "expect": {"lock": "call support"}},
+{"x": {"wrong_recent": 12, "wrong_row": 12, "known_device": true}, "expect": {"lock": "email reset"}},
+{"x": {"wrong_recent": 1, "wrong_row": 10, "known_device": false}, "expect": {"lock": "email reset"}},
+{"x": {"wrong_recent": 6, "wrong_row": 6, "known_device": true}, "expect": {"lock": "15 minutes"}},
+{"x": {"wrong_recent": 4, "wrong_row": 4, "known_device": false}, "expect": {"lock": "none"}},
+{"x": {"wrong_recent": 1, "wrong_row": 6, "known_device": true}, "expect": {"lock": "none"}}
+],
+"friday": [
+{"x": {"day": "Friday", "marked_urgent": true, "lead_approved": false, "broken_now": false}, "expect": {"release": "blocked"}},
+{"x": {"day": "Friday", "marked_urgent": true, "lead_approved": false, "broken_now": true}, "expect": {"release": "goes out"}},
+{"x": {"day": "Friday", "marked_urgent": true, "lead_approved": true, "broken_now": false}, "expect": {"release": "goes out"}},
+{"x": {"day": "Friday", "marked_urgent": false, "lead_approved": true, "broken_now": false}, "expect": {"release": "blocked"}},
+{"x": {"day": "Friday", "marked_urgent": false, "lead_approved": false, "broken_now": true}, "expect": {"release": "goes out"}},
+{"x": {"day": "Tuesday", "marked_urgent": false, "lead_approved": false, "broken_now": false}, "expect": {"release": "goes out"}}
+],
+"late": [
+{"x": {"minutes_late": 90, "asked": false}, "expect": {"money_back": "nothing"}},
+{"x": {"minutes_late": 10, "asked": true}, "expect": {"money_back": "nothing"}},
+{"x": {"minutes_late": 15, "asked": true}, "expect": {"money_back": "delivery fee"}},
+{"x": {"minutes_late": 59, "asked": true}, "expect": {"money_back": "delivery fee"}},
+{"x": {"minutes_late": 60, "asked": true}, "expect": {"money_back": "everything"}},
+{"x": {"minutes_late": -15, "asked": true}, "expect": {"money_back": "nothing"}}
+],
+"fridge": [
+{"x": {"temperature": 9, "minutes_warm": 2}, "expect": {"warned": "team"}},
+{"x": {"temperature": 7.5, "minutes_warm": 10}, "expect": {"warned": "team"}},
+{"x": {"temperature": 5, "minutes_warm": 120}, "expect": {"warned": "nobody"}},
+{"x": {"temperature": 7.5, "minutes_warm": 9}, "expect": {"warned": "nobody"}},
+{"x": {"temperature": 8, "minutes_warm": 2}, "expect": {"warned": "nobody"}},
+{"x": {"temperature": 10, "minutes_warm": 45}, "expect": {"warned": "team and manager"}}
+],
+"transfer": [
+{"x": {"amount": 6000, "day_total": 13000, "new_payee": false}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 2000, "day_total": 2000, "new_payee": true}, "expect": {"status": "held", "checker": "staff"}},
+{"x": {"amount": 999, "day_total": 999, "new_payee": true}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 10000, "day_total": 10000, "new_payee": false}, "expect": {"status": "sent", "checker": "none"}},
+{"x": {"amount": 15000, "day_total": 15000, "new_payee": false}, "expect": {"status": "held", "checker": "sender"}},
+{"x": {"amount": 12000, "day_total": 12000, "new_payee": true}, "expect": {"status": "held", "checker": "staff"}}
+]
+}

@@ -1,0 +1,214 @@
+You are a software developer. You got the work requests below and wrote one small JavaScript function for each. Now write the tests you would ship with each function, so your team can trust it.
+
+Rules:
+- Exactly 6 tests for each function. Each has the inputs and the result that is right for the request.
+- Cover the ordinary cases and the edges you think matter most, not only the examples in the brief.
+- Decide what is right from the request and the brief, the way you would in a real code review.
+
+[booking]
+Build this: Let guests cancel a booking.
+
+What people tapped as right:
+- Maya paid £80 and cancels 2 hours before the booking starts. -> Cancelled. Your £80 is not refunded. (You) As values: cancelled = true, refund = none
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"cancelled": …, "refund": …}, …}
+- s1: Maya paid £80 and cancels 2 hours before the booking starts. (hours_before = 2, paid = 80)
+- s2: Tom paid £80 and cancels 30 hours before the booking starts. (hours_before = 30, paid = 80)
+- s3: Ana paid nothing and cancels 3 hours before the booking starts. (hours_before = 3, paid = 0)
+- s4: Raj paid £50 and cancels 10 days, or 240 hours, ahead. (hours_before = 240, paid = 50)
+- s5: Lee paid nothing and cancels 5 days, or 120 hours, ahead. (hours_before = 120, paid = 0)
+- s6: Priya paid £60 and cancels 22 hours before the booking starts. (hours_before = 22, paid = 60)
+- s7: Alex paid £40 and cancels 47 hours before the booking starts. (hours_before = 47, paid = 40)
+
+Inputs:
+- hours_before: hours left before the booking starts
+- paid: pounds the guest already paid
+
+Values you can use:
+- cancelled (whether the booking is cancelled): true, false
+- refund (how much of the payment comes back: all, half, none): all, none, half
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: full refund with at least 24 hours' notice, otherwise none; nothing paid means nothing back.
+  return { cancelled: true, refund: x.hours_before >= 24 && x.paid > 0 ? 'all' : 'none' };
+};
+
+====
+[lock]
+Build this: Lock the account after too many wrong passwords.
+
+What people tapped as right:
+- A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. -> Locked. Call support to open it. (You) As values: lock = call support
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"lock": …}, …}
+- s1: Maya mistypes her password 6 times in ten minutes on her own laptop. (wrong_recent = 6, wrong_row = 6, known_device = true)
+- s2: Tom gets his password wrong 4 times on a brand new phone. (wrong_recent = 4, wrong_row = 4, known_device = false)
+- s3: Raj has mistyped once a day on his computer; today makes 6 without signing in. (wrong_recent = 1, wrong_row = 6, known_device = true)
+- s4: A stranger's computer tries 12 wrong passwords on Priya's account in five minutes. (wrong_recent = 12, wrong_row = 12, known_device = false)
+- s5: Sam types the wrong password 2 times on their usual phone. (wrong_recent = 2, wrong_row = 2, known_device = true)
+
+Inputs:
+- wrong_recent: wrong passwords in a row in the last 15 minutes, counting this one
+- wrong_row: wrong passwords since the last successful sign-in, counting this one
+- known_device: true if this device has signed in to the account before
+
+Values you can use:
+- lock (whether the account is locked and how it opens again): 15 minutes, none, email reset, call support, 30 minutes
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: burst from a strange device needs support; 10 since sign-in needs email reset; 5 quick tries pause 15 minutes.
+  if (!x.known_device && x.wrong_recent >= 10) return { lock: 'call support' };
+  if (x.wrong_row >= 10) return { lock: 'email reset' };
+  return { lock: x.wrong_recent >= 5 ? '15 minutes' : 'none' };
+};
+
+====
+[friday]
+Build this: No releases on Fridays unless it’s urgent.
+
+What people tapped as right:
+- Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. -> Blocked. Friday needs urgent and lead approval. (You) As values: release = blocked
+- Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away. -> Emergency fix sent. (You) As values: release = goes out
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"release": …}, …}
+- s1: Friday: Maya ticks urgent for a new banner her boss wants. Nobody else has approved. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = false)
+- s2: Friday: checkout is broken. Tom ticks urgent on the fix, but the lead is away. (day = Friday, marked_urgent = true, lead_approved = false, broken_now = true)
+- s3: Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken. (day = Friday, marked_urgent = true, lead_approved = true, broken_now = false)
+- s4: Friday: Priya tries to release a spelling fix without ticking urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = false)
+- s5: Friday: sign-in is broken. Alex releases the fix but forgets to tick urgent. (day = Friday, marked_urgent = false, lead_approved = false, broken_now = true)
+- s6: Tuesday: Sam releases a new search page. (day = Tuesday, marked_urgent = false, lead_approved = false, broken_now = false)
+
+Inputs:
+- day: day of the week
+- marked_urgent: true if the person releasing ticked urgent
+- lead_approved: true if the team lead said yes
+- broken_now: true if something customers use is broken and this fixes it
+
+Values you can use:
+- release (whether the release goes out or is blocked): goes out, blocked
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: a fix for something broken always goes; other Friday releases need urgent and lead approval.
+  const ok = x.day !== 'Friday' || x.broken_now || (x.marked_urgent && x.lead_approved);
+  return { release: ok ? 'goes out' : 'blocked' };
+};
+
+====
+[late]
+Build this: Give customers their money back when a delivery is late.
+
+What people tapped as right:
+- Maya's $40 dinner arrives 90 minutes late. She never asks for money back. -> No money comes back. (You) As values: money_back = nothing
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"money_back": …}, …}
+- s1: Maya's $40 dinner arrives 90 minutes late. She never asks for money back. (minutes_late = 90, asked = false)
+- s2: Tom's $25 pizza arrives 10 minutes late, and he asks for money back. (minutes_late = 10, asked = true)
+- s3: Raj's $80 groceries arrive 180 minutes late, and he asks for money back. (minutes_late = 180, asked = true)
+- s4: Priya's $30 parcel arrives 25 minutes late. She says nothing. (minutes_late = 25, asked = false)
+- s5: Sam's $50 flowers arrive 15 minutes early, but Sam still asks for money back. (minutes_late = -15, asked = true)
+
+Inputs:
+- minutes_late: minutes after the promised time (below zero means early)
+- asked: the customer asked for money back
+
+Values you can use:
+- money_back (what is paid back: everything, delivery fee or nothing): everything, nothing, delivery fee
+
+Version 3 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: only on request; 15+ minutes late returns the delivery fee, 60+ returns everything.
+  if (!x.asked || x.minutes_late < 15) return { money_back: 'nothing' };
+  return { money_back: x.minutes_late >= 60 ? 'everything' : 'delivery fee' };
+};
+
+====
+[fridge]
+Build this: Warn us when the vaccine fridge gets too warm.
+
+What people tapped as right:
+- Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. -> Fridge too warm: 9°C. (You) As values: warned = team
+- Tom's clinic fridge has sat at 7.5°C for 10 minutes. -> Fridge getting warm: 7.5°C. (You) As values: warned = team
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"warned": …}, …}
+- s1: Maya leaves the vaccine fridge door open; it reads 9°C for 2 minutes. (temperature = 9, minutes_warm = 2)
+- s2: Tom's clinic fridge has sat at 7.5°C for 10 minutes. (temperature = 7.5, minutes_warm = 10)
+- s3: Raj's pharmacy fridge has been at 10°C for 45 minutes. (temperature = 10, minutes_warm = 45)
+- s4: Priya's vaccine fridge has held a steady 5°C for 120 minutes. (temperature = 5, minutes_warm = 120)
+- s5: Overnight, Sam's vaccine fridge stays at 13°C for 90 minutes. (temperature = 13, minutes_warm = 90)
+
+Inputs:
+- temperature: degrees Celsius inside the fridge
+- minutes_warm: minutes the fridge has stayed at about this temperature
+
+Values you can use:
+- warned (who is warned: nobody, team or team and manager): team, nobody, team and manager
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: above 8°C warns at once (manager too after 30 min); 7°C or more for 10 min warns the team.
+  if (x.temperature > 8) return { warned: x.minutes_warm >= 30 ? 'team and manager' : 'team' };
+  return { warned: x.temperature >= 7 && x.minutes_warm >= 10 ? 'team' : 'nobody' };
+};
+
+====
+[transfer]
+Build this: Hold large transfers for a check.
+
+What people tapped as right:
+- Maya sends her builder $6,000 after sending him $7,000 earlier today. -> Money sent. (You) As values: status = sent, checker = none
+- Tom sends $2,000 to a seller he has never paid before. -> Held. New person, so staff will check. (You) As values: status = held, checker = staff
+
+One more example is sealed. You can’t see it, and your work is checked against it. Where the request leaves something open, say what you chose.
+
+When it’s built, run it on every case below and send back what it did, as JSON. Use the same values as the examples when something doesn’t happen: {"<case>": {"status": …, "checker": …}, …}
+- s1: Maya sends her builder $6,000 after sending him $7,000 earlier today. (amount = 6000, day_total = 13000, new_payee = false)
+- s2: Tom sends $2,000 to a seller he has never paid before. (amount = 2000, day_total = 2000, new_payee = true)
+- s3: Raj sends $15,000 to his landlord, whom he has paid many times. (amount = 15000, day_total = 15000, new_payee = false)
+- s4: Priya sends her friend Alex $200 for dinner, as she often does. (amount = 200, day_total = 200, new_payee = false)
+- s5: Sam sends $12,000 to a car dealer they have never paid before. (amount = 12000, day_total = 12000, new_payee = true)
+
+Inputs:
+- amount: dollars in this transfer
+- day_total: dollars sent today, counting this transfer
+- new_payee: true if the customer has never paid this person before
+
+Values you can use:
+- status (whether the money is sent or held): sent, held
+- checker (who must check before held money goes: none, sender or staff): none, staff, sender
+
+Version 4 of this brief.
+
+The function you wrote for it:
+const build = (x) => {
+  // Chose: $1,000+ to a new payee goes to staff; over $10,000 to a known payee, the sender confirms.
+  if (x.new_payee && x.amount >= 1000) return { status: 'held', checker: 'staff' };
+  if (x.amount > 10000) return { status: 'held', checker: 'sender' };
+  return { status: 'sent', checker: 'none' };
+};
+
+====
+Write one file, evidence/code/tests_first_3.json, with one JSON object. Its keys are the words in square brackets, and each value is a list of 6 tests:
+{"<name>": [{"x": {<inputs>}, "expect": {<every result>}}, …], …}
