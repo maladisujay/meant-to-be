@@ -81,6 +81,7 @@ After a program passes every answer, the app runs it on more cases around the kn
 - 9 of the 75 differ only in cases with a zero in them. The app says so.
 - Finding these differences is no surprise: the meanings in this test are the versions themselves, so the app compares the code with the right thing. With real people it only works if the version they tapped is what they meant.
 - After these programs were written, we shortened the names of some inputs in the found cases. The `.txt` files show what Claude really read.
+- We also changed one person's name later. The files here say Raj where the app, the README and the film say Jay. Nothing else about those cases changed.
 
 ## The AI's own tests
 

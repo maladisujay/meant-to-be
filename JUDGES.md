@@ -15,7 +15,7 @@ Open **Apps > Meant To Be** in Jira. If Jira asks to **allow access**, say yes: 
 | Tap **I meant this** under "Your £80 is not refunded" | One more answer, about to be sealed |
 | **Yes, seal it**, then **Let Claude build it** | Claude's code is right where it could see the answer and wrong where it couldn't. All 6 of its own tests pass |
 | **48 is right. Tell the builder**, then build again | It does what was meant |
-| Open "Managers should approve expenses over £500". Tap "Accepted. No approval needed." twice, seal, build | **Every answer is right. Then the app finds Raj** |
+| Open "Managers should approve expenses over £500". Tap "Accepted. No approval needed." twice, seal, build | **Every answer is right. Then the app finds Jay** |
 
 In the samples, Claude Sonnet 5.6 wrote the versions and the code beforehand, and they're saved so that everyone sees the same thing. The app really runs that code each time. On your own tickets, Rovo writes both while you watch.
 

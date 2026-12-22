@@ -1,10 +1,10 @@
 # Meant To Be
 
-**Claude's code passed every check, and all six of its own tests. Then this app found Raj.**
+**Claude's code passed every check, and all six of its own tests. Then this app found Jay.**
 
-The ticket said "Managers should approve expenses over £500." Raj claims a £750 flight while his manager is on holiday. In the version the team chose, it waits. Claude's code sends it to another manager. The ticket never said which, so Claude decided alone, and one of its own tests expects that same choice. Nobody would have known. The app found it and asks.
+The ticket said "Managers should approve expenses over £500." Jay claims a £750 flight while his manager is on holiday. In the version the team chose, it waits. Claude's code sends it to another manager. The ticket never said which, so Claude decided alone, and one of its own tests expects that same choice. Nobody would have known. The app found it and asks.
 
-![The app shows Raj's case: the version you chose waits, and Claude's code sends it to another manager](docs/found.png)
+![The app shows Jay's case: the version you chose waits, and Claude's code sends it to another manager](docs/found.png)
 
 This Jira app **runs the code an AI wrote**, compares it with what the person who asked really meant, and shows the nearest case where the two part ways. Nobody has to write a specification or read code. You tap the result you meant.
 

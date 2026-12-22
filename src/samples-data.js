@@ -37,7 +37,7 @@ export const TABLES = {
     },
     {
      "id": "s4",
-     "text": "Raj paid £50 and cancels 10 days, or 240 hours, ahead.",
+     "text": "Jay paid £50 and cancels 10 days, or 240 hours, ahead.",
      "facts": {
       "hours_before": 240,
       "paid": 50
@@ -557,7 +557,7 @@ export const TABLES = {
     },
     {
      "id": "s2",
-     "text": "Raj filled a basket on his laptop, signs in on his phone 2 days later.",
+     "text": "Jay filled a basket on his laptop, signs in on his phone 2 days later.",
      "facts": {
       "days_away": 2,
       "same_device": false,
@@ -997,7 +997,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Mei, not in finance, mentions the 12-person finance group; Raj can view the page.",
+     "text": "Mei, not in finance, mentions the 12-person finance group; Jay can view the page.",
      "facts": {
       "group_size": 12,
       "can_view": true,
@@ -1314,7 +1314,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj has mistyped once a day on his computer; today makes 6 without signing in.",
+     "text": "Jay has mistyped once a day on his computer; today makes 6 without signing in.",
      "facts": {
       "wrong_recent": 1,
       "wrong_row": 6,
@@ -1514,7 +1514,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Friday: Raj's lead approves his urgent weekend sale discount. Nothing is broken.",
+     "text": "Friday: Jay's lead approves his urgent weekend sale discount. Nothing is broken.",
      "facts": {
       "day": "Friday",
       "marked_urgent": true,
@@ -1760,7 +1760,7 @@ export const TABLES = {
     },
     {
      "id": "s2",
-     "text": "Raj asked Priya 26 hours ago, 10 of them working hours. No reply yet.",
+     "text": "Jay asked Priya 26 hours ago, 10 of them working hours. No reply yet.",
      "facts": {
       "hours_waiting": 26,
       "work_hours": 10,
@@ -1790,7 +1790,7 @@ export const TABLES = {
     },
     {
      "id": "s5",
-     "text": "Priya asked Raj for a review 3 hours ago on a Wednesday.",
+     "text": "Priya asked Jay for a review 3 hours ago on a Wednesday.",
      "facts": {
       "hours_waiting": 3,
       "work_hours": 3,
@@ -1976,7 +1976,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's minor bug is 30 months old; the last comment was 4 months ago.",
+     "text": "Jay's minor bug is 30 months old; the last comment was 4 months ago.",
      "facts": {
       "months_open": 30,
       "months_quiet": 4,
@@ -2223,7 +2223,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj has £60 of garden tools and enters a £5 off code.",
+     "text": "Jay has £60 of garden tools and enters a £5 off code.",
      "facts": {
       "full_price": 60,
       "after_code": 55,
@@ -2443,7 +2443,7 @@ export const TABLES = {
     },
     {
      "id": "s4",
-     "text": "Raj last ordered 2 months ago and orders coffee this month.",
+     "text": "Jay last ordered 2 months ago and orders coffee this month.",
      "facts": {
       "has_ordered": true,
       "ordered_before_month": true,
@@ -2762,7 +2762,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj claims a £750 flight while his manager is away on holiday.",
+     "text": "Jay claims a £750 flight while his manager is away on holiday.",
      "facts": {
       "claim_total": 750,
       "biggest_item": 750,
@@ -2812,7 +2812,7 @@ export const TABLES = {
     },
     {
      "id": "s8",
-     "text": "Raj claims a £510 phone and a £20 case while their manager is away.",
+     "text": "Jay claims a £510 phone and a £20 case while their manager is away.",
      "facts": {
       "claim_total": 530,
       "biggest_item": 510,
@@ -3044,7 +3044,7 @@ export const TABLES = {
     },
     {
      "id": "s4",
-     "text": "Raj has 3 unused days at year end and did not ask to keep them.",
+     "text": "Jay has 3 unused days at year end and did not ask to keep them.",
      "facts": {
       "days_unused": 3,
       "asked": false
@@ -3210,7 +3210,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's $80 groceries arrive 180 minutes late, and he asks for money back.",
+     "text": "Jay's $80 groceries arrive 180 minutes late, and he asks for money back.",
      "facts": {
       "minutes_late": 180,
       "asked": true
@@ -3416,7 +3416,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's $450 invoice is 20 days overdue. One reminder went out 8 days ago.",
+     "text": "Jay's $450 invoice is 20 days overdue. One reminder went out 8 days ago.",
      "facts": {
       "paid": false,
       "days_past_due": 20,
@@ -3759,7 +3759,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's pharmacy fridge has been at 10°C for 45 minutes.",
+     "text": "Jay's pharmacy fridge has been at 10°C for 45 minutes.",
      "facts": {
       "temperature": 10,
       "minutes_warm": 45
@@ -3978,7 +3978,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's eye test is 20 hours away. He has had one text.",
+     "text": "Jay's eye test is 20 hours away. He has had one text.",
      "facts": {
       "hours_until": 20,
       "texts_sent": 1
@@ -4283,7 +4283,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's part measures 0.2 mm off both times. Up to 0.5 mm is allowed.",
+     "text": "Jay's part measures 0.2 mm off both times. Up to 0.5 mm is allowed.",
      "facts": {
       "off_mm": 0.2,
       "second_off_mm": 0.2
@@ -4465,7 +4465,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj sends $15,000 to his landlord, whom he has paid many times.",
+     "text": "Jay sends $15,000 to his landlord, whom he has paid many times.",
      "facts": {
       "amount": 15000,
       "day_total": 15000,
@@ -4690,7 +4690,7 @@ export const TABLES = {
     },
     {
      "id": "s3",
-     "text": "Raj's car is 200 miles past its service mileage, 100 days before the date. Nothing booked.",
+     "text": "Jay's car is 200 miles past its service mileage, 100 days before the date. Nothing booked.",
      "facts": {
       "days_left": 100,
       "miles_left": -200,
