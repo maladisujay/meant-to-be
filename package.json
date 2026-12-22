@@ -2,6 +2,7 @@
   "name": "meant-to-be",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "build": "esbuild ui/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=static/main/main.js",
     "dev": "esbuild dev/main.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dev/out/main.js",

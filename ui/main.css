@@ -339,6 +339,7 @@ p {
   box-shadow: var(--shade);
   position: sticky;
   top: 18px;
+  overflow-wrap: anywhere;
 }
 .ticket > small,
 .ticket .link {

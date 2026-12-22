@@ -86,8 +86,12 @@ The other 12 are shown as failing, never as done. For those, someone confirms th
 - **No hidden numbers.** When an AI writes "high engagement" and means 70 or more, the app puts the 70 into the sentence and says the request never gave it, so someone can confirm or change it.
 - An agent hears the sealed result once per brief and never hears what the search found, so it can't work out the answer by trying again and again.
 - **Two people can answer at the same instant** without overwriting each other. When Jira is too busy to answer, the app waits, tries again and then says so.
-- 70 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
+- 72 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
 
 ## Earlier work
 
 [ClarifyGPT](https://arxiv.org/abs/2310.10996) and [TiCoder](https://arxiv.org/abs/2404.10100) ask programmers about unclear code with tests, and [DeCon](https://arxiv.org/html/2501.02901v1) finds wrong tests that an AI wrote. This app brings the idea to people who don't read code. It adds the sealed answer, the search of the finished code and the team's memory.
+
+## Privacy and licence
+
+The app only reads Jira and keeps its data on your own Atlassian site. [PRIVACY.md](PRIVACY.md) says exactly what it keeps. The code is under the [MIT licence](LICENSE).
