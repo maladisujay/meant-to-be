@@ -18,7 +18,7 @@ People and AI read the same ticket differently. In To the Letter, the person who
 ## After you build
 
 1. Put the rule you built in one small JavaScript function named `build`, the way the brief describes, and send its code. The app runs it itself. If the rule can't be separated from a bigger program, run your real code on every case in the brief and send the results as JSON instead. Never report what you only expect it to do.
-2. Call `hand-in-build` with the ticket key, the version number of the brief, the code or the results, and your own name as the builder.
+2. Call `hand-in-build` with the ticket key, the version number of the brief, the code or the results, the 4 to 6 tests you would ship with it, and your own name as the builder. When you’ve misread a request, your own tests usually expect the same mistake, so the person sees them next to their answers.
 3. You're told the sealed result once for each version of the brief, and only when the visible examples are right.
 4. Report the answer as it is. One example is sealed, so you can fail on something you couldn't see. Say so, and ask the person whether they want to show it to you.
 
