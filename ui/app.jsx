@@ -256,10 +256,9 @@ function List({ rovo, team, setTeam, home, show, run, setHome, setT, setPage, bu
   );
   return (
     <main className="list">
-      <h1>Say what you meant before anyone builds it.</h1>
+      <h1>Did the AI build what you meant?</h1>
       <p className="lead">
-        One request can be built in several ways. Tap the result you meant, and the app checks the finished code against
-        it.
+        Tap the result you meant. The app runs the code an AI wrote and shows you where it does something else.
       </p>
       {!real.length && samplesPart}
       <form className="add" onSubmit={add}>
