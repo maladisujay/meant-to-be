@@ -25,6 +25,8 @@ With another minute:
 - **Your own ticket.** Type its number, press **Ask Rovo to write them**, answer, then **Ask Rovo to build it**.
 - **What we meant.** Search for "refund" to see who decided it, when and why.
 
+**With your own AI.** Claude Code and other AIs can use the app through Atlassian MCP. [Four steps](README.md#use-it-from-claude-code-or-another-ai), and [what happened when we did it on a real library](evidence/real-project/README.md).
+
 **No Jira at hand?** Run `npm ci && npm run try` and open http://localhost:8790. It's the same app with the same samples, without Rovo and your own tickets.
 
 ## Where each criterion shows

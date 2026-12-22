@@ -43,6 +43,25 @@ Somebody asked an open-source library to say "Yesterday" instead of "a day ago".
 
 We put it into Jira. Claude Code read it through the app's Atlassian MCP tools and wrote four versions. We tapped our answers and sealed one more, and Claude Code changed the real library. **Its results matched every answer at the first try, including the sealed one, and all 126 of the library's own tests still pass.** [Everything it wrote, and what this doesn't show](evidence/real-project/README.md).
 
+## Use it from Claude Code, or another AI
+
+The app offers its six actions as Atlassian MCP tools, so an AI outside Jira can use them too. These are the steps we used with Claude Code:
+
+1. **Switch the tools on.** A site administrator opens [admin.atlassian.com](https://admin.atlassian.com), then **Apps > Sites**, your site, **Connected apps**, **Meant To Be**, **Details** and **Tools**, and turns on **Expose tools to MCP-compatible apps**.
+2. **Connect.**
+
+   ```bash
+   claude mcp add --transport http meant-to-be https://mcp.atlassian.com/forge/47f4286d-6594-4d28-a9fe-5981a9e7e653
+   claude mcp login meant-to-be
+   ```
+
+   The second line opens Atlassian's sign-in page. Choose the same site there.
+
+3. **Add the skill.** Copy [`skills/meant-to-be`](skills/meant-to-be/SKILL.md) into `.claude/skills/` in your project. It tells the AI when to ask, when to wait for a person and how to hand in its work.
+4. **Start a new session** and say: "Build ABC-12 with the meant-to-be skill", with your own ticket's number.
+
+The AI writes the versions and then waits. You tap in Jira. When you say so, it builds, hands in its work and hears whether that is what you meant. It never sees the sealed answer.
+
 ## Live in Jira, with Rovo
 
 "Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. We hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. We tapped one and sealed another answer, and Rovo wrote the code.
