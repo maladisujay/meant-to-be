@@ -880,7 +880,7 @@ function Seal({ T, act, busy }) {
     done = async (way) => {
       setShut(true);
       await new Promise((r) =>
-        setTimeout(r, globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches ? 0 : 700),
+        setTimeout(r, globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches ? 0 : 850),
       );
       if (!(await act('seal', { sid: q.sid, way }))) setShut(false);
     };
@@ -899,6 +899,20 @@ function Seal({ T, act, busy }) {
         copy.
       </p>
       <div className={shut ? 'envelope shut' : 'envelope'}>
+        <span className="wax" aria-hidden="true">
+          <svg
+            viewBox="0 0 100 100"
+            width="34"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="10"
+            strokeLinecap="round"
+          >
+            <path d="M10 50H34C52 50 46 24 66 24M34 50C52 50 46 76 66 76" />
+            <circle cx="80" cy="24" r="11" fill="currentColor" stroke="none" />
+            <circle cx="80" cy="76" r="8" strokeWidth="7" />
+          </svg>
+        </span>
         <div className="letter">
           <p>{q.text}</p>
           {!no ? (
