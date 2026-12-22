@@ -2,7 +2,7 @@
 
 **Claude's code passed every check, and all six of its own tests. Then this app found Raj.**
 
-The ticket said "Managers should approve expenses over £500." Raj claims a £750 flight while his manager is on holiday. The person who asked meant it should wait. Claude's code sent it to another manager. The ticket never said which, so Claude picked one, and one of its own tests expected the same thing.
+The ticket said "Managers should approve expenses over £500." Raj claims a £750 flight while his manager is on holiday. In the version the team chose, it waits. Claude's code sends it to another manager. The ticket never said which, so Claude decided alone, and one of its own tests expects that same choice. Nobody would have known. The app found it and asks.
 
 ![The app shows Raj's case: the version you chose waits, and Claude's code sends it to another manager](docs/found.png)
 
@@ -16,7 +16,7 @@ Judging this? **[JUDGES.md](JUDGES.md)** has a three-minute path and the proof b
 
 We took 36 of the most-voted open requests from Atlassian's own public tracker, 12 each for Jira, Confluence and Jira Service Management. Three AIs that couldn't see each other built every one. **In 15 of the 36, the three builds did different things** in at least one of about five everyday cases. An AI picked those cases, looking for spots where builders might differ.
 
-One of the 15 has 1,013 votes: [hide the "Share with" field](https://jira.atlassian.com/browse/JSDCLOUD-10908). Hal sends a request about his salary. In two builds, only Hal can see it. In the third, so can everyone at his company. All three did what the ticket says, and it never mentions this. You can play this ticket in the app.
+One of the 15 has 1,013 votes: [hide the "Share with" field](https://jira.atlassian.com/browse/JSDCLOUD-10908). Hal sends a request about his salary. Two of the AIs built it so that only Hal can see it. The third let everyone at his company see it. All three did what the ticket says, and it never mentions this. In the picture, those are the first and the last card. You can play this ticket in the app.
 
 ![The same ticket built three ways: only Hal sees his salary question, or his whole company does](docs/real-ticket.png)
 
@@ -35,13 +35,21 @@ The same taps keep working afterwards:
 - **Contradictions.** A new ticket that goes against an earlier answer is flagged, with who said it and when.
 - **Reasons.** Rovo can answer "why isn't this refunded?" with the person, the date and the reason they wrote.
 
+## Live in Jira, with Rovo
+
+"Implement AI Tools for Sales Efficiency" is about as vague as a ticket gets. We hadn't prepared anything for this one. Rovo found the moment inside it where builders would differ, scoring a sales lead, and wrote three versions. We tapped one and sealed another answer, and Rovo wrote the code.
+
+On the right, Rovo reports that everything passed. It did: every answer was right, and so were all six of Rovo's own tests. On the left, the app had already found 11 of 30 cases where the code does something else than the version we chose.
+
+![Rovo says its code passed. Next to it, the app shows a sales lead who gets a different priority than the version we chose](docs/rovo-found.jpg)
+
 ## Who it's for
 
 Software teams where one person asks and someone else, more and more often an AI, builds.
 
 ## Try it
 
-Open **Apps > To the Letter** in Jira, press **Load the sample teams** and pick "Let guests cancel a booking". The samples work without Rovo, and [JUDGES.md](JUDGES.md) walks you through them.
+Open **Apps > To the Letter** in Jira, press **Load the sample teams** and pick "Let guests cancel a booking". [JUDGES.md](JUDGES.md) walks you through it. In the samples, Claude wrote the code beforehand and the app runs it each time, so they work without Rovo.
 
 For your own ticket, type its number, press **Ask Rovo to write them**, answer, and press **Ask Rovo to build it**.
 
@@ -76,9 +84,10 @@ The other 12 are shown as failing, never as done. For those, someone confirms th
 - **AI code never runs as code.** `src/run.js` reads it into a tree and walks that tree itself, allowing only sums, comparisons and choices. It can't reach Jira, storage, the network or the clock, and it can't run forever. It gave the same results as ordinary JavaScript for all 198 programs in its test.
 - **The check and the search are ordinary code** (`src/core.js`), not an AI. Each version is a small table of rules, so the app can play it next to the AI's code, around every limit in both.
 - **A Rovo agent** with six actions writes the versions, writes the code, finds unclear tickets and explains past decisions. **Atlassian MCP tools** offer the same actions to other AI builders, such as Claude Code and Cursor.
+- **No hidden numbers.** When an AI writes "high engagement" and means 70 or more, the app puts the 70 into the sentence and says the request never gave it, so someone can confirm or change it.
 - An agent hears the sealed result once per brief and never hears what the search found, so it can't work out the answer by trying again and again.
 - **Two people can answer at the same instant** without overwriting each other. When Jira is too busy to answer, the app waits, tries again and then says so.
-- 67 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
+- 69 automatic tests, run in a random order with `npm test`. They include 2,000 made-up rules, 5,000 scrambled programs and 3,000 random presses.
 
 ## Earlier work
 

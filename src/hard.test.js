@@ -1,7 +1,7 @@
 // Every fault anyone found by trying to break the app, so none of them can come back. Then thousands of made-up rules and programs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import { makeService } from './service.js';
 import { Oops } from './oops.js';
 import * as samples from './samples.js';
 import { TABLES } from './samples-data.js';
-import { play, hunt, check, shape, edges, same, NUMBER } from './core.js';
+import { play, hunt, check, shape, edges, same, showNumbers, NUMBER } from './core.js';
 import { load, Refused } from './run.js';
 import { asTests } from './tests.js';
 const memory = (slow = 0) => {
@@ -288,15 +288,13 @@ test('the tests people take home pass for the right program and fail for the wro
   const T = TABLES.booking.table,
     rd = T.readings.find((r) => r.id === 'C'),
     dir = mkdtempSync(join(tmpdir(), 'keep-')),
-    answers = T.situations
-      .slice(0, 2)
-      .map((x) => ({
-        text: x.text + ' "quoted"\n# x',
-        facts: x.facts,
-        then: play(rd, x).then,
-        say: play(rd, x).say,
-        by: ann,
-      })),
+    answers = T.situations.slice(0, 2).map((x) => ({
+      text: x.text + ' "quoted"\n# x',
+      facts: x.facts,
+      then: play(rd, x).then,
+      say: play(rd, x).say,
+      by: ann,
+    })),
     env = { ...process.env };
   delete env.NODE_TEST_CONTEXT; // it runs a test inside a test
   try {
@@ -511,4 +509,93 @@ test('3,000 random presses never crash, never show an old build as current and n
       assert.ok(JSON.stringify(v).length < 200000);
     }
   }
+});
+
+test('a number an AI hides behind “high engagement” is shown, can be confirmed and can be changed', async () => {
+  const table = {
+      can_play: true,
+      actor: 'Sales manager',
+      action: 'Score lead',
+      facts: { score: 'activity level from 0 to 100', budget: 'whether the lead has confirmed the budget' },
+      results: { priority: 'how urgent the lead is' },
+      situations: [
+        { id: 's1', text: 'Anya has a score of 90 and no budget yet.', facts: { score: 90, budget: false } },
+        { id: 's2', text: 'Liam has a score of 15 and a budget.', facts: { score: 15, budget: true } },
+        { id: 's3', text: 'Maya has a score of 85 and a budget.', facts: { score: 85, budget: true } },
+        { id: 's4', text: 'Sam has a score of 65 and no budget.', facts: { score: 65, budget: false } },
+      ],
+      lines: [],
+      readings: [
+        {
+          id: 'A',
+          name: 'Strict',
+          rules: [
+            {
+              if: [
+                ['score', '>=', 70],
+                ['budget', '=', true],
+              ],
+              then: { priority: 'high' },
+              say: 'High. Call now.',
+              means: 'High engagement with a budget is high priority.',
+            },
+            { if: [], then: { priority: 'low' }, say: 'Low.', means: 'Everything else is low priority.' },
+          ],
+        },
+        {
+          id: 'B',
+          name: 'Engagement first',
+          rules: [
+            {
+              if: [['score', '>', 60]],
+              then: { priority: 'high' },
+              say: 'High. Call now.',
+              means: 'More than sixty is high priority',
+            },
+            { if: [], then: { priority: 'low' }, say: 'Low.', means: 'Everything else is low priority.' },
+          ],
+        },
+      ],
+    },
+    s = make({
+      jira: {
+        issue: async () => ({ text: 'Use AI to score our leads.', author: ann, people: [ann] }),
+        visible: async (k) => new Set(k),
+      },
+    });
+  await s.fromIssue({ key: 'GYM-1' });
+  assert.equal((await s.agentSave({ key: 'GYM-1', versions: table })).saved, true);
+  let v = await s.open({ id: 'GYM-1' });
+  for (let k = 0; k < 9 && ['tap', 'seal'].includes(v.stage); k++)
+    v = await s[v.stage]({
+      id: v.id,
+      rev: v.rev,
+      sid: v.q.sid,
+      way: play(
+        table.readings[0],
+        table.situations.find((x) => x.id === v.q.sid),
+      ).key,
+    });
+  assert.equal(v.rule.lines[0], 'High engagement with a budget is high priority (activity level: 70 or more).');
+  assert.deepEqual(
+    v.rule.numbers.map((n) => [n.now, n.set]),
+    [[70, false]],
+  );
+  v = await s.settle({ id: v.id, rev: v.rev });
+  assert.match(v.brief, /70/);
+});
+test('showing the numbers never changes what a version does, on 111 versions of real tickets', () => {
+  const real = JSON.parse(readFileSync(new URL('../evidence/real-tickets/tickets.json', import.meta.url)));
+  let n = 0;
+  for (const { table } of Object.values(real)) {
+    const after = showNumbers(structuredClone(table));
+    for (const [i, r] of after.readings.entries()) {
+      n++;
+      for (const x of table.situations) assert.deepEqual(play(r, x).then, play(table.readings[i], x).then);
+      const shown = r.rules.map((x) => x.means).join(' ');
+      for (const c of r.rules.flatMap((x) => x.if))
+        if (typeof c[2] === 'number' && c[2] >= 2) assert.ok((shown.match(NUMBER) || []).includes(String(c[2])), shown);
+    }
+  }
+  assert.equal(n, 111);
 });

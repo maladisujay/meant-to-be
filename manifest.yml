@@ -38,6 +38,7 @@ modules:
         - Facts and results hold only numbers, true/false or short words. Signs allowed in "if": = != < <= > >=. The first rule that fits is used. The last rule of every reading has "if": [].
         - Give 1 or 2 results, and only ones that mean something in every case. Leave out a detail that has no meaning when nothing happens, such as the size of something that wasn't sent.
         - Every rule sets every result. "say" and "means" may use {fact_name}.
+        - Every number a rule uses in "if" also stands in its "means", as digits: "high engagement (70 or more)", never only "high engagement".
         - A line goes in "lines" only when the request itself says what must happen, such as "no refund inside 24 hours". A title that names a topic says nothing, so send "lines": []. Every reading has to pass every line.
         - Every situation names a person, such as "Maya has 5 messages waiting, the last one came 10 minutes ago".
         - Reuse names from names_already_used when you mean the same thing.

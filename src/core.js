@@ -206,6 +206,51 @@ export function guesses(reading, text, numbers = {}) {
     .filter((n) => !says(text, n) && reading.rules.some((x) => says(x.means, n)))
     .map((n) => ({ from: n, now: numbers[n] ?? n, set: own(numbers, String(n)) }));
 }
+// An AI may write "high engagement" and mean 70 or more. People can only confirm or change a number they can see,
+// so every limit in a rule is put into its sentence: "seven days" becomes "7 days", and a missing number is added at the end.
+const ONES =
+    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+      ' ',
+    ),
+  TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const inLetters = (n) =>
+  !Number.isInteger(n) || n < 2 || n > 99
+    ? null
+    : n < 20
+      ? ONES[n]
+      : TENS[Math.floor(n / 10)] + (n % 10 ? `[- ]${ONES[n % 10]}` : '');
+const LIMIT = {
+  '>=': (n) => `${n} or more`,
+  '>': (n) => `more than ${n}`,
+  '<': (n) => `less than ${n}`,
+  '<=': (n) => `${n} or less`,
+  '=': (n) => `${n}`,
+  '!=': (n) => `anything but ${n}`,
+};
+export const factName = (s) =>
+  String(s)
+    .replace(/ *\([^)]*\)/g, '')
+    .replace(/;.*$/, '')
+    .replace(/ *true or false/i, '')
+    .replace(/^(true if|whether) /i, '')
+    .trim();
+export function showNumbers(T) {
+  for (const r of T.readings) {
+    const limits = r.rules.flatMap((x) => x.if.filter((c) => typeof c[2] === 'number' && c[2] >= 2).map((c) => [x, c]));
+    for (const n of new Set(limits.map(([, c]) => c[2]))) {
+      const word = inLetters(n);
+      if (word) {
+        const whole = new RegExp(`(?<![\\w-])${word}(?![\\w-])`, 'gi');
+        for (const x of r.rules) x.means = x.means.replace(whole, String(n));
+      }
+      if (r.rules.some((x) => (x.means.match(NUMBER) || []).includes(String(n)))) continue;
+      const [x, [fact, sign]] = limits.find(([, c]) => c[2] === n),
+        name = factName(T.facts[fact]).replace(/,? *(from|between) \d+ (to|and) \d+/i, '');
+      x.means = x.means.replace(/\s*([.!]?)\s*$/, ` (${name}: ${LIMIT[sign](n)})$1`);
+    }
+  }
+  return T;
+}
 export function withNumbers(reading, numbers = {}) {
   if (!Object.keys(numbers).length) return reading;
   const say = (s) => String(s).replace(NUMBER, (n) => numbers[n] ?? n);

@@ -1,5 +1,7 @@
 // Everything the app can do with a request. Storage, the clock and Jira are handed in, so this runs the same in Forge, in the browser trial and in the tests.
 import {
+  factName,
+  showNumbers,
   play,
   shape,
   honest,
@@ -829,6 +831,7 @@ export function makeService({ store, jira, now, me, samples }) {
         if (!h.kept.length) return { saved: false, fix: h.dropped.map((x) => `Reading ${x.id}: ${x.why}`) };
         T.readings = h.kept;
         dropped = h.dropped;
+        showNumbers(T);
       }
       // Answers people already tapped stay, so every new version has to give them.
       if (firm.length) {
@@ -1179,12 +1182,7 @@ export function makeService({ store, jira, now, me, samples }) {
     if (!f || T.situations.filter((s) => isFound(s.id)).length >= 8) return;
     const s = T.situations.find((x) => x.id === f.like),
       change = f.changed.map((k) => ({
-        name: T.facts[k]
-          .replace(/ *\([^)]*\)/g, '')
-          .replace(/;.*$/, '')
-          .replace(/ *true or false/i, '')
-          .replace(/^(true if|whether) /i, '')
-          .trim(),
+        name: factName(T.facts[k]),
         was: s.facts[k],
         now: f.facts[k],
       })),

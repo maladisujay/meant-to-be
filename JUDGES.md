@@ -13,6 +13,8 @@ Open **Apps > To the Letter** in Jira. If Jira asks to **allow access**, say yes
 | **48 is right. Tell the builder**, then build again | It does what was meant |
 | Open "Managers should approve expenses over £500". Tap "Accepted. No approval needed." twice, seal, build | **Every answer is right. Then the app finds Raj** |
 
+In the samples, Claude Sonnet 5.6 wrote the versions and the code beforehand, and they're saved so that everyone sees the same thing. The app really runs that code each time. On your own tickets, Rovo writes both while you watch.
+
 With another minute:
 
 - **A real ticket.** "Hide the Share With field" has 1,013 votes on Atlassian's own tracker. See who gets to read Hal's question about his salary.
