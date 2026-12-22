@@ -5,7 +5,9 @@
   "scripts": {
     "build": "esbuild ui/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=static/main/main.js",
     "dev": "esbuild dev/main.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dev/out/main.js",
-    "test": "node --test --test-randomize src/*.test.js"
+    "test": "node --test --test-randomize src/*.test.js",
+    "numbers": "node dev/hunt-test.mjs && node dev/own-tests.mjs evidence/code && node dev/hard-tests.mjs && node dev/real-tickets-score.mjs",
+    "try": "esbuild dev/main.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dev/out/main.js --servedir=dev --serve=8790"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

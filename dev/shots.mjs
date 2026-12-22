@@ -335,6 +335,40 @@ try {
   ok('and says how many cases it tried', /on \d+ similar cases/.test(await txt()));
   await shot('13-found-passed');
 }
+{
+  // The real ticket, JSDCLOUD-10908: who can see Hal's question about his salary?
+  await click('Requests', 300);
+  await click('Start here', 200);
+  await ev(() => [...document.querySelectorAll('.rows button')].find((b) => /Share With/.test(b.textContent)).click());
+  await sleep(400);
+  ok('the real ticket names no made-up author', !/tracker, from/.test(await txt()));
+  await click('Create request', 900);
+  ok(
+    'the real ticket has three different results',
+    (await ev(() => document.querySelectorAll('.way').length)) === 3,
+    await txt(),
+  );
+  await shot('14-real');
+  await ev(() => document.querySelector('.way .pick, .way button, button.way').click());
+  await sleep(1200);
+  await click('Yes, seal it', 900);
+  await click('Let Claude build it', 700);
+  ok(
+    'the app finds the case the real ticket never mentions',
+    (await h()).includes('Then the app found this'),
+    await h(),
+  );
+  ok(
+    'a yes or no reads as a sentence',
+    (await txt()).includes('This time it’s not true that the Share with field is hidden.'),
+  );
+  await shot('15-real-found');
+  await ev(() => document.querySelectorAll('.way.hit')[0].click());
+  await sleep(1200);
+  await click('Let Claude build it', 700);
+  await click('This case can never come up', 700);
+  ok('the real ticket ends well', (await h()).includes('does what you meant'), await h());
+}
 ok('no errors in the page', errs.length === 0, errs.slice(0, 3));
 console.log(mode, `${pass} passed, ${fail} failed`);
 ws?.close();
